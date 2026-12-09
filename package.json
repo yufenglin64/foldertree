@@ -1,6 +1,6 @@
 {
   "name": "foldertree",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "文件夹树查看器 — 把文件夹路径放进去，自动生成漂亮清晰的目录树",
   "main": "main.js",
   "author": "林宇锋 (lyfnb6666)",
@@ -25,6 +25,7 @@
     },
     "win": { "target": "nsis", "icon": "renderer/icon.png" },
     "nsis": {
+      "artifactName": "FolderTree-Setup-${version}.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
@@ -40,6 +41,7 @@
     "pdfjs-dist": "4.10.38"
   },
   "dependencies": {
+    "markdown-it": "14.3.3",
     "word-extractor": "1.0.4",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "yauzl": "3.2.0"

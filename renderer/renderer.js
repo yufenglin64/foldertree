@@ -23,7 +23,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const LANGS = {
   en: {
     helpTitle: 'Shortcuts', searchAction: 'Search this tab', nextMatch: 'Next search result', cancelAction: 'Clear selection', pointerHelp: 'Scroll to zoom. Drag the canvas to pan. Drag the right edge of a card to resize it.', pathCopied: 'Folder path copied',
-    duplicate: 'Duplicate here', moveItem: 'Move…', moveHere: 'Move here', cancelMove: 'Cancel move', pickTarget: 'Moving “{name}” · Right-click a destination folder', copying: 'Copying “{name}”…', moving: 'Moving “{name}”…', copied: 'Created “{name}”', moved: 'Moved to {path}', retained: 'Copied to {path}. The original was kept.', transferFailed: 'Operation failed · {reason}', exists: 'The destination already contains that name', invalidTarget: 'Choose a different folder outside this item', missing: 'The file or folder is no longer available', denied: 'Permission denied', busy: 'Another transfer is in progress', fullDisk: 'Insufficient disk space',
+    duplicate: 'Duplicate here', copyHint: '(Copy)', trashItem: 'Delete', trashHint: 'Move to Trash', trashing: 'Moving “{name}” to Trash…', trashed: 'Moved “{name}” to Trash', trashUnavailable: 'The system Trash is unavailable', moveItem: 'Move…', moveHere: 'Move here', cancelMove: 'Cancel move', pickTarget: 'Moving “{name}” · Right-click a destination folder', copying: 'Copying “{name}”…', moving: 'Moving “{name}”…', copied: 'Created “{name}”', moved: 'Moved to {path}', retained: 'Copied to {path}. The original was kept.', transferFailed: 'Operation failed · {reason}', exists: 'The destination already contains that name', invalidTarget: 'Choose a different folder outside this item', missing: 'The file or folder is no longer available', denied: 'Permission denied', busy: 'Another transfer is in progress', fullDisk: 'Insufficient disk space',
     previewLoading: 'Loading preview…', previewError: 'Preview unavailable. Open the original for details.', previewLarge: 'Preview limit · {size} MB', previewEmpty: 'No previewable content', clipped: 'Showing an excerpt', pageOf: 'Page {page} of {total}', prevPage: 'Previous page', nextPage: 'Next page', sheetLabel: 'Worksheet', openOriginal: 'Open original',
     appTitle: 'FolderTree Viewer', cancelScopeSearch: 'Cancel scoped search', searchCurrentTab: 'Search current tab…', clearSearch: 'Clear search',
     openFolder: 'Open Folder', openFolderTitle: 'Open folder in a new tab (Ctrl+O)', expandAll: 'Expand all', collapseAll: 'Collapse all', fitWindow: 'Fit to window (center)',
@@ -31,7 +31,7 @@ const LANGS = {
     layoutShape: 'Layout shape', layoutH: 'Horizontal', layoutV: 'Vertical', layoutRadial: 'Radial', layoutHDesc: 'Expands left to right, ideal for wide screens', layoutVDesc: 'Expands top to bottom, making hierarchy clear', layoutRadialDesc: 'Spreads outward from the center for big-picture views',
     export: 'Export', exportTxt: 'Export as text tree (.txt)', exportMd: 'Export as Markdown (.md)', exportHtml: 'Export as webpage (.html)', exportJson: 'Export as JSON (.json)', copyTextTree: 'Copy text tree to clipboard',
     toggleHidden: 'Show/hide hidden files', switchLanguage: 'Switch language', toggleTheme: 'Toggle light/dark theme', minimize: 'Minimize', maximize: 'Maximize', close: 'Close',
-    emptyTitle: 'Drag in or open a folder', emptySub: 'Generate a zoomable mind-map folder tree', emptyHint: 'You can also drag a folder here · one folder per tab', scanning: 'Scanning…', zoomOut: 'Zoom out', zoomIn: 'Zoom in', hintBar: 'Wheel to zoom · Drag to pan · Right-click menu (lock/copy path, etc.) · Double-click to expand/open · Drag the card edge to widen · Hover 1 second for details · Esc clears all locks', ready: 'Ready', dropOverlay: 'Release — open this folder in a new tab', hiddenOn: '✓ Hidden files shown', hiddenOff: '✓ Hidden files hidden',
+    emptyTitle: 'Drag in or open a folder', emptySub: 'Generate a zoomable mind-map folder tree', emptyHint: 'You can also drag a folder here · one folder per tab', scanning: 'Scanning…', zoomOut: 'Zoom out', zoomIn: 'Zoom in', hintBar: 'Wheel to zoom · Drag to pan · Right-click menu (lock/copy path, etc.) · Double-click to expand/open · Drag the card edge to widen · Hover 1.5 seconds for a preview · Esc clears all locks', ready: 'Ready', dropOverlay: 'Release — open this folder in a new tab', hiddenOn: '✓ Hidden files shown', hiddenOff: '✓ Hidden files hidden',
     folder: 'Folder', file: 'File', typedFile: '{ext} file', newTab: 'New tab', closeTabTitle: 'Close', blankTabTitle: 'Blank tab', addTabTitle: 'New tab',
     refreshing: 'Refreshing…', refreshFailed: 'Refresh failed: {error}', refreshed: '✓ Refreshed', standardLayout: 'Position is already in the standard layout', resetPositionDone: '✓ Position reset', scanLimitFallback: 'This folder is too large to load safely. FolderTree stopped scanning at {limit} items. Please choose a smaller folder, narrow the directory, or raise the scan limit carefully.',
     scanLimitTitle: 'Scan item limit', scanLimitMenuTitle: 'Scan item limit', customLimit: 'Custom…', applyLimit: 'Apply', customLimitPrompt: 'Enter the maximum number of items to scan (1–1,000,000):', invalidLimit: 'Please enter a number between 1 and 1,000,000.', highLimitWarning: 'Scanning more than 100,000 items may use more memory and make the app slower. Continue with {limit} items?', scanLimitSet: '✓ Scan limit set to {limit} items',
@@ -43,7 +43,7 @@ const LANGS = {
   },
   zh: {
     helpTitle: '快捷键', searchAction: '搜索当前标签', nextMatch: '下一个搜索结果', cancelAction: '清除选择', pointerHelp: '滚轮缩放，拖动画布平移。拖动卡片右边缘可调整宽度。', pathCopied: '已复制文件夹路径',
-    duplicate: '在此创建副本', moveItem: '移动…', moveHere: '移动到这里', cancelMove: '取消移动', pickTarget: '正在选择「{name}」的目标 · 请右键目标文件夹', copying: '正在复制「{name}」…', moving: '正在移动「{name}」…', copied: '已创建「{name}」', moved: '已移动到 {path}', retained: '已复制到 {path}，原文件仍保留', transferFailed: '操作失败 · {reason}', exists: '目标目录已有同名项目', invalidTarget: '请选择此项目以外的其他目录', missing: '文件或文件夹已不存在', denied: '没有操作权限', busy: '另一项传输正在进行', fullDisk: '磁盘空间不足',
+    duplicate: '在此创建副本', copyHint: '（复制）', trashItem: '删除', trashHint: '移到回收站', trashing: '正在将「{name}」移到回收站…', trashed: '「{name}」已移到回收站', trashUnavailable: '系统回收站不可用', moveItem: '移动…', moveHere: '移动到这里', cancelMove: '取消移动', pickTarget: '正在选择「{name}」的目标 · 请右键目标文件夹', copying: '正在复制「{name}」…', moving: '正在移动「{name}」…', copied: '已创建「{name}」', moved: '已移动到 {path}', retained: '已复制到 {path}，原文件仍保留', transferFailed: '操作失败 · {reason}', exists: '目标目录已有同名项目', invalidTarget: '请选择此项目以外的其他目录', missing: '文件或文件夹已不存在', denied: '没有操作权限', busy: '另一项传输正在进行', fullDisk: '磁盘空间不足',
     previewLoading: '正在加载预览…', previewError: '暂时无法预览，可打开原文件查看', previewLarge: '超过 {size} MB 预览上限', previewEmpty: '没有可预览的内容', clipped: '仅显示部分内容', pageOf: '第 {page} 页 / 共 {total} 页', prevPage: '上一页', nextPage: '下一页', sheetLabel: '工作表', openOriginal: '打开原文件',
     appTitle: '文件夹树查看器', cancelScopeSearch: '取消范围搜索', searchCurrentTab: '搜索当前标签…', clearSearch: '清除搜索',
     openFolder: '打开文件夹', openFolderTitle: '新标签打开文件夹 (Ctrl+O)', expandAll: '全部展开', collapseAll: '全部折叠', fitWindow: '适应窗口 (居中)',
@@ -51,7 +51,7 @@ const LANGS = {
     layoutShape: '布局形状', layoutH: '横向树', layoutV: '纵向树', layoutRadial: '放射图', layoutHDesc: '从左到右展开，适合宽屏浏览', layoutVDesc: '从上到下展开，层级更直观', layoutRadialDesc: '中心向外扩散，适合总览大目录',
     export: '导出', exportTxt: '导出为文本树 (.txt)', exportMd: '导出为 Markdown (.md)', exportHtml: '导出为网页 (.html)', exportJson: '导出为 JSON (.json)', copyTextTree: '复制文本树到剪贴板',
     toggleHidden: '显示/隐藏 隐藏文件', switchLanguage: '切换语言', toggleTheme: '切换 亮色/暗色', minimize: '最小化', maximize: '最大化', close: '关闭',
-    emptyTitle: '拖入或打开一个文件夹', emptySub: '生成可缩放的思维导图式目录', emptyHint: '也可以直接把文件夹拖到这里 · 每个文件夹一个标签页', scanning: '正在扫描…', zoomOut: '缩小', zoomIn: '放大', hintBar: '滚轮缩放 · 拖拽平移 · 右键菜单(锁定/复制路径等) · 双击展开/打开 · 拖卡片右侧加宽 · 悬停 1 秒看详情 · Esc 清除全部锁定', ready: '就绪', dropOverlay: '松开 — 新标签打开此文件夹', hiddenOn: '✓ 已显示隐藏文件', hiddenOff: '✓ 已隐藏隐藏文件',
+    emptyTitle: '拖入或打开一个文件夹', emptySub: '生成可缩放的思维导图式目录', emptyHint: '也可以直接把文件夹拖到这里 · 每个文件夹一个标签页', scanning: '正在扫描…', zoomOut: '缩小', zoomIn: '放大', hintBar: '滚轮缩放 · 拖拽平移 · 右键菜单(锁定/复制路径等) · 双击展开/打开 · 拖卡片右侧加宽 · 悬停 1.5 秒看预览 · Esc 清除全部锁定', ready: '就绪', dropOverlay: '松开 — 新标签打开此文件夹', hiddenOn: '✓ 已显示隐藏文件', hiddenOff: '✓ 已隐藏隐藏文件',
     folder: '文件夹', file: '文件', typedFile: '{ext} 文件', newTab: '新标签', closeTabTitle: '关闭', blankTabTitle: '空白标签', addTabTitle: '新建标签页',
     refreshing: '正在刷新…', refreshFailed: '刷新失败：{error}', refreshed: '✓ 已刷新', standardLayout: '位置已是标准布局', resetPositionDone: '✓ 已重置位置', scanLimitFallback: '这个文件夹太大，无法安全加载。FolderTree 已在 {limit} 项时停止扫描。请重新拖入更小的文件夹、缩小目录范围，或谨慎提高扫描上限。',
     scanLimitTitle: '扫描数量上限', scanLimitMenuTitle: '扫描数量上限', customLimit: '自定义…', applyLimit: '应用', customLimitPrompt: '请输入最多扫描的项目数量（1–1,000,000）：', invalidLimit: '请输入 1 到 1,000,000 之间的数字。', highLimitWarning: '扫描超过 100,000 项可能占用更多内存并让软件变慢。确定使用 {limit} 项上限吗？', scanLimitSet: '✓ 扫描上限已设为 {limit} 项',
@@ -89,14 +89,14 @@ function setLang(lang, save = true) {
 }
 
 /* ===== 布局常量 ===== */
-const HGAPX = 34, VGAP = 40;        // 卡片间隙（列间/同排间）与行高
+const HGAPX = 66, VGAP = 48;        // 卡片间隙（列间/同排间）与行高
 const VLEVEL = 100;                 // 纵向树层高
 const RING = 128, MIN_ARC = 116;    // 放射：更紧凑（总览靠圆点LOD呈密集圆盘，放大看卡片）
 const CARD_DEFAULT = 200;           // 卡片默认固定宽度（未手动拉宽时）
 const NODE_H = 34, PAD = 60;
 const LOD_CAP = 1000;               // 总览优先显示焦点、搜索匹配和目录
 const DOT_SCALE = 0.5;              // 低于此缩放级别 → 卡片转为圆点（避免文字重叠）
-const VIEW_MARGIN = 700;            // 预渲染余量(屏幕px)：视口在此范围内移动不重建 DOM
+const VIEW_MARGIN = 320;            // 预渲染余量(屏幕px)：视口在此范围内移动不重建 DOM
 const DEFAULT_SCAN_LIMIT = 100000;
 const HIGH_SCAN_LIMIT = 100000;
 const MAX_SCAN_LIMIT = 1000000;
@@ -121,8 +121,9 @@ function fmtSize(b) {
 }
 function fmtDate(ms) { if (!ms) return ''; const d = new Date(ms); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function basename(p) { const parts = window.api.platform === 'win32' ? p.split(/[\\/]/) : p.split('/'); return parts.filter(Boolean).pop() || p; }
-function pathKey(p) { return window.api.platform === 'win32' ? p.replace(/\\/g, '/').toLowerCase() : p; }
+const windowsPaths = window.api.platform === 'win32';
+function basename(p) { const parts = windowsPaths ? p.split(/[\\/]/) : p.split('/'); return parts.filter(Boolean).pop() || p; }
+function pathKey(p) { return windowsPaths ? p.replace(/\\/g, '/').toLowerCase() : p; }
 function insidePath(root, item) {
   const base = pathKey(root), name = pathKey(item);
   return name === base || name.startsWith(base.endsWith('/') ? base : base + '/');
@@ -167,7 +168,11 @@ const ICONS = {
 // 有自定义图片图标的类型（renderer/icons/<key>.png）
 const ICON_FILES = new Set(['dir', 'dirOpen', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'json', 'xml', 'yml', 'yaml', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'mp3', 'wav', 'flac', 'm4a', 'zip', 'rar', '7z', 'gz', 'tar', 'js', 'ts', 'py', 'html', 'css', 'java', 'go', 'rs', 'sh', 'exe', 'dmg', 'iso', 'db', 'sql']);
 function iconKey(n, open) { return n.isDir ? (open ? 'dirOpen' : 'dir') : n.ext; }
-function iconHtml(n, open) { const k = iconKey(n, open); return ICON_FILES.has(k) ? `<img class="gicon" src="icons/${k}.png" draggable="false" alt="">` : `<span class="gicon">${iconFor(n, open)}</span>`; }
+function iconHtml(n, open) {
+  if (n.isDir) return `<span class="gicon folder-glyph" data-icon="${open ? 'folder2-open' : 'folder2'}" aria-hidden="true"></span>`;
+  const k = iconKey(n, open);
+  return ICON_FILES.has(k) ? `<img class="gicon" src="icons/${k}.png" draggable="false" alt="">` : `<span class="gicon">${iconFor(n, open)}</span>`;
+}
 function iconFor(n, open) { return n.isDir ? (open ? ICONS.dirOpen : ICONS.dir) : (ICONS[n.ext] || '📄'); }
 function typeLabel(n) { return n.isDir ? tr('folder') : (n.ext ? tr('typedFile', { ext: n.ext.toUpperCase() }) : tr('file')); }
 
@@ -206,7 +211,7 @@ async function loadTab(tab, reveal = null) {
   const serial = tab.scanSerial = (tab.scanSerial || 0) + 1;
   const options = { showHidden, maxNodes: scanLimit, tabId: tab.id };
   if (!reveal && !tab.pathChanges && tab.root?.path === tab.path) options.knownSignature = tab.signature;
-  const initial = !tab.root;
+  const initial = !tab.root, dirty = tab.dirty;
   tab.loading = true;
   tab.dirty = false;
   if (activeTab() === tab) { renderTabs(); if (initial) render(); else statText.textContent = tr('refreshing'); }
@@ -222,9 +227,11 @@ async function loadTab(tab, reveal = null) {
   if (activeTab() === tab && options.showHidden !== showHidden) return loadTab(tab, reveal);
   tab.loading = false;
   if (res.error) {
-    tab.error = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit) }) : res.error;
+    if (dirty) forgetScannedTree(tab);
+    tab.error = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit) }) :
+      res.error === 'ENOENT' ? tr('missing') : res.error;
     renderTabs();
-    if (activeTab() === tab) { render(); statText.textContent = tr('refreshFailed', { error: tab.error }); }
+    if (activeTab() === tab) { updateScopeChip(tab); render(); statText.textContent = tr('refreshFailed', { error: tab.error }); }
     return false;
   }
 
@@ -243,6 +250,15 @@ async function loadTab(tab, reveal = null) {
     }
     return path;
   };
+  // Keep the other visible branches in motion when a file operation changes their rows.
+  let positions = null;
+  if (operation && activeTab() === tab && !reducedMotion.matches && tab._layout?.nodes.length <= 4000) {
+    positions = new Map();
+    for (const n of tab._rendered) {
+      if (operation.action === 'move' && insidePath(operation.source, n.path)) continue;
+      positions.set(n.path, [n._cx, n._cy, n._w]);
+    }
+  }
   const old = new Map();
   (function remember(n) {
     if (!n) return;
@@ -278,13 +294,13 @@ async function loadTab(tab, reveal = null) {
   })(tab.root, null);
   if (arrival) {
     for (let p = arrival._parent; p; p = p._parent) p._open = true;
-    arrival._arrivesUntil = performance.now() + 950;
+    if (operation?.arrivalPath === arrival.path && operation.tabId === tab.id) operation.arrival = arrival;
   }
   renderTabs();
   if (activeTab() === tab) {
     updateScopeChip(tab);
-    render({ relayout: true });
-    if (arrival) flyTo(arrival);
+    render({ relayout: true, positions });
+    if (arrival?._parent) frameBranch(tab, arrival);
   }
   return true;
 }
@@ -369,6 +385,9 @@ function discardScene(tab) {
   tab.surface = null;
   tab._rendered = [];
   tab._visEdges = [];
+  tab.hoverNode = tab.paintedHover = null;
+  tab.pathEdges = tab.subEdges = null;
+  tab.hadHighlight = false;
   tab._baseEdge = tab._highlight = tab._builtRect = null;
 }
 function attachSurface(t) {
@@ -391,20 +410,20 @@ function attachSurface(t) {
 function switchTab(id) {
   if (id === activeId) return;
   const prev = activeTab();
+  Branch.stop();
   if (nodeGesture) nodeGesture.cancel();
   if (prev) {
     prev.searchWaiting = !!searchTimer;
     const ready = !stopLayoutTween(prev) && !!prev._baseEdge;
     prev.surface = { nodes: nodesLayer, edges: edgesSvg, lang: currentLang, ready };
     for (const el of [edgesSvg, nodesLayer]) { el.removeAttribute('id'); el.classList.add('parked'); el.setAttribute('aria-hidden', 'true'); }
-    edgesSvg.querySelector('.transfer-branch')?.remove();
-    prev._highlight?.querySelector('.edge-particles')?.remove();
+    if (prev.hoverNode || prev.paintedHover) { prev.hoverNode = null; applyHighlight(prev); }
     if (warmTab && warmTab.id !== id && warmTab !== prev) {
       discardScene(warmTab);
       warmTab._layout = warmTab._prevNodes = null;
     }
     warmTab = prev;
-    prev.target = null;
+    stopCamera(prev);
   }
   hideTooltip();
   closeCtxMenu(); closeLayoutMenu(); setHelp(false);
@@ -428,7 +447,7 @@ function switchTab(id) {
 function removeTab(t) {
   if (t.loading) window.api.cancelScan(t.id);
   if (nodeGesture?.tab === t) nodeGesture.cancel();
-  if (pendingMove?.tabId === t.id && !operation) clearMove();
+  if (pendingMove?.tabId === t.id && !operation) finishMove();
   if (warmTab === t) warmTab = null;
   discardScene(t);
   t.tabEl?.remove();
@@ -520,7 +539,7 @@ function relaxOverlap(nodes) {
 }
 // 把单个被拖卡片解决到空隙（只移动它，其他不动）；写回 _dx/_dy 使其位置持久
 function resolveDragged(n, nodes) {
-  const near = nodes.filter((b) => b !== n && Math.abs(b._tx - n._tx) < 700 && Math.abs(b._ty - n._ty) < 400);
+  const near = nodes.filter((b) => b !== n && Math.abs(b._tx - n._tx) < 700 + (n._tw + b._tw) / 2 && Math.abs(b._ty - n._ty) < 400);
   for (let it = 0; it < 90; it++) {
     let hit = false;
     for (const b of near) {
@@ -581,12 +600,13 @@ function computeLayout(root, mode, searchOpen) {
   updateBounds(layout);
   return layout;
 }
-function relayoutTab(t, animate) {
+function relayoutTab(t, animate, positions) {
   t._layout = computeLayout(t.root, t.layout, t.searchState?.open);
-  canvas.style.width = t._layout.w + 'px'; canvas.style.height = t._layout.h + 'px';
-  edgesSvg.setAttribute('width', t._layout.w); edgesSvg.setAttribute('height', t._layout.h);
   const nodes = t._layout.nodes;
-  if (animate && !reducedMotion.matches && t._prevNodes && nodes.length <= 4000) {
+  if (positions?.size && nodes.length <= 4000) {
+    for (const n of nodes) [n._cx, n._cy, n._w] = positions.get(n.path) || [n._tx, n._ty, n._tw];
+    startLayoutTween(t);
+  } else if (animate && !reducedMotion.matches && t._prevNodes && nodes.length <= 4000) {
     for (const n of nodes) {
       if (!t._prevNodes.has(n) || n._cx === undefined) {   // 新出现的节点从父节点当前位置冒出
         const p = n._parent;
@@ -603,26 +623,30 @@ function relayoutTab(t, animate) {
   t._prevNodes = new Set(nodes);
 }
 // 布局补间：显示坐标 _cx/_cy/_w 平滑逼近目标；每帧只更新已有元素的位置(不重建 DOM) + 刷新连线
-function startLayoutTween(t) {
-  if (reducedMotion.matches || t._layout.nodes.length > 4000) {
-    for (const n of t._layout.nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
+function startLayoutTween(t, moving = null) {
+  const candidates = moving || t._layout.nodes;
+  if (reducedMotion.matches || candidates.length > 4000) {
+    for (const n of candidates) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
     render();
     return;
   }
   if (t._lraf) cancelAnimationFrame(t._lraf);
   const layout = t._layout;
-  const nodes = layout.nodes.filter(n => n._cx !== n._tx || n._cy !== n._ty || n._w !== n._tw);
+  const nodes = candidates.filter(n => n._cx !== n._tx || n._cy !== n._ty || n._w !== n._tw);
   if (!nodes.length) { t._lraf = null; refreshEdges(t); return; }
   for (const n of nodes) { n._sx = n._cx; n._sy = n._cy; n._sw = n._w; }
+  const movingNodes = new Set(nodes);
   const t0 = performance.now(), D = 300, ease = (x) => 1 - Math.pow(1 - x, 3);
   const step = (now) => {
     if (activeTab() !== t || t._layout !== layout) { t._lraf = null; return; }
     const k = ease(clamp((now - t0) / D, 0, 1));
     for (const n of nodes) { n._cx = n._sx + (n._tx - n._sx) * k; n._cy = n._sy + (n._ty - n._sy) * k; n._w = n._sw + (n._tw - n._sw) * k; }
-    for (const n of nodes) { const el = n._el; if (el) { el.style.left = n._cx + 'px'; el.style.top = n._cy + 'px'; if (n._sw !== n._tw) el.style.width = n._w + 'px'; } }
-    refreshEdges(t);
-    if (operation) drawTransfer(t);
-    if (t.locks && t.locks.size) applyHighlight(t);
+    for (const n of nodes) {
+      if (!n._el) continue;
+      positionCard(t, n, n._el);
+      if (n._sw !== n._tw) n._el.style.width = n._w + 'px';
+    }
+    refreshEdges(t, true, movingNodes);
     if (k < 1) t._lraf = requestAnimationFrame(step);
     else { for (const n of nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; } t._lraf = null; renderScene(); }
   };
@@ -638,17 +662,56 @@ function worldRect(tr, marginPx) {
   const vw = viewport.clientWidth, vh = viewport.clientHeight, s = tr.scale, m = (marginPx == null ? VIEW_MARGIN : marginPx) / s;
   return { l: (-tr.tx) / s - m, r: (vw - tr.tx) / s + m, t: (-tr.ty) / s - m, b: (vh - tr.ty) / s + m };
 }
-function edgesPathD(t) { let d = ''; for (const e of (t._visEdges || [])) d += edgePath(e.p, e.c, t.layout) + ' '; return d; }
-// 合并连线，但排除与某节点相连的边（拖动时该节点的线单独画，其余不再重绘）
-function edgesPathDExcept(t, node) { let d = ''; for (const e of (t._visEdges || [])) { if (e.p === node || e.c === node) continue; d += edgePath(e.p, e.c, t.layout) + ' '; } return d; }
-// 仅刷新连线（动画时跟随，开销极小：只改一个 path 的 d）
-function refreshEdges(t) { if (t._baseEdge) t._baseEdge.setAttribute('d', edgesPathD(t)); }
-function edgePath(p, c, mode) {
-  if (mode === 'v') { const dy = (c._cy - p._cy) / 2; return `M${p._cx},${p._cy} C${p._cx},${p._cy + dy} ${c._cx},${c._cy - dy} ${c._cx},${c._cy}`; }
-  if (mode === 'radial') return `M${p._cx},${p._cy} L${c._cx},${c._cy}`;
-  const dx = (c._cx - p._cx) / 2; return `M${p._cx},${p._cy} C${p._cx + dx},${p._cy} ${c._cx - dx},${c._cy} ${c._cx},${c._cy}`;
+function refreshEdges(t, highlight = true, changed = null) {
+  if (!t._baseEdge) return;
+  const gesture = t.movingBranches;
+  let fixed = '', moving = '';
+  if (gesture) gesture.edges = [];
+  for (const edge of t._visEdges) {
+    if (!changed || changed.has(edge.p) || changed.has(edge.c)) {
+      edge.state = branchState(edge.c);
+      edge.d = Branch.edge(t, edge.p, edge.c, edge.state);
+    }
+    if (gesture && (edge.p === gesture.node || edge.c === gesture.node)) {
+      gesture.edges.push(edge);
+      moving += edge.d + ' ';
+    } else fixed += edge.d + ' ';
+  }
+  t._baseEdge.setAttribute('d', fixed);
+  if (gesture) gesture.path.setAttribute('d', moving);
+  if (highlight && t.hadHighlight) drawHighlight(t);
 }
-// 卡片配色：depth0(根)=棕；文件夹随层级加深而变浅；文件用最浅叶子色
+
+// Split out only the incident branches during a drag or resize. Other edges
+// retain their geometry, including the two ends of a pending move.
+function startMovingBranches(t, n) {
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('class', 'edge');
+  edgesSvg.insertBefore(path, t._highlight);
+  t.movingBranches = { node: n, path, edges: [] };
+  refreshEdges(t);
+}
+function moveBranches(t) {
+  const gesture = t.movingBranches;
+  let d = '';
+  for (const edge of gesture.edges) {
+    edge.d = edgePath(edge.p, edge.c, t);
+    d += edge.d + ' ';
+  }
+  gesture.path.setAttribute('d', d);
+  if (t.hadHighlight) drawHighlight(t);
+}
+function finishMovingBranches(t) {
+  t.movingBranches?.path.remove();
+  t.movingBranches = null;
+  refreshEdges(t);
+}
+function branchState(n) {
+  if (concealed(n)) return n.path === operation.source ? 'stump' : 'hidden';
+  if ((pendingMove?.cut && n.path === pendingMove.source) || n.path === operation?.cutPath) return 'cut';
+}
+function edgePath(p, c, t) { return Branch.edge(t, p, c, branchState(c)); }
+// Folders and files at the same depth share the same leaf tone.
 function buildNodeEl(t, n, reuse) {
   const el = reuse || document.createElement('div');
   el._revision = t.paintRevision;
@@ -664,9 +727,14 @@ function buildNodeEl(t, n, reuse) {
   if (searching && !n._isMatch) dim = true;
   if (locksActive && !inLineage(t, n)) dim = true;   // 锁定时，不在血缘内的节点透明
   if (dim) cls += ' dim';
-  if (pendingMove && n.path === pendingMove.source) cls += ' move-source';
-  if (n._arrivesUntil > performance.now()) cls += ' arriving';
+  if (n._parent && n.path === markedSource()) cls += ' move-source';
+  if (concealed(n)) cls += ' branch-hidden';
   el.className = cls;
+  if (el._leafDepth !== n._depth) {
+    el._leafDepth = n._depth;
+    el.style.setProperty('--leaf-age', (100 * (1 - .74 ** Math.max(0, n._depth - 1))).toFixed(3) + '%');
+    el.style.setProperty('--leaf-ink', n._depth <= 2 ? '#fffef8' : '#101c13');
+  }
   let label;
   if (searching && n._isMatch) { const i = n.name.toLowerCase().indexOf(searchTerm); label = escapeHtml(n.name.slice(0, i)) + '<span class="hl">' + escapeHtml(n.name.slice(i, i + searchTerm.length)) + '</span>' + escapeHtml(n.name.slice(i + searchTerm.length)); }
   else label = escapeHtml(n.name);
@@ -679,7 +747,8 @@ function buildNodeEl(t, n, reuse) {
     el._markup = markup;
     bindResize(t, el, n);
   }
-  el.style.left = n._cx + 'px'; el.style.top = n._cy + 'px'; el.style.width = n._w + 'px';
+  positionCard(t, n, el);
+  el.style.width = n._w + 'px';
   if (!reuse) bindNode(t, el, n);
   return el;
 }
@@ -687,6 +756,9 @@ function buildNodeEl(t, n, reuse) {
 let nodeGesture = null;
 function trackNodeGesture(tab, move, finish) {
   nodeGesture?.cancel();
+  stopCamera(tab);
+  const layout = tab._layout, interrupted = !!tab._lraf;
+  if (interrupted) { cancelAnimationFrame(tab._lraf); tab._lraf = null; }
   let frame = null, latest = null;
   const flush = () => { frame = null; if (latest) move(latest); latest = null; };
   const onMove = e => { latest = e; if (!frame) frame = requestAnimationFrame(flush); };
@@ -697,9 +769,11 @@ function trackNodeGesture(tab, move, finish) {
     if (frame) cancelAnimationFrame(frame);
     if (!cancelled) flush();
     nodeGesture = null;
-    finish(cancelled);
+    finish(cancelled, interrupted);
+    if (interrupted && activeTab() === tab && layout === tab._layout && !tab._lraf) startLayoutTween(tab);
   };
-  const up = () => end(false), cancel = () => end(true);
+  const up = event => { latest = event; end(false); };
+  const cancel = () => end(true);
   nodeGesture = { tab, cancel };
   window.addEventListener('mousemove', onMove);
   window.addEventListener('mouseup', up);
@@ -715,15 +789,19 @@ function bindResize(t, el, n) {
     let moved = false;
     hideTooltip();
     const onMove = (ev) => {
-      if (!moved && Math.abs(ev.clientX - startX) > 2) { moved = true; el.classList.add('resizing'); }
+      if (!moved && Math.abs(ev.clientX - startX) > 2) {
+        moved = true; el.classList.add('resizing'); startMovingBranches(t, n);
+      }
       if (!moved) return;
       const w = clamp(startW + (ev.clientX - startX) / scale, 64, 1400);
-      n._userW = w; n._w = w; el.style.width = w + 'px';
+      n._userW = w; n._w = w; el.style.width = w + 'px'; moveBranches(t);
     };
     const onUp = cancelled => {
       el.classList.remove('resizing');
-      if (cancelled) { n._userW = oldW; n._w = startW; el.style.width = startW + 'px'; return; }
-      if (moved) render({ relayout: true, animate: true });   // 拖动结束：邻居平滑让位
+      if (!moved) return;
+      if (cancelled) { n._userW = oldW; n._w = startW; el.style.width = startW + 'px'; }
+      finishMovingBranches(t);
+      if (!cancelled) render({ relayout: true, animate: true });   // 拖动结束：邻居平滑让位
     };
     trackNodeGesture(t, onMove, onUp);
   });
@@ -737,19 +815,14 @@ function bindResize(t, el, n) {
 }
 function visibleCards(t, rect) {
   const layout = t._layout, order = layout.viewOrder;
-  let nodes = order || layout.nodes, begin = 0, end = nodes.length;
+  const nodes = order || layout.nodes;
+  let begin = 0, end = nodes.length;
   if (order) {
-    const key = layout.viewAxis, horizontal = key === '_tx';
+    const axis = layout.viewAxis, horizontal = axis === '_tx';
     const low = (horizontal ? rect.l : rect.t) - layout.viewPadding;
     const high = (horizontal ? rect.r : rect.b) + layout.viewPadding;
-    let hi = end;
-    while (begin < hi) {
-      const mid = Math.floor((begin + hi) / 2);
-      if (nodes[mid][key] < low) begin = mid + 1; else hi = mid;
-    }
-    let last = begin;
-    while (last < end && nodes[last][key] <= high) last++;
-    end = last;
+    begin = lowerBound(order, axis, low);
+    end = lowerBound(order, axis, high, true);
   }
   const visible = [];
   for (let i = begin; i < end; i++) {
@@ -757,32 +830,82 @@ function visibleCards(t, rect) {
     if (n._cx + n._w / 2 >= rect.l && n._cx - n._w / 2 <= rect.r &&
         n._cy + NODE_H / 2 >= rect.t && n._cy - NODE_H / 2 <= rect.b) visible.push(n);
   }
-  t.sampled = visible.length > LOD_CAP;
-  t.builtScale = t.transform.scale;
-  if (!t.sampled) return visible;
-  const chosen = [], matches = [], dirs = [], files = [];
-  const now = performance.now();
+  t.sampled = false;
+  const scale = t.transform.scale, dense = scale < DOT_SCALE && visible.length > 200;
+  if (!dense && visible.length <= LOD_CAP) return visible;
+
+  const chosen = [], groups = [[], [], []], cells = dense ? new Map() : null;
+  // At overview zoom many cards project onto the same few pixels. Retain one
+  // representative per screen cell, plus every focused, locked or moving item.
+  const step = 7 / scale;
+  const cell = n => Math.floor(n._cx / step) + ',' + Math.floor(n._cy / step);
   for (const n of visible) {
-    if (!n._parent || n === t.searchFocus || t.locks.has(n) || n._arrivesUntil > now ||
-        n.path === pendingMove?.source || n.path === operation?.parent) chosen.push(n);
-    else if (n._isMatch) matches.push(n);
-    else if (n.isDir) dirs.push(n);
-    else files.push(n);
+    if (!n._parent || n === t.searchFocus || t.locks.has(n) || n.path === pendingMove?.source ||
+        n.path === operation?.arrivalPath || n.path === operation?.source || n.path === operation?.parent) {
+      chosen.push(n);
+      if (cells) cells.set(cell(n), null);
+      continue;
+    }
+    const rank = n._isMatch ? 0 : n.isDir ? 1 : 2;
+    if (!cells) { groups[rank].push(n); continue; }
+    const key = cell(n), prior = cells.get(key);
+    if (prior === undefined || (prior && rank < prior.rank)) cells.set(key, { rank, node: n });
   }
-  for (const group of [matches, dirs, files]) {
+  if (cells) for (const item of cells.values()) if (item) groups[item.rank].push(item.node);
+  for (const group of groups) {
     const count = Math.min(group.length, Math.max(0, LOD_CAP - chosen.length));
     for (let i = 0; i < count; i++) chosen.push(group[Math.floor(i * group.length / count)]);
   }
+  t.sampled = chosen.length !== visible.length;
   return chosen;
 }
 
-function renderScene(rectArg) {
+function lowerBound(nodes, axis, value, inclusive = false) {
+  let low = 0, high = nodes.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    const coordinate = nodes[mid][axis];
+    if (coordinate < value || (inclusive && coordinate === value)) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+// Rasterize the visible area and a small pan margin. The bitmap stays near the
+// size of the window even when a tree is hundreds of thousands of pixels tall.
+function sizeSurface(t, rect) {
+  const scale = t.transform.scale, old = t._builtRect;
+  if (old && t.builtScale === scale && old.l === rect.l && old.r === rect.r && old.t === rect.t && old.b === rect.b) return false;
+  t.builtScale = scale;
+  t._builtRect = rect;
+  const width = (rect.r - rect.l) * scale, height = (rect.b - rect.t) * scale;
+  canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+  edgesSvg.setAttribute('width', width); edgesSvg.setAttribute('height', height);
+  edgesSvg.setAttribute('viewBox', [0, 0, rect.r - rect.l, rect.b - rect.t].join(' '));
+  nodesLayer.style.setProperty('--card-scale', scale);
+  t.dotSize = Math.max(24, 3.5 / scale);
+  nodesLayer.style.setProperty('--dot-size', t.dotSize + 'px');
+  nodesLayer.classList.toggle('tiny', scale < .15);
+  edgesSvg.classList.toggle('tiny', scale < .15);
+  return true;
+}
+
+// Layout coordinates may exceed Chromium's maximum CSS length. Card positions
+// stay relative to this surface. The camera moves the entire surface between rebuilds.
+function positionCard(t, n, el) {
+  const rect = t._builtRect;
+  el.style.left = ((n._cx - rect.l) * t.builtScale) + 'px';
+  el.style.top = ((n._cy - rect.t) * t.builtScale) + 'px';
+}
+
+function renderScene() {
   const t = activeTab();
   if (!t?._layout || !t.transform) return;
-  const rect = rectArg || worldRect(t.transform);
-  t._builtRect = rect;
+  const rect = worldRect(t.transform);
+  const shifted = sizeSurface(t, rect);
   const vis = visibleCards(t, rect);
   const keep = new Set(vis);
+  if (t.hoverNode && !keep.has(t.hoverNode)) t.hoverNode = null;
   for (const n of t._rendered) {
     if (!keep.has(n)) {
       if (n._el === previewAnchor) hideTooltip();
@@ -797,7 +920,7 @@ function renderScene(rectArg) {
       fragment.append(n._el);
     } else if (n._el._revision !== t.paintRevision) {
       buildNodeEl(t, n, n._el);
-    }
+    } else if (shifted) positionCard(t, n, n._el);
   }
   if (fragment.childNodes.length) nodesLayer.append(fragment);
   t._rendered = vis;
@@ -809,16 +932,16 @@ function renderScene(rectArg) {
     t._highlight = document.createElementNS(SVGNS, 'g');
     edgesSvg.replaceChildren(t._baseEdge, t._highlight);
   }
-  refreshEdges(t);
+  refreshEdges(t, false);
   applyTransform();
-  markSource();
   applyHighlight(t);
-  drawTransfer(t);
 }
 // 视口在已渲染范围内则跳过重建（平移/缩放时保持纯 GPU 合成，高帧率）
 function maybeRefresh() {
   const t = activeTab(); if (!t || !t._layout) return;
-  if (!t._builtRect || (t.sampled && t.transform.scale > t.builtScale * 1.2)) { renderScene(); return; }
+  const ratio = t.transform.scale / t.builtScale;
+  if (!t._builtRect || ratio < .68 || ratio > (t.sampled ? 1.35 : 1.6) ||
+      (t.builtScale < DOT_SCALE) !== (t.transform.scale < DOT_SCALE)) { renderScene(); return; }
   const v = worldRect(t.transform, 0), b = t._builtRect;
   if (v.l >= b.l && v.r <= b.r && v.t >= b.t && v.b <= b.b) return;
   renderScene();
@@ -850,18 +973,17 @@ function render(opts = {}) {
   const previousSearch = t.searchState;
   const visibilityChanged = updateSearch(t);
   const needLayout = opts.relayout || !t._layout || visibilityChanged;
-  if (needLayout) relayoutTab(t, opts.animate);
+  if (needLayout) relayoutTab(t, opts.animate, opts.positions);
 
   if (!t.transform) { t.transform = computeInitialView(t); t.target = null; }
   else if (opts.fit) { t.transform = computeFit(t._layout); t.target = null; }
-  canvas.style.width = t._layout.w + 'px'; canvas.style.height = t._layout.h + 'px';
-  edgesSvg.setAttribute('width', t._layout.w); edgesSvg.setAttribute('height', t._layout.h);
   if (opts.resume && !needLayout && previousSearch === t.searchState) {
+    const rect = t._builtRect;
+    canvas.style.width = (rect.r - rect.l) * t.builtScale + 'px';
+    canvas.style.height = (rect.b - rect.t) * t.builtScale + 'px';
     applyTransform();
     maybeRefresh();
-    markSource();
-    applyHighlight(t);
-    drawTransfer(t);
+    syncBranchState(t, false);
   } else {
     t.paintRevision = (t.paintRevision || 0) + 1;
     renderScene();
@@ -880,6 +1002,7 @@ function showStats(t) {
 }
 
 /* ===== 节点交互 ===== */
+const PREVIEW_DELAY = 1500;
 let hoverTimer = null;
 function bindNode(t, el, n) {
   // 拖动卡片改位置：其他卡片不动；落点若重叠，被拖卡自动滑入最近空隙
@@ -888,38 +1011,37 @@ function bindNode(t, el, n) {
     e.stopPropagation();
     const startX = e.clientX, startY = e.clientY, scale = t.transform.scale;
     const baseCx = n._cx, baseCy = n._cy;
-    let moved = false, nx = baseCx, ny = baseCy, incident = null, dragEdgesEl = null;
+    let moved = false, nx = baseCx, ny = baseCy;
     hideTooltip();
     const onMove = (ev) => {
       if (!moved && Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) > 3) {
         moved = true; el.classList.add('dragging');
-        // 把被拖卡片相连的线拆出来单独画；其余线一次性画好、之后不再重绘
-        incident = (t._visEdges || []).filter((e) => e.p === n || e.c === n);
-        if (t._baseEdge) t._baseEdge.setAttribute('d', edgesPathDExcept(t, n));
-        dragEdgesEl = document.createElementNS(SVGNS, 'path'); dragEdgesEl.setAttribute('class', 'edge');
-        edgesSvg.appendChild(dragEdgesEl);
+        startMovingBranches(t, n);
       }
       if (!moved) return;
       nx = baseCx + (ev.clientX - startX) / scale; ny = baseCy + (ev.clientY - startY) / scale;
-      n._cx = nx; n._cy = ny; el.style.left = nx + 'px'; el.style.top = ny + 'px';
-      let d = ''; for (const e of incident) d += edgePath(e.p, e.c, t.layout) + ' ';   // 只重绘被拖卡片的线
-      dragEdgesEl.setAttribute('d', d);
+      n._cx = nx; n._cy = ny; positionCard(t, n, el);
+      moveBranches(t);
     };
-    const onUp = cancelled => {
-      if (dragEdgesEl) { dragEdgesEl.remove(); dragEdgesEl = null; }
+    const onUp = (cancelled, interrupted) => {
       el.classList.remove('dragging');
       if (!moved) return;
       if (cancelled) {
         n._cx = baseCx; n._cy = baseCy;
-        el.style.left = baseCx + 'px'; el.style.top = baseCy + 'px'; refreshEdges(t);
+        positionCard(t, n, el);
+        finishMovingBranches(t);
         return;
       }
+      finishMovingBranches(t);
+      const layout = t._layout, order = layout.viewOrder, axis = layout.viewAxis;
+      if (order) order.splice(order.indexOf(n), 1);
       n._tx = nx; n._ty = ny;
-      resolveDragged(n, t._layout.nodes);
-      updateBounds(t._layout);
-      if (t._layout.viewOrder) t._layout.viewOrder.sort((a, b) => a[t._layout.viewAxis] - b[t._layout.viewAxis]);
-      n._cx = nx; n._cy = ny;              // 动画起点=落点 → 弹向空隙
-      startLayoutTween(t);
+      const padding = axis === '_tx' ? layout.viewPadding + n._tw / 2 + 700 : 400;
+      const near = order ? order.slice(lowerBound(order, axis, n[axis] - padding), lowerBound(order, axis, n[axis] + padding, true)) : layout.nodes;
+      resolveDragged(n, near);
+      if (order) order.splice(lowerBound(order, axis, n[axis]), 0, n);
+      updateBounds(layout);
+      startLayoutTween(t, interrupted ? null : [n]);
     };
     trackNodeGesture(t, onMove, onUp);
   });
@@ -934,11 +1056,12 @@ function bindNode(t, el, n) {
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); openCtxMenu(t, n, e.clientX, e.clientY); });
   el.addEventListener('mouseenter', () => {
     if (panning || nodeGesture || !ctxMenu.hidden) return;
-    applyHighlight(t, n);
+    queueHighlight(t, n);
+    if (el === previewAnchor && !previewCard.hidden) { keepPreview(); return; }
     clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => showTooltip(t, n, el), 850);
+    hoverTimer = setTimeout(() => showTooltip(t, n, el), PREVIEW_DELAY);
   });
-  el.addEventListener('mouseleave', () => { clearTimeout(hoverTimer); schedulePreviewHide(); applyHighlight(t); });
+  el.addEventListener('mouseleave', () => { clearTimeout(hoverTimer); schedulePreviewHide(); queueHighlight(t, null); });
 }
 // 锁定/解锁路径；锁定时把"范围搜索"指向该节点
 async function openInSystem(path) {
@@ -972,7 +1095,14 @@ function showMenu(titleHtml, items, x, y) {
   for (const it of items) {
     if (it.sep) { const s = document.createElement('div'); s.className = 'ctx-sep'; ctxMenu.appendChild(s); continue; }
     const d = document.createElement('button'); d.type = 'button'; d.disabled = !!it.disabled; d.className = 'ctx-item' + (it.disabled ? ' disabled' : '');
+    if (it.danger) d.classList.add('ctx-danger');
     d.innerHTML = `<span class="ci-ico" data-icon="${it.ico}" aria-hidden="true"></span><span>${it.label}</span>`;
+    if (it.hint) {
+      const hint = document.createElement('small');
+      hint.className = 'ci-hint';
+      hint.textContent = it.hint;
+      d.append(hint);
+    }
     if (!it.disabled) d.addEventListener('click', (ev) => { ev.stopPropagation(); closeCtxMenu(); it.fn(); });
     ctxMenu.appendChild(d);
   }
@@ -994,128 +1124,304 @@ function updateTransferText(key, vars = {}, temporary = false) {
   cancelButton.hidden = !pendingMove || !!operation;
   if (temporary) noticeTimer = setTimeout(() => updateTransferText(null), 6800);
 }
-function markSource() {
-  const t = activeTab(), path = pendingMove?.source;
-  if (!t || t.markedMove === path) return;
-  for (const n of t._rendered) n._el.classList.toggle('move-source', n.path === path);
-  t.markedMove = path;
+function markedSource() {
+  return operation?.action === 'repair' ? null : pendingMove?.source;
 }
-function clearMove() {
-  if (operation) return;
-  pendingMove = null;
-  markSource();
+function concealed(n) {
+  const root = operation?.hiddenPath;
+  return root && operation.tabId === activeId && insidePath(root, n.path);
+}
+let branchRevision = 0;
+function syncBranchState(t = activeTab(), changed = true) {
+  if (changed) branchRevision++;
+  if (!t?._baseEdge || t.branchRevision === branchRevision) return;
+  t.branchRevision = branchRevision;
+  const selected = markedSource();
+  for (const n of t._rendered) {
+    n._el.classList.toggle('move-source', !!n._parent && n.path === selected);
+    n._el.classList.toggle('branch-hidden', !!concealed(n));
+  }
+  if (t.movingBranches) { refreshEdges(t); return; }
+  let changedEdges = false;
+  for (const edge of t._visEdges) {
+    const state = branchState(edge.c);
+    if (state === edge.state) continue;
+    edge.state = state;
+    edge.d = Branch.edge(t, edge.p, edge.c, state);
+    changedEdges = true;
+  }
+  if (changedEdges) {
+    t._baseEdge.setAttribute('d', t._visEdges.map(e => e.d).join(' '));
+    if (t.hadHighlight) drawHighlight(t);
+  }
+}
+function finishMove() {
+  pendingMove = operation = null;
+  Branch.stop();
+  syncBranchState();
   updateTransferText(null);
+}
+function frameBranch(t, n) {
+  const f = Branch.frame(t, n), points = [f.curve[0], f.curve[3], f.center];
+  const vw = viewport.clientWidth, vh = viewport.clientHeight;
+  if (points.every(([x, y]) => x >= 46 && x <= vw - 46 && y >= 40 && y <= vh - 40)) return;
+  const p = n._parent;
+  const left = Math.min(p._cx - p._w / 2, n._cx - n._w / 2), right = Math.max(p._cx + p._w / 2, n._cx + n._w / 2);
+  const top = Math.min(p._cy, n._cy) - NODE_H / 2, bottom = Math.max(p._cy, n._cy) + NODE_H / 2;
+  const scale = Math.max(.001, Math.min(Math.max(t.transform.scale, .8), 1.6, (vw - 88) / (right - left), (vh - 88) / (bottom - top)));
+  t.target = { scale, tx: (vw - (right + left) * scale) / 2, ty: (vh - (bottom + top) * scale) / 2 };
+  startLoop();
+}
+function sourceInView(t, source, open = false) {
+  if (!t?.root || !insidePath(t.root.path, source)) return null;
+  let n = t.root, expanded = false;
+  while (n && pathKey(n.path) !== pathKey(source)) {
+    if (open && !n._open) { n._open = true; expanded = true; }
+    n = n.children?.find(child => insidePath(child.path, source));
+  }
+  if (expanded) render({ relayout: true });
+  return n?._parent && t._layout?.nodes.includes(n) ? n : null;
+}
+async function clearMove() {
+  if (!pendingMove || operation) return;
+  const src = pendingMove;
+  operation = { action: 'repair' };
+  syncBranchState();
+  updateTransferText(null);
+  let t = activeTab();
+  if (!t?.root || !insidePath(t.path, src.source) || t.path === src.source) {
+    const original = tabs.find(tab => tab.id === src.tabId);
+    if (original) { switchTab(original.id); t = original; }
+  }
+  await src.ready;
+  try {
+    const n = activeTab() === t && sourceInView(t, src.source, true);
+    if (n) frameBranch(t, n);
+    await Branch.repair(t, n, () => { src.cut = false; syncBranchState(); });
+  } finally { finishMove(); }
 }
 cancelButton.addEventListener('click', clearMove);
 function pickMove(t, n) {
-  pendingMove = { tabId: t.id, sourceRoot: t.path, source: n.path, name: n.name, parent: n._parent.path };
-  markSource();
+  if (!n._parent || pendingMove || operation) return;
+  frameBranch(t, n);
+  const src = pendingMove = { tabId: t.id, sourceRoot: t.path, source: n.path, name: n.name,
+    parent: n._parent.path, origin: Branch.snapshot(t, n), cut: false };
+  syncBranchState();
   updateTransferText('pickTarget', { name: n.name });
+  src.ready = Branch.cut(t, n, () => {
+    if (pendingMove === src) { src.cut = true; syncBranchState(); }
+  });
 }
 function canMoveTo(n) {
   return pendingMove && n.isDir && !n.error && pathKey(n.path) !== pathKey(pendingMove.parent) && !insidePath(pendingMove.source, n.path);
 }
 
-function drawTransfer(t) {
-  let g = edgesSvg.querySelector('.transfer-branch');
-  if (!operation) { g?.remove(); return; }
-  const parent = t._rendered.find(n => n.path === operation.parent);
-  if (!parent) { g?.remove(); return; }
-  if (!g) {
-    g = document.createElementNS(SVGNS, 'g');
-    g.setAttribute('class', 'transfer-branch');
-    for (const cls of ['twig', 'sap']) {
-      const stroke = document.createElementNS(SVGNS, 'path');
-      stroke.setAttribute('class', cls);
-      if (cls === 'twig') stroke.setAttribute('pathLength', '1');
-      g.append(stroke);
+function forgetScannedTree(tab) {
+  discardScene(tab);
+  tab.root = tab._layout = tab._prevNodes = tab.signature = tab.searchState = tab.stats = null;
+  tab.locks.clear();
+  tab.searchScope = tab.searchFocus = null;
+  tab._matches = [];
+}
+
+function invalidateTransfers(action, src, parent, result) {
+  for (const tab of tabs) {
+    if (!tab.path) continue;
+    const moved = action === 'move' && !result.sourceRetained;
+    const underSource = insidePath(src.source, tab.path), hasSource = insidePath(tab.path, src.source);
+    if (moved && (hasSource || underSource)) (tab.pathChanges ||= []).push([src.source, result.path]);
+    if (moved && underSource) {
+      tab.path = result.path + tab.path.slice(src.source.length);
+      tab.name = basename(tab.path);
     }
-    edgesSvg.append(g);
-  }
-  const source = t._rendered.find(n => n.path === operation.source);
-  let tip;
-  if (operation.action === 'copy' && source) {
-    tip = { _cx: source._cx + (t.layout === 'v' ? 110 : 10), _cy: source._cy + (t.layout === 'v' ? 12 : 40) };
-  } else {
-    tip = { _cx: parent._cx + (t.layout === 'v' ? 36 : nodeWidth(parent) + HGAPX), _cy: parent._cy + (t.layout === 'v' ? VLEVEL : 40) };
-  }
-  const d = edgePath(parent, tip, t.layout);
-  for (const stroke of g.querySelectorAll(':scope > path')) stroke.setAttribute('d', d);
-  let bud = g.querySelector('.travelling-leaf');
-  if (operation.action !== 'move' || !source || reducedMotion.matches) { bud?.remove(); return; }
-  if (!bud) {
-    bud = document.createElementNS(SVGNS, 'g');
-    bud.setAttribute('class', 'travelling-leaf');
-    const leaf = document.createElementNS(SVGNS, 'path');
-    leaf.setAttribute('d', 'M-8,0 Q-3,-8 8,0 Q1,7 -8,0Z');
-    const motion = document.createElementNS(SVGNS, 'animateMotion');
-    motion.setAttribute('dur', '.24s');
-    motion.setAttribute('rotate', 'auto');
-    motion.setAttribute('fill', 'freeze');
-    motion.setAttribute('begin', 'indefinite');
-    bud.append(leaf, motion);
-    g.append(bud);
-    motion.setAttribute('path', edgePath(source, tip, t.layout));
-    motion.beginElement();
+    if (action === 'trash' && underSource) {
+      forgetScannedTree(tab);
+      tab.error = tr('missing');
+    }
+    if (insidePath(tab.path, parent) || ((moved || action === 'trash') && (hasSource || underSource))) {
+      tab.dirty = true;
+      tab.scanSerial = (tab.scanSerial || 0) + 1;
+      tab.loading = false;
+    }
   }
 }
 
+const treeNameOrder = new Intl.Collator('zh-Hans-CN', { numeric: true });
+function findTreeNode(root, path) {
+  if (!root || !insidePath(root.path, path)) return null;
+  let node = root;
+  const key = pathKey(path);
+  while (node && pathKey(node.path) !== key) node = node.children?.find(child => insidePath(child.path, path));
+  return node;
+}
+function adjustAncestors(parent, node, sign) {
+  const dirs = node.isDir ? 1 + (node.dirCount || 0) : 0, files = node.isDir ? node.fileCount || 0 : 1;
+  for (let p = parent; p; p = p._parent) {
+    p.dirCount += sign * dirs;
+    p.fileCount += sign * files;
+    p.size += sign * (node.size || 0);
+  }
+}
+
+// Only install a delta against the exact view that requested the transfer. A
+// concurrent scan, closed tab or changed limit takes the ordinary rescan path.
+function applyTransferView(t, selected, src, action, result) {
+  const incoming = result.view?.entry, parent = action === 'move' ? selected : selected._parent;
+  if (!result.view || !parent?.children || (action !== 'trash' && !incoming)) return false;
+  const removes = action === 'trash' || (action === 'move' && !result.sourceRetained && insidePath(t.path, src.source));
+  const old = removes ? findTreeNode(t.root, src.source) : null;
+  if (removes && !old?._parent?.children.includes(old)) return false;
+  if (incoming && !t.hiddenSetting && incoming.name.startsWith('.')) return false;
+  if (incoming && parent.children.some(n => pathKey(n.path) === pathKey(incoming.path))) return false;
+  const count = n => n ? 1 + (n.dirCount || 0) + (n.fileCount || 0) : 0;
+  if (t.stats.nodes + count(incoming) - count(old) > scanLimit) return false;
+
+  const positions = new Map();
+  if (!reducedMotion.matches && t._layout.nodes.length <= 4000) {
+    for (const n of t._rendered) if (!old || !insidePath(old.path, n.path)) positions.set(n.path, [n._cx, n._cy, n._w]);
+  }
+  const locked = new Set(), scope = t.searchScope, focus = t.searchFocus;
+  if (old) {
+    for (const n of t.locks) if (insidePath(old.path, n.path)) { locked.add(n); t.locks.delete(n); }
+    if (scope && insidePath(old.path, scope.path)) t.searchScope = null;
+    if (focus && insidePath(old.path, focus.path)) t.searchFocus = null;
+    old._parent.children.splice(old._parent.children.indexOf(old), 1);
+    adjustAncestors(old._parent, old, -1);
+  }
+  if (incoming) {
+    const attach = (n, p, prior) => {
+      n._parent = p;
+      if (prior) {
+        n._dx = prior._dx; n._dy = prior._dy; n._userW = prior._userW;
+        if (locked.has(prior)) t.locks.add(n);
+        if (scope === prior) t.searchScope = n;
+        if (focus === prior) t.searchFocus = n;
+      }
+      if (!n.isDir) return;
+      n._open = !!prior?._open;
+      const children = prior?.children?.length ? new Map(prior.children.map(c => [c.name, c])) : null;
+      for (const child of n.children) attach(child, n, children?.get(child.name));
+    };
+    attach(incoming, parent, old);
+    let low = 0, high = parent.children.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1, sibling = parent.children[mid];
+      const order = Number(incoming.isDir) - Number(sibling.isDir) || treeNameOrder.compare(sibling.name, incoming.name);
+      if (order <= 0) low = mid + 1; else high = mid;
+    }
+    parent.children.splice(low, 0, incoming);
+    adjustAncestors(parent, incoming, 1);
+    for (let p = parent; p; p = p._parent) p._open = true;
+    operation.arrival = incoming;
+  }
+  for (const [dir, time] of result.view.parentTimes) {
+    const node = findTreeNode(t.root, dir);
+    if (node) node.mtime = time;
+  }
+  Object.assign(t.stats, { dirCount: t.root.dirCount, fileCount: t.root.fileCount, size: t.root.size, nodes: t.root.dirCount + t.root.fileCount });
+  t.dirty = false;
+  t.pathChanges = t.signature = t.searchState = null;
+  updateScopeChip(t);
+  render({ relayout: true, positions });
+  if (incoming) frameBranch(t, incoming);
+  return true;
+}
+
 async function runTransfer(t, n, action) {
-  if (operation || (action === 'move' && !canMoveTo(n))) return;
-  const move = action === 'move';
+  const move = action === 'move', trash = action === 'trash';
+  if (operation || (move ? !canMoveTo(n) : (!n._parent || pendingMove))) return;
   const src = move ? pendingMove : { sourceRoot: t.path, source: n.path, name: n.name };
   const parent = move ? n.path : n._parent.path;
-  operation = { action, source: src.source, parent };
-  updateTransferText(move ? 'moving' : 'copying', { name: src.name });
-  drawTransfer(t);
-  let result;
+  const op = operation = { action, tabId: t.id, source: src.source, parent };
+  const growth = {}, flight = {};
+  const previousRoot = t.root, serial = t.scanSerial, limit = scanLimit, hidden = showHidden;
+  const clean = !t.dirty && !t.loading && !t.pathChanges;
+  let carryTimer;
+  let ready = Promise.resolve(), origin;
+  let notice, detail;
   try {
-    [result] = await Promise.all([
-      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang }),
-      new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 240)),
-    ]);
-  } catch (err) { result = { error: err.message }; }
-  if (!result.path) {
-    operation = pendingMove = null;
-    markSource();
-    edgesSvg.querySelector('.transfer-branch')?.remove();
-    const reasons = { EEXIST: 'exists', ENOTEMPTY: 'exists', DESCENDANT: 'invalidTarget', SAME_PARENT: 'invalidTarget',
-      OUTSIDE_ROOT: 'invalidTarget', ENOENT: 'missing', EACCES: 'denied', EPERM: 'denied', ENOSPC: 'fullDisk', BUSY: 'busy' };
-    updateTransferText('transferFailed', { reason: reasons[result.error] ? tr(reasons[result.error]) : result.error }, true);
-    return;
-  }
-  // Tabs rooted inside the source follow it. Inactive views rescan on their next visit.
-  for (const tab of tabs) {
-    if (!tab.path) continue;
-    if (move && !result.sourceRetained && (insidePath(tab.path, src.source) || insidePath(src.source, tab.path))) {
-      (tab.pathChanges ||= []).push([src.source, result.path]);
+    updateTransferText(trash ? 'trashing' : move ? 'moving' : 'copying', { name: src.name });
+    if (move) {
+      const old = sourceInView(t, src.source);
+      origin = old ? Branch.snapshot(t, old) : src.origin;
+      ready = src.ready.then(() => {
+        carryTimer = setTimeout(() => {
+          if (activeTab() !== t || operation !== op || !origin) return;
+          if (!op.arrivalPath) { op.hiddenPath = src.source; syncBranchState(); }
+          Branch.carry(t, n, origin, flight);
+        }, 85);
+      });
+    } else {
+      frameBranch(t, n);
+      if (trash) {
+        origin = Branch.snapshot(t, n);
+        ready = Branch.cut(t, n, () => { op.cutPath = n.path; syncBranchState(); });
+      } else Branch.sprout(t, n, growth);
     }
-    if (move && !result.sourceRetained && insidePath(src.source, tab.path)) {
-      tab.path = result.path + tab.path.slice(src.source.length);
-      tab.name = basename(tab.path);
-      tab.dirty = true;
-    } else if (insidePath(tab.path, parent) || (move && insidePath(tab.path, src.source))) tab.dirty = true;
-    if (tab.dirty) { tab.scanSerial = (tab.scanSerial || 0) + 1; tab.loading = false; }
+    const [result] = await Promise.all([
+      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang, view: { showHidden: hidden, maxNodes: limit } }).catch(err => ({ error: err.message })),
+      ready,
+    ]);
+    if (!result?.path) {
+      clearTimeout(carryTimer);
+      op.hiddenPath = null;
+      syncBranchState();
+      const old = sourceInView(activeTab(), src.source);
+      if (move || trash) await Branch.repair(activeTab(), old, () => { src.cut = false; op.cutPath = null; syncBranchState(); });
+      const reasons = { EEXIST: 'exists', ENOTEMPTY: 'exists', DESCENDANT: 'invalidTarget', SAME_PARENT: 'invalidTarget',
+        OUTSIDE_ROOT: 'invalidTarget', ENOENT: 'missing', EACCES: 'denied', EPERM: 'denied', ENOSPC: 'fullDisk', BUSY: 'busy', TRASH_UNAVAILABLE: 'trashUnavailable' };
+      notice = 'transferFailed';
+      detail = { reason: reasons[result?.error] ? tr(reasons[result.error]) : result?.error || tr('missing') };
+      return;
+    }
+    if (trash && activeTab() === t) {
+      const old = sourceInView(t, src.source);
+      if (old) {
+        op.hiddenPath = src.source;
+        syncBranchState();
+        await Branch.fall(t, old, origin);
+      }
+    }
+    if (!trash) op.hiddenPath = op.arrivalPath = result.path;
+    const active = activeTab();
+    const canPatch = active === t && clean && t.root === previousRoot && t.scanSerial === serial && !t.loading &&
+      !t.dirty && hidden === showHidden && limit === scanLimit;
+    invalidateTransfers(action, src, parent, result);
+    if (!(canPatch && applyTransferView(t, n, src, action, result))) {
+      if (active?.dirty) await loadTab(active, active === t && !trash ? result.path : null);
+      else renderTabs();
+    }
+    clearTimeout(carryTimer);
+    if (activeTab() === t && op.arrival?._parent) {
+      if (move && !result.sourceRetained) {
+        await Branch.travel(t, op.arrival, origin, flight);
+        op.hiddenPath = null;
+        op.cutPath = result.path;
+        syncBranchState();
+        await Branch.repair(t, op.arrival, () => { op.cutPath = null; syncBranchState(); });
+      } else await Branch.grow(t, op.arrival, growth);
+    }
+    notice = trash ? 'trashed' : result.sourceRetained ? 'retained' : move ? 'moved' : 'copied';
+    detail = { name: basename(result.path), path: result.path };
+  } finally {
+    clearTimeout(carryTimer);
+    finishMove();
+    if (notice) updateTransferText(notice, detail, true);
   }
-  const active = activeTab();
-  if (active?.dirty) await loadTab(active, result.path);
-  else renderTabs();
-  operation = pendingMove = null;
-  markSource();
-  edgesSvg.querySelector('.transfer-branch')?.remove();
-  updateTransferText(result.sourceRetained ? 'retained' : move ? 'moved' : 'copied', { name: basename(result.path), path: result.path }, true);
 }
 
 function openCtxMenu(t, n, x, y) {
   const locked = t.locks.has(n);
   const items = [];
+  const unavailable = !n._parent || !!operation || !!pendingMove || !!n.error;
   if (pendingMove && !operation) {
     if (n.isDir) items.push({ ico: 'folder-symlink', label: tr('moveHere'), disabled: !canMoveTo(n), fn: () => runTransfer(t, n, 'move') });
     items.push({ ico: 'x-lg', label: tr('cancelMove'), fn: clearMove }, { sep: true });
   }
   items.push(
-    { ico: 'copy', label: tr('duplicate'), disabled: !n._parent || !!operation || !!pendingMove || !!n.error, fn: () => runTransfer(t, n, 'copy') },
-    { ico: 'arrows-move', label: tr('moveItem'), disabled: !n._parent || !!operation || !!n.error, fn: () => pickMove(t, n) },
+    { ico: 'copy', label: tr('duplicate'), hint: tr('copyHint'), disabled: unavailable, fn: () => runTransfer(t, n, 'copy') },
+    { ico: 'arrows-move', label: tr('moveItem'), disabled: unavailable, fn: () => pickMove(t, n) },
+    { ico: 'trash', label: tr('trashItem'), hint: tr('trashHint'), danger: true, disabled: unavailable, fn: () => runTransfer(t, n, 'trash') },
     { sep: true },
     { ico: 'clipboard', label: tr('copyFullPath'), fn: () => window.api.copy(n.path) },
     { ico: 'tag', label: tr('copyName'), fn: () => window.api.copy(n.name) },
@@ -1177,7 +1483,8 @@ function updateScopeChip(t) {
 }
 
 // 高亮：祖先路径=荧光金，后代子文件夹=灰，其余透明；粒子只叠加在路径线上，减少重绘
-function applyHighlight(t, hover) {
+function applyHighlight(t, hover = t.hoverNode) {
+  t.paintedHover = hover;
   const g = t._highlight;
   if (!g) return;
   const focus = new Set(t.locks);
@@ -1196,12 +1503,20 @@ function applyHighlight(t, hover) {
     n._el.classList.toggle('path-hi', onPath);
     n._el.classList.toggle('sub-hi', sub.has(n));
   }
-  let pathD = '', subD = '';
-  for (const e of t._visEdges) {
-    if (path.has(e.c)) pathD += edgePath(e.p, e.c, t.layout) + ' ';
-    else if (sub.has(e.c)) subD += edgePath(e.p, e.c, t.layout) + ' ';
+  t.pathEdges = [];
+  t.subEdges = [];
+  for (const edge of t._visEdges) {
+    if (path.has(edge.c)) t.pathEdges.push(edge);
+    else if (sub.has(edge.c)) t.subEdges.push(edge);
   }
-  for (const [kind, d] of [['sub', subD], ['hi', pathD], ['particles', pathD]]) {
+  drawHighlight(t);
+}
+
+function drawHighlight(t) {
+  const g = t._highlight;
+  const path = t.pathEdges?.map(e => e.d).join(' ') || '';
+  const sub = t.subEdges?.map(e => e.d).join(' ') || '';
+  for (const [kind, d] of [['sub', sub], ['hi', path], ['particles', path]]) {
     let el = g.querySelector('.edge-' + kind);
     if (!d) { el?.remove(); continue; }
     if (!el) {
@@ -1209,18 +1524,37 @@ function applyHighlight(t, hover) {
       el.setAttribute('class', 'edge edge-' + kind);
       g.append(el);
     }
-    el.setAttribute('d', d);
+    if (el.getAttribute('d') !== d) el.setAttribute('d', d);
   }
+}
+
+let hoverFrame = null;
+function queueHighlight(t, node) {
+  t.hoverNode = node;
+  if (hoverFrame) return;
+  hoverFrame = requestAnimationFrame(() => {
+    hoverFrame = null;
+    const tab = activeTab();
+    if (tab?._highlight && tab.hoverNode !== tab.paintedHover) applyHighlight(tab);
+  });
 }
 
 /* ===== 变换 / 平滑缩放 / 飞行 ===== */
 function applyTransform() {
   const t = activeTab(); if (!t || !t.transform) return;
   const { scale, tx, ty } = t.transform;
-  canvas.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
+  const rect = t._builtRect;
+  if (!rect) return;
+  canvas.style.transform = `translate(${tx + rect.l * scale}px,${ty + rect.t * scale}px) scale(${scale / t.builtScale})`;
   const percent = scale < 0.01 ? '<1%' : Math.round(scale * 100) + '%';
   if ($('zoomLevel').textContent !== percent) $('zoomLevel').textContent = percent;
-  nodesLayer.classList.toggle('dots', scale < DOT_SCALE);  // 低缩放 → 圆点，杜绝文字重叠
+  const dots = scale < DOT_SCALE;
+  nodesLayer.classList.toggle('dots', dots);
+  if (t.wasDots !== dots) {
+    t.wasDots = dots;
+    refreshEdges(t);
+    applyHighlight(t);
+  }  // 低缩放 → 圆点，杜绝文字重叠
 }
 function computeFit(layout, vw = viewport.clientWidth, vh = viewport.clientHeight) {
   const { left, top, width, height } = layout.bounds;
@@ -1247,21 +1581,27 @@ function computeInitialView(t) {
   return { scale: s, tx: ax - root._cx * s, ty: ay - root._cy * s };
 }
 
-let rafId = null, lastScene = 0, lastTick = 0;
+let rafId = null, lastTick = 0;
 function tick(now) {
   const t = activeTab();
-  if (!t || !t.target) { rafId = null; return; }
+  if (!t || !t.target) { rafId = null; canvas.classList.remove('in-flight'); return; }
   const elapsed = lastTick ? Math.min(60, now - lastTick) : 16.7;
   lastTick = now;
   const cur = t.transform, tg = t.target, k = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 46);
   cur.scale += (tg.scale - cur.scale) * k; cur.tx += (tg.tx - cur.tx) * k; cur.ty += (tg.ty - cur.ty) * k;
   const done = Math.abs(tg.scale - cur.scale) < 0.002 && Math.abs(tg.tx - cur.tx) < 0.4 && Math.abs(tg.ty - cur.ty) < 0.4;
   applyTransform();
-  if (now - lastScene > 60) { lastScene = now; maybeRefresh(); }  // 限频重建，腾出帧预算给 transform
-  if (done) { t.transform = { ...tg }; t.target = null; applyTransform(); maybeRefresh(); rafId = null; }
+  maybeRefresh();
+  if (done) { t.transform = { ...tg }; t.target = null; applyTransform(); maybeRefresh(); rafId = null; canvas.classList.remove('in-flight'); }
   else rafId = requestAnimationFrame(tick);
 }
-function startLoop() { if (!rafId) { lastTick = 0; rafId = requestAnimationFrame(tick); } }
+function stopCamera(t) {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  t.target = null;
+  canvas.classList.remove('in-flight');
+}
+function startLoop() { if (!rafId) { canvas.classList.add('in-flight'); lastTick = 0; rafId = requestAnimationFrame(tick); } }
 function zoomBy(cx, cy, factor) {
   const t = activeTab(); if (!t || !t.transform) return;
   const base = t.target || t.transform;
@@ -1278,7 +1618,6 @@ function flyTo(n) {
   const ts = clamp(Math.max(base.scale, 1), 0.05, 1.8);
   const cx = n._tx != null ? n._tx : n._cx, cy = n._ty != null ? n._ty : n._cy;  // 用目标坐标，避免动画中途定位偏
   t.target = { scale: ts, tx: vw / 2 - cx * ts, ty: vh / 2 - cy * ts };
-  if (!t._rendered.includes(n)) renderScene(worldRect(t.target));
   startLoop();
 }
 function focusSearchMatch(t, n) {
@@ -1292,6 +1631,7 @@ function focusSearchMatch(t, n) {
 viewport.addEventListener('wheel', e => {
   if (!e.deltaY || nodeGesture) return;
   e.preventDefault();
+  if (panning) finishPan();
   hideTooltip();
   const r = viewport.getBoundingClientRect();
   const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1;
@@ -1304,7 +1644,7 @@ let panning = false, panStart = null, panFrame = null;
 viewport.addEventListener('mousedown', (e) => {
   closeCtxMenu();
   if (e.button !== 0 || e.target.closest('button,.zoom-ctl,.canvas-help')) return; const t = activeTab(); if (!t || !t.transform) return;
-  if (rafId) { cancelAnimationFrame(rafId); rafId = null; } t.target = null;
+  stopCamera(t);
   panning = true; viewport.classList.add('panning');
   panStart = { x: e.clientX, y: e.clientY, tx: t.transform.tx, ty: t.transform.ty }; hideTooltip();
 });

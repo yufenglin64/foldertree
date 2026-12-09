@@ -32,6 +32,7 @@
 [data-icon="sun"]::before { content: "\f5a2"; }
 [data-icon="moon-stars"]::before { content: "\f496"; }
 [data-icon="keyboard"]::before { content: "\f451"; }
+[data-icon="trash"]::before { content: "\f5de"; }
 [data-icon="copy"]::before { content: "\f759"; }
 [data-icon="folder-symlink"]::before { content: "\f3d5"; }
 [data-icon="x-circle"]::before { content: "\f623"; }

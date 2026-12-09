@@ -1,10 +1,12 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, clipboard, protocol } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
 const { createHash } = require('node:crypto');
-const { transfer } = require('./lib/transfers');
+const { checkedPath, transfer } = require('./lib/transfers');
 const previews = require('./lib/previews');
+const previewMedia = require('./lib/preview-media');
+protocol.registerSchemesAsPrivileged([{ scheme: 'tree-preview', privileges: { standard: true, secure: true, stream: true, supportFetchAPI: true, corsEnabled: true } }]);
 
 // 默认扫描上限，防止超大目录卡死界面
 const DEFAULT_MAX_NODES = 100000;
@@ -42,13 +44,14 @@ function createWindow() {
     },
   });
 
-  mainWindow.on('closed', () => { previews.cancel(); for (const scan of scans.values()) scan.cancelled = true; scans.clear(); scannedRoots.clear(); mainWindow = null; });
+  mainWindow.on('closed', () => { previews.cancel(); previewMedia.clear(); for (const scan of scans.values()) scan.cancelled = true; scans.clear(); scannedRoots.clear(); mainWindow = null; });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // 调试时取消注释:
   // mainWindow.webContents.openDevTools();
 }
 
 app.whenReady().then(() => {
+  protocol.handle('tree-preview', previewMedia.serve);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -74,14 +77,14 @@ async function scanDir(dirPath, opts, counter) {
       (opts.showHidden || !ent.name.startsWith('.')) && !opts.ignore?.includes(ent.name)
       && !(temporaryPaths.size && temporaryPaths.has(path.join(dirPath, ent.name))));
   } catch (err) {
-    counter.hash.update(JSON.stringify([dirPath, err.code]));
+    counter.hash?.update(JSON.stringify([dirPath, err.code]));
     return { error: err.code || 'EACCES' };
   }
   if (entries.length > counter.limit - counter.count) {
     return { error: 'SCAN_LIMIT', limit: counter.limit, count: counter.limit };
   }
   counter.count += entries.length;
-  counter.hash.update(JSON.stringify([dirPath, entries.length]));
+  counter.hash?.update(JSON.stringify([dirPath, entries.length]));
   entries.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || collator.compare(a.name, b.name));
 
   const children = [];
@@ -102,7 +105,7 @@ async function scanDir(dirPath, opts, counter) {
       } catch (err) { node.error = err.code; }
       return node;
     }));
-    counter.hash.update(JSON.stringify(batch.map(n => [n.name, n.isDir, n.size, n.mtime, n.error])));
+    counter.hash?.update(JSON.stringify(batch.map(n => [n.name, n.isDir, n.size, n.mtime, n.error])));
     for (const node of batch) {
       if (node.isDir) {
         const sub = node.error ? { error: node.error } : await scanDir(node.path, opts, counter);
@@ -168,15 +171,48 @@ ipcMain.handle('fs:scan', async (_e, dirPath, opts = {}) => {
   finally { if (scans.get(opts.tabId) === counter) scans.delete(opts.tabId); }
 });
 
-ipcMain.handle('fs:preview', (_e, root, item, id) => previews.preview(scannedRoots, root, item, id));
-ipcMain.on('fs:cancel-preview', (_e, id) => previews.cancel(id));
+ipcMain.handle('fs:preview', async (_e, root, item, id) => {
+  const publish = previewMedia.begin(id);
+  return publish(await previews.preview(scannedRoots, root, item, id));
+});
+ipcMain.on('fs:cancel-preview', (_e, id) => { previews.cancel(id); previewMedia.clear(id); });
 ipcMain.handle('fs:transfer', async (_e, request) => {
   if (transferring) return { error: 'BUSY' };
   transferring = true;
-  try { return await transfer(scannedRoots, request, temporaryPaths, p => shell.trashItem(p)); }
+  try {
+    const result = await transfer(scannedRoots, request, temporaryPaths, p => shell.trashItem(p));
+    if (request.view) result.view = await transferView(request, result).catch(() => null);
+    return result;
+  }
   catch (err) { return { error: err.code || 'EIO' }; }
   finally { transferring = false; }
 });
+
+// A committed transfer only changes its two parents and the incoming subtree.
+// Re-read that subtree from disk so a copy reflects edits made outside the app.
+async function transferView(request, result) {
+  const { action, sourceRoot, source, targetRoot, view } = request;
+  const parents = new Set([path.dirname(source)]);
+  let entry = null;
+  if (action !== 'trash') {
+    const root = action === 'copy' ? sourceRoot : targetRoot;
+    const file = await checkedPath(scannedRoots, root, result.path, false);
+    const stat = await fsp.lstat(file);
+    entry = { name: path.basename(result.path), path: result.path, isDir: stat.isDirectory(), mtime: stat.mtimeMs };
+    if (entry.isDir) {
+      await checkedPath(scannedRoots, root, result.path, true);
+      const sub = await scanDir(result.path, { showHidden: view.showHidden }, { count: 0, limit: normalizeMaxNodes(view.maxNodes) });
+      if (sub.error) return null;
+      Object.assign(entry, sub);
+    } else {
+      entry.size = stat.size;
+      entry.ext = path.extname(entry.name).slice(1).toLowerCase();
+    }
+    parents.add(path.dirname(result.path));
+  }
+  const parentTimes = await Promise.all([...parents].map(async dir => [dir, (await fsp.stat(dir)).mtimeMs]));
+  return { entry, parentTimes };
+}
 
 ipcMain.on('win:minimize', () => mainWindow && mainWindow.minimize());
 ipcMain.on('win:maxtoggle', () => { if (!mainWindow) return; if (mainWindow.isMaximized()) mainWindow.unmaximize(); else mainWindow.maximize(); });

@@ -26,16 +26,16 @@ At work, I often receive deeply nested folders from clients; in daily life, I so
 
 - 🌐 **English / Chinese switching** — The app defaults to English and can switch between English and Chinese at any time.
   **中英文切换** — 软件默认英文版，用户可以随时在英文 / 中文之间切换。
-- 🗺️ **Mind-map layout** — The root folder branches outward, with horizontal, vertical and radial layouts.
-  **思维导图式布局** — 根文件夹向外分叉延伸，可以选择横向树、纵向树或放射图。
+- 🗺️ **Mind-map layout** — The brown trunk branches into deep green leaves. Folders and files grow lighter at each depth in horizontal, vertical and radial layouts.
+  **思维导图式布局** — 棕色的根目录连接深绿色的第一层节点，文件和文件夹随层级加深逐渐变浅。支持横向树、纵向树和放射图。
 - 🔍 **Real-time search and positioning** — Press `Ctrl+F` to search, then press Enter to smoothly fly between matches; after locking a folder, you can search within its subtree.
   **实时搜索定位** — `Ctrl+F` 搜索，回车在匹配间平滑“飞行”定位；锁定文件夹后可在其子树内范围搜索。
 - 🛣️ **Ancestry highlighting** — Hover over a node to see its path to the root. Lock a path to dim unrelated items.
   **血缘高亮** — 悬停节点即可查看它到根目录的路径。锁定路径后，其他分支会变淡。
 - 🖱️ **Free dragging and resizing** — Drag cards to reposition them, and drag the right handle to widen cards for long names.
   **自由拖动与调宽** — 拖动卡片改位置，拖右侧手柄加宽卡片看全名。
-- 🖼️ **Hover preview** — Images and videos show thumbnail previews. PDF pages, Word text and Excel cells open in a larger local preview.
-  **悬停预览** — 图片显示缩略图，视频显示封面帧。PDF、Word、Excel 在本地读取，使用较大的预览框。
+- 🖼️ **Hover preview** — Hover for 1.5 seconds to preview an image or play a muted video. PDF, Word, Excel, plain text and formatted Markdown open in a larger local panel.
+  **悬停预览** — 鼠标停留 1.5 秒后，图片显示缩略图，视频静音自动播放。PDF、Word、Excel、纯文本和排版后的 Markdown 使用较大的本地预览框。
 - 📑 **Multiple tabs** — Open multiple folders like a browser, with right-click actions such as “close others” and “close tabs to the right”.
   **多标签页** — 像浏览器一样多开文件夹，右键支持“关闭其他 / 关闭右侧”等。
 - 🎬 **Smooth large-folder rendering with a safety limit** — Viewport clipping, level-of-detail dots, and merged SVG paths help large directories stay responsive; the scan limit defaults to 100,000 entries and is adjustable from the toolbar.
@@ -108,10 +108,10 @@ npm start
   **双击文件** — 用系统默认程序打开。
 - **Right-click a node** — Copy path, lock highlight, search within this folder, expand all, and more.
   **右键节点** — 复制路径、锁定高亮、在此文件夹下搜索、展开全部等。
-- **Duplicate here / Move** — Duplicate a file or folder beside the original. To move it, choose **Move…**, then right-click a destination folder in any open tab and choose **Move here**. Press Esc to cancel destination selection.
-  **在此创建副本 / 移动** — 同目录的副本自动编号。右键选择「移动…」后，源节点会变淡。在目标文件夹上右键选择「移动到这里」，也可以跨标签操作。选择目标时可按 Esc 取消。
-- **Hover over a document** — Move into the preview to scroll, turn PDF pages or switch Excel worksheets. Word shows body text. The Office preview supports DOC, DOCX, XLS and XLSX up to 32 MiB. PDF previews support up to 128 MiB.
-  **悬停文档** — 移入预览框可滚动、翻 PDF 页或切换 Excel 工作表。Word 显示正文节选，Excel 最多显示前 6 张工作表、每张 40 行 × 12 列。Office 预览上限为 32 MiB，PDF 为 128 MiB。
+- **Duplicate, move or delete** — A duplicate grows on a new branch beside the original. Choose **Move…**, then right-click the destination in any tab and choose **Move here**. Esc repairs the branch at its original location. **Delete** drops the branch and sends the item to the system Trash or Recycle Bin.
+  **复制、移动和删除** — 「在此创建副本（复制）」会从父目录长出新枝。选择「移动…」会剪断枝条，右键目标文件夹选择「移动到这里」会带着节点移过去并包扎接好，支持跨标签。按 Esc 会在原处包扎接回。「删除」会让枝条和节点落下，并将项目移到系统回收站。
+- **Hover over a document** — Move into the preview to scroll, turn PDF pages or switch Excel worksheets. Word shows body text. TXT and Markdown preview the first 64 KiB. Moving off a video pauses playback. Closing the panel releases the preview and revokes its media URLs. The Office preview supports DOC, DOCX, XLS and XLSX up to 32 MiB. PDF previews support up to 128 MiB.
+  **悬停文档** — 移入预览框可滚动、翻 PDF 页或切换 Excel 工作表。Word 显示正文节选，Excel 最多显示前 6 张工作表、每张 40 行 × 12 列。TXT 和 Markdown 读取开头 64 KiB，Markdown 会排版，并可显示所浏览目录内的本地插图。移开鼠标会暂停视频，关闭预览会释放内容和临时媒体地址。Office 预览上限为 32 MiB，PDF 为 128 MiB。
 - **Drag a card** — Drag the card to reposition it. Drag its right edge to widen it.
   **拖动卡片** — 拖动卡片调整位置，拖动右边缘调整宽度。
 - **`Ctrl+F` / Enter** — Search and jump to the next match. Clearing the query restores the previous view.
@@ -149,7 +149,11 @@ Issues and PRs are welcome. Before submitting, please make sure `npm test` and `
 
 Run `npm run test:ui` for the Electron interaction tests. On headless Linux, use `xvfb-run -a npm run test:ui`.
 
-运行 `npm run test:ui` 可复测悬浮预览、复制、移动、取消和标签切换。无图形桌面的 Linux 可使用 `xvfb-run -a npm run test:ui`。
+运行 `npm run test:ui` 可复测悬浮预览与关闭、视频播放、枝条动效、回收站、跨标签移动和主题配色。无图形桌面的 Linux 可使用 `xvfb-run -a npm run test:ui`。
+
+To check an existing Windows installer, open **Actions → Verify Windows installer**, choose **Run workflow** and enter the release tag, such as `v1.6.1`. The check supports both draft and published releases.
+
+要验证已有的 Windows 安装包，在 **Actions → Verify Windows installer** 中选择 **Run workflow**，输入版本标签（例如 `v1.6.1`）。草稿和已发布的版本都能验证。
 
 ## 📄 License 许可
 

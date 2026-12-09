@@ -188,3 +188,78 @@ test('a Word preview reads paragraphs from a local DOCX archive', async t => {
   assert.equal(res.kind, 'word');
   assert.match(res.text, /文件树预览/);
 });
+
+test('trash sends the selected item to the system trash and keeps it intact when trash refuses', async t => {
+  const { root, roots, work } = await fixture(t);
+  const tree = path.join(root, 'branch'), bin = path.join(root, 'bin');
+  await fs.mkdir(tree);
+  await fs.writeFile(path.join(tree, 'leaf.txt'), 'recoverable');
+  const request = { action: 'trash', source: tree, sourceRoot: root };
+  const refuse = () => { throw new Error('No trash service'); };
+  await assert.rejects(transfer(roots, request, work, refuse), { code: 'TRASH_UNAVAILABLE' });
+  assert.equal(await fs.readFile(path.join(tree, 'leaf.txt'), 'utf8'), 'recoverable');
+  for (const [source, code] of [[root, 'INVALID_SOURCE'], [path.dirname(root), 'OUTSIDE_ROOT']]) {
+    await assert.rejects(transfer(roots, { ...request, source }, work, refuse), { code });
+  }
+  const result = await transfer(roots, request, work, p => fs.rename(p, bin));
+  assert.equal(result.path, tree);
+  assert.equal(await fs.readFile(path.join(bin, 'leaf.txt'), 'utf8'), 'recoverable');
+  await assert.rejects(fs.stat(tree), { code: 'ENOENT' });
+});
+
+test('text previews bound reads, respect byte boundaries and reopen modified text', async t => {
+  const { root, roots } = await fixture(t);
+  const file = path.join(root, '笔记.TXT');
+  const show = () => previews.preview(roots, root, file, 1);
+  await fs.writeFile(file, Buffer.from('\ufeff标题\r\n  内容', 'utf16le'));
+  assert.equal((await show()).text, '标题\r\n  内容');
+  await fs.writeFile(file, Buffer.from([0xd6, 0xd0, 0xce, 0xc4]));
+  assert.equal((await show()).text, '中文');
+  await fs.writeFile(file, 'a'.repeat(65535) + '春'.repeat(6000));
+  const long = await show();
+  assert.equal(long.text, 'a'.repeat(65535));
+  assert.equal(long.clipped, true);
+  await fs.writeFile(file, '');
+  assert.deepEqual(await show(), { kind: 'text', text: '', clipped: false });
+});
+
+test('Markdown renders structure, treats raw HTML as text and scopes image attachments', async t => {
+  const { root, roots } = await fixture(t);
+  const file = path.join(root, '说明.MD');
+  const img = path.join(root, 'spring leaf.png');
+  await fs.writeFile(img, 'image');
+  await fs.writeFile(file, '# 清单\n\n> **标题**\n\n~~~js\nconst x = 2;\n~~~\n\n| a |\n|---|\n| b |\n\n<script>hello</script>\n\n![本地](spring%20leaf.png) ![外部](https://example.org/test.png) ![上级](../escape.png)');
+  const result = await previews.preview(roots, root, file, 4);
+  assert.match(result.html, /<h1>清单<\/h1>/);
+  for (const tag of ['blockquote', 'strong', 'pre', 'table']) assert.ok(result.html.includes('<' + tag + '>'));
+  assert.doesNotMatch(result.html, /<script|src="https/i);
+  assert.match(result.html, /&lt;script&gt;/);
+  assert.equal(result.attachments[0], require('node:url').pathToFileURL(img).href);
+  assert.equal(result.attachments[1], null);
+});
+
+test('preview media permits ranges, sends no-store and revokes every URL on dismissal', async t => {
+  const { root } = await fixture(t);
+  const media = require('../lib/preview-media');
+  t.after(() => media.clear());
+  const file = path.join(root, 'clip.webm');
+  await fs.writeFile(file, '0123456789');
+  const input = { kind:'video', url:require('node:url').pathToFileURL(file).href };
+  const publish = media.begin(41), item = publish(input);
+  const serve = (url, range) => media.serve(new Request(url, range ? { headers: { Range: range } } : {}));
+  const response = await serve(item.url, 'bytes=3-6');
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+  assert.equal(response.headers.get('Content-Range'), 'bytes 3-6/10');
+  assert.equal(await response.text(), '3456');
+  assert.equal(await (await serve(item.url, 'bytes=-2')).text(), '89');
+  assert.equal((await serve(item.url, 'bytes=90-')).status, 416);
+  const next = media.begin(42)(input);
+  assert.notEqual(next.url, item.url);
+  assert.equal((await serve(item.url)).status, 410);
+  assert.deepEqual(publish(input), { error:'CANCELLED' });
+  media.clear(41);
+  assert.equal(await (await serve(next.url)).text(), '0123456789');
+  media.clear(42);
+  assert.equal((await serve(next.url)).status, 410);
+});

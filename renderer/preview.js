@@ -1,10 +1,10 @@
 'use strict';
 
 const previewCard = document.getElementById('tooltip');
-const documents = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx']);
+const documents = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'md', 'markdown']);
 const mediaTypes = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'svg', 'avif', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v']);
 let previewAnchor = null, previewId = 0, leaveTimer = null, disposePdf = null;
-let pdfModule;
+let pdfModule, playbackAllowed = false;
 
 function hideTooltip() {
   clearTimeout(hoverTimer);
@@ -12,22 +12,37 @@ function hideTooltip() {
 }
 function dismissPreview() {
   clearTimeout(leaveTimer);
+  if (!previewAnchor && previewCard.hidden) return;
   if (previewAnchor) window.api.cancelPreview(previewId);
   previewId++;
   previewAnchor = null;
   disposePdf?.();
   disposePdf = null;
+  playbackAllowed = false;
+  for (const player of previewCard.querySelectorAll('video')) {
+    player.pause(); player.removeAttribute('src'); player.load();
+  }
+  for (const img of previewCard.querySelectorAll('img')) img.removeAttribute('src');
   previewCard.hidden = true;
   previewCard.replaceChildren();
-  previewCard.classList.remove('document-preview');
+  previewCard.classList.remove('document-preview', 'video-preview');
   previewCard.style.width = previewCard.style.maxHeight = '';
 }
 function schedulePreviewHide() {
   clearTimeout(leaveTimer);
-  if (previewCard.classList.contains('document-preview')) leaveTimer = setTimeout(dismissPreview, 240);
+  if (!previewAnchor && previewCard.hidden) return;
+  playbackAllowed = false;
+  previewCard.querySelector('video')?.pause();
+  if (previewCard.matches('.document-preview, .video-preview')) leaveTimer = setTimeout(dismissPreview, 240);
   else dismissPreview();
 }
-previewCard.addEventListener('mouseenter', () => { clearTimeout(leaveTimer); clearTimeout(hoverTimer); });
+function keepPreview() {
+  clearTimeout(leaveTimer); clearTimeout(hoverTimer);
+  playbackAllowed = true;
+  previewCard.querySelector('video')?.play().catch(() => {});
+}
+previewCard.addEventListener('mouseenter', keepPreview);
+document.addEventListener('visibilitychange', () => { if (document.hidden) hideTooltip(); });
 previewCard.addEventListener('mouseleave', schedulePreviewHide);
 window.addEventListener('blur', hideTooltip);
 
@@ -74,11 +89,10 @@ async function pdfPreview(url, box, bar, id) {
   const worker = new pdfjs.PDFWorker({ port });
   const task = pdfjs.getDocument({ url, worker, isEvalSupported: false, canvasMaxAreaInBytes: 32 * 1024 * 1024,
     cMapUrl: new URL('cmaps/', assets).href, cMapPacked: true, standardFontDataUrl: new URL('standard_fonts/', assets).href });
-  const pages = new Map();
   let paint = null;
   disposePdf = () => {
     paint?.cancel();
-    pages.clear();
+    for (const canvas of box.querySelectorAll('canvas')) canvas.width = canvas.height = 0;
     task.destroy().catch(() => {}).finally(() => { worker.destroy(); port.terminate(); });
   };
   const doc = await task.promise;
@@ -98,13 +112,6 @@ async function pdfPreview(url, box, bar, id) {
     paint?.cancel();
     paint = null;
     const width = Math.max(100, box.clientWidth - 16);
-    const key = [page, width, devicePixelRatio].join('/');
-    if (pages.has(key)) {
-      const cached = pages.get(key);
-      pages.delete(key); pages.set(key, cached);
-      box.replaceChildren(cached); box.scrollTop = 0;
-      return;
-    }
     try {
       const pdfPage = await doc.getPage(page);
       if (id !== previewId || serial !== renderId) return;
@@ -118,8 +125,7 @@ async function pdfPreview(url, box, bar, id) {
       paint = pdfPage.render({ canvasContext: canvas.getContext('2d'), viewport: bounds });
       await paint.promise;
       if (id !== previewId || serial !== renderId) return;
-      if (pages.size >= 3) pages.delete(pages.keys().next().value);
-      pages.set(key, canvas);
+      for (const old of box.querySelectorAll('canvas')) old.width = old.height = 0;
       box.replaceChildren(canvas);
       box.scrollTop = 0;
       pdfPage.cleanup();
@@ -162,9 +168,11 @@ async function showTooltip(tab, n, el) {
   if (!el.isConnected || tab !== activeTab() || !ctxMenu.hidden || panning) return;
   hideTooltip();
   previewAnchor = el;
+  playbackAllowed = true;
   const id = previewId;
   const doc = !n.isDir && documents.has(n.ext), media = !n.isDir && mediaTypes.has(n.ext);
   previewCard.classList.toggle('document-preview', doc);
+  previewCard.classList.toggle('video-preview', media && ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v'].includes(n.ext));
   const heading = previewElement('div', 'tt-heading');
   const kind = previewElement('span', 'tt-kind');
   if (doc) { kind.classList.add(n.ext); kind.textContent = n.ext.toUpperCase(); }
@@ -204,8 +212,27 @@ async function showTooltip(tab, n, el) {
         ? tr('previewLarge', { size: result.error === 'PDF_LIMIT' ? 128 : 32 }) : tr('previewError');
     } else if (result.kind === 'pdf') {
       await pdfPreview(result.url, box, bar, id);
-    } else if (result.kind === 'word') {
-      box.replaceChildren(previewElement('div', 'word-body', result.text || tr('previewEmpty')));
+    } else if (result.kind === 'markdown') {
+      const article = previewElement('article', 'markdown-body');
+      // The document worker renders Markdown with raw HTML disabled. Only scoped attachments get a URL.
+      article.innerHTML = result.html;
+      if (!article.childNodes.length) article.textContent = tr('previewEmpty');
+      for (const image of article.querySelectorAll('img[data-attachment]')) {
+        const url = result.attachments[Number(image.dataset.attachment)];
+        if (url) { image.loading = 'lazy'; image.src = url; }
+        else image.replaceWith(previewElement('span', 'md-image-alt', image.alt));
+      }
+      for (const item of article.querySelectorAll('li')) {
+        const first = (item.firstElementChild?.tagName === 'P' ? item.firstElementChild : item).firstChild;
+        if (first?.nodeType !== Node.TEXT_NODE || !/^\[[ xX]\]\s/.test(first.data)) continue;
+        const check = document.createElement('input');
+        check.type = 'checkbox'; check.disabled = true; check.checked = first.data[1] !== ' ';
+        first.deleteData(0, 4); first.before(check);
+      }
+      box.replaceChildren(article);
+      if (result.clipped) box.append(previewElement('small', 'excerpt', tr('clipped')));
+    } else if (result.kind === 'word' || result.kind === 'text') {
+      box.replaceChildren(previewElement('div', result.kind === 'word' ? 'word-body' : 'text-body', result.text || tr('previewEmpty')));
       if (result.clipped) box.append(previewElement('small', 'excerpt', tr('clipped')));
     } else if (result.kind === 'sheet') {
       sheetPreview(result, box, bar);
@@ -214,13 +241,18 @@ async function showTooltip(tab, n, el) {
       const player = document.createElement(video ? 'video' : 'img');
       player.addEventListener(video ? 'loadeddata' : 'load', () => {
         if (id !== previewId) return;
-        if (video && player.duration > 0.1) player.currentTime = 0.1;
         positionTooltip();
       }, { once: true });
       player.addEventListener('error', () => { if (id === previewId) { box.textContent = tr('previewError'); positionTooltip(); } }, { once: true });
-      if (video) { player.muted = true; player.preload = 'auto'; }
-      player.src = result.url;
+      if (video) {
+        player.defaultMuted = player.muted = true;
+        player.controls = player.playsInline = player.loop = true;
+        player.preload = 'metadata';
+        player.addEventListener('play', () => { if (!playbackAllowed || id !== previewId) player.pause(); });
+      }
       box.replaceChildren(player);
+      player.src = result.url;
+      if (video && playbackAllowed) player.play().catch(() => {});
     }
   } catch { if (id === previewId) box.textContent = tr('previewError'); }
   if (id === previewId) positionTooltip();

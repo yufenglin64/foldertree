@@ -1,0 +1,94 @@
+name: Verify Windows installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, including an unpublished draft
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    # Draft assets require push access. Only this job reads the release, and it never runs the installer.
+    permissions:
+      contents: write
+    outputs:
+      sha256: ${{ steps.fetch.outputs.sha256 }}
+      version: ${{ steps.fetch.outputs.version }}
+    steps:
+      - name: Download installer and verify release checksum
+        id: fetch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=${RELEASE_TAG#v}
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]] || { echo "Expected a FolderTree version tag"; exit 1; }
+          name="FolderTree-Setup-$version.exe"
+          manifest="FolderTree-$version-checksums.txt"
+          mkdir -p "$RUNNER_TEMP/release"
+          cd "$RUNNER_TEMP/release"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir . --pattern "$name" --pattern "$manifest"
+          hash=$(awk -v name="$name" '{ sub(/\r$/, "", $2) } $2 == name || $2 == "*" name { print tolower($1) }' "$manifest")
+          [[ "$hash" =~ ^[[:xdigit:]]{64}$ ]] || { echo "Missing or ambiguous SHA-256 for $name"; exit 1; }
+          printf '%s  %s\n' "$hash" "$name" | sha256sum --check
+          mv -- "$name" "$RUNNER_TEMP/FolderTree-Setup.exe"
+          printf 'sha256=%s\nversion=%s\n' "$hash" "$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-installer
+          path: ${{ runner.temp }}/FolderTree-Setup.exe
+          compression-level: 0
+          retention-days: 1
+
+  installer:
+    needs: fetch
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      RELEASE_VERSION: ${{ needs.fetch.outputs.version }}
+      EXPECTED_SHA256: ${{ needs.fetch.outputs.sha256 }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-installer
+          path: ${{ runner.temp }}
+      - name: Verify and install
+        id: install
+        run: |
+          $setup = Join-Path $env:RUNNER_TEMP 'FolderTree-Setup.exe'
+          if ((Get-FileHash -Algorithm SHA256 $setup).Hash -ne $env:EXPECTED_SHA256) { throw 'Installer SHA-256 mismatch' }
+          $dest = Join-Path $env:RUNNER_TEMP 'FolderTree'
+          $result = Start-Process -FilePath $setup -ArgumentList '/S','/currentuser',"/D=$dest" -PassThru -Wait
+          if ($result.ExitCode -ne 0) { throw "Installer exited with $($result.ExitCode)" }
+          $actual = (Get-Item (Join-Path $dest 'FolderTree.exe')).VersionInfo.ProductVersion
+          if ($actual -notin @($env:RELEASE_VERSION, "$($env:RELEASE_VERSION).0")) { throw "Unexpected product version $actual" }
+      - name: Exercise the installed desktop app
+        run: node .github/release-check.cjs
+      - name: Uninstall
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'FolderTree'
+          $result = Start-Process -FilePath (Join-Path $dest 'Uninstall FolderTree.exe') -ArgumentList '/S','/currentuser' -PassThru -Wait
+          if ($result.ExitCode -ne 0) { throw "Uninstaller exited with $($result.ExitCode)" }
+          $exe = Join-Path $dest 'FolderTree.exe'
+          for ($i = 0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep -Milliseconds 500 }
+          if (Test-Path $exe) { throw 'Application is still installed' }
