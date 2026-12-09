@@ -1205,7 +1205,7 @@ function pickMove(t, n) {
   if (!n._parent || pendingMove || operation) return;
   frameBranch(t, n);
   const src = pendingMove = { tabId: t.id, sourceRoot: t.path, source: n.path, name: n.name,
-    parent: n._parent.path, origin: Branch.snapshot(t, n), cut: false };
+    parent: n._parent.path, origin: Branch.snapshot(t, n), treeSignature: n.treeSignature, items: (n.dirCount || 0) + (n.fileCount || 0), cut: false };
   syncBranchState();
   updateTransferText('pickTarget', { name: n.name });
   src.ready = Branch.cut(t, n, () => {
@@ -1257,6 +1257,7 @@ function findTreeNode(root, path) {
 function adjustAncestors(parent, node, sign) {
   const dirs = node.isDir ? 1 + (node.dirCount || 0) : 0, files = node.isDir ? node.fileCount || 0 : 1;
   for (let p = parent; p; p = p._parent) {
+    p.treeSignature = null;
     p.dirCount += sign * dirs;
     p.fileCount += sign * files;
     p.size += sign * (node.size || 0);
@@ -1266,11 +1267,13 @@ function adjustAncestors(parent, node, sign) {
 // Only install a delta against the exact view that requested the transfer. A
 // concurrent scan, closed tab or changed limit takes the ordinary rescan path.
 function applyTransferView(t, selected, src, action, result) {
-  const incoming = result.view?.entry, parent = action === 'move' ? selected : selected._parent;
+  let incoming = result.view?.entry;
+  const parent = action === 'move' ? selected : selected._parent;
   if (!result.view || !parent?.children || (action !== 'trash' && !incoming)) return false;
   const removes = action === 'trash' || (action === 'move' && !result.sourceRetained && insidePath(t.path, src.source));
   const old = removes ? findTreeNode(t.root, src.source) : null;
   if (removes && !old?._parent?.children.includes(old)) return false;
+  if (incoming?.reuse && (!old?.isDir || old.treeSignature !== incoming.treeSignature)) return false;
   if (incoming && !t.hiddenSetting && incoming.name.startsWith('.')) return false;
   if (incoming && parent.children.some(n => pathKey(n.path) === pathKey(incoming.path))) return false;
   const count = n => n ? 1 + (n.dirCount || 0) + (n.fileCount || 0) : 0;
@@ -1282,9 +1285,11 @@ function applyTransferView(t, selected, src, action, result) {
   }
   const locked = new Set(), scope = t.searchScope, focus = t.searchFocus;
   if (old) {
-    for (const n of t.locks) if (insidePath(old.path, n.path)) { locked.add(n); t.locks.delete(n); }
-    if (scope && insidePath(old.path, scope.path)) t.searchScope = null;
-    if (focus && insidePath(old.path, focus.path)) t.searchFocus = null;
+    if (!incoming?.reuse) {
+      for (const n of t.locks) if (insidePath(old.path, n.path)) { locked.add(n); t.locks.delete(n); }
+      if (scope && insidePath(old.path, scope.path)) t.searchScope = null;
+      if (focus && insidePath(old.path, focus.path)) t.searchFocus = null;
+    }
     old._parent.children.splice(old._parent.children.indexOf(old), 1);
     adjustAncestors(old._parent, old, -1);
   }
@@ -1302,7 +1307,15 @@ function applyTransferView(t, selected, src, action, result) {
       const children = prior?.children?.length ? new Map(prior.children.map(c => [c.name, c])) : null;
       for (const child of n.children) attach(child, n, children?.get(child.name));
     };
-    attach(incoming, parent, old);
+    if (incoming.reuse) {
+      const from = old.path, to = incoming.path;
+      old._parent = parent; old.mtime = incoming.mtime;
+      (function rebase(n) {
+        n.path = to + n.path.slice(from.length);
+        n.children?.forEach(rebase);
+      })(old);
+      incoming = old;
+    } else attach(incoming, parent, old);
     let low = 0, high = parent.children.length;
     while (low < high) {
       const mid = (low + high) >>> 1, sibling = parent.children[mid];
@@ -1349,7 +1362,7 @@ async function runTransfer(t, n, action) {
           if (activeTab() !== t || operation !== op || !origin) return;
           if (!op.arrivalPath) { op.hiddenPath = src.source; syncBranchState(); }
           Branch.carry(t, n, origin, flight);
-        }, 85);
+        }, src.items > 256 ? 0 : 85);
       });
     } else {
       frameBranch(t, n);
@@ -1359,7 +1372,7 @@ async function runTransfer(t, n, action) {
       } else Branch.sprout(t, n, growth);
     }
     const [result] = await Promise.all([
-      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang, view: { showHidden: hidden, maxNodes: limit } }).catch(err => ({ error: err.message })),
+      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang, view: { showHidden: hidden, maxNodes: limit, treeSignature: move && src.tabId === t.id ? src.treeSignature : undefined } }).catch(err => ({ error: err.message })),
       ready,
     ]);
     if (!result?.path) {

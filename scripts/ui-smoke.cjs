@@ -306,6 +306,26 @@ async function run() {
     await js("document.getElementById('cancelMove').click()");
     await until("!operation && !pendingMove && !phase()");
   } finally { win.webContents.debugger.detach(); }
+  // An unchanged, relocated directory keeps its nodes. A concurrent edit in a
+  // grandchild must produce fresh on-disk metadata on the next move.
+  const collection = path.join(temp, 'Collection'), childDir = path.join(collection, 'A', 'Box', 'Nested');
+  fs.mkdirSync(childDir, { recursive:true });
+  fs.mkdirSync(path.join(collection, 'B'), { recursive:true });
+  fs.writeFileSync(path.join(childDir, 'child.txt'), 'old');
+  await js("loadIntoTarget(" + JSON.stringify(collection) + ")");
+  await until("activeTab().root?.name === 'Collection'");
+  await js("setLayoutValue('h'); $('btnExpand').click()");
+  await until("!!card('Box') && !activeTab()._lraf");
+  await js("window.savedBox = activeTab()._layout.nodes.find(n=>n.name==='Box'); window.savedChild = savedBox.children[0].children[0]; action('Box','Move…'); action('B','Move here')");
+  await until("!operation && !pendingMove");
+  assert.equal(await js("savedBox._parent.name==='B' && savedBox.children[0].children[0]===savedChild && savedChild.path === " + JSON.stringify(path.join(collection,'B','Box','Nested','child.txt'))), true);
+  const fresh = 'modified outside FolderTree';
+  fs.writeFileSync(path.join(collection,'B','Box','Nested','child.txt'), fresh);
+  await js("action('Box','Move…'); action('A','Move here')");
+  await until("!operation && !pendingMove");
+  assert.equal(await js("activeTab()._layout.nodes.find(n=>n.name==='child.txt').size"), Buffer.byteLength(fresh));
+  assert.equal(await js("activeTab().root.size"), Buffer.byteLength(fresh));
+
   const dense = path.join(temp, 'overview');
   fs.mkdirSync(dense);
   for (let i = 0; i < 4200; i++) fs.writeFileSync(path.join(dense, 'leaf-' + i + '.txt'), '');

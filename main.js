@@ -77,14 +77,13 @@ async function scanDir(dirPath, opts, counter) {
       (opts.showHidden || !ent.name.startsWith('.')) && !opts.ignore?.includes(ent.name)
       && !(temporaryPaths.size && temporaryPaths.has(path.join(dirPath, ent.name))));
   } catch (err) {
-    counter.hash?.update(JSON.stringify([dirPath, err.code]));
     return { error: err.code || 'EACCES' };
   }
   if (entries.length > counter.limit - counter.count) {
     return { error: 'SCAN_LIMIT', limit: counter.limit, count: counter.limit };
   }
   counter.count += entries.length;
-  counter.hash?.update(JSON.stringify([dirPath, entries.length]));
+  const treeHash = createHash('sha256');
   entries.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || collator.compare(a.name, b.name));
 
   const children = [];
@@ -105,12 +104,14 @@ async function scanDir(dirPath, opts, counter) {
       } catch (err) { node.error = err.code; }
       return node;
     }));
-    counter.hash?.update(JSON.stringify(batch.map(n => [n.name, n.isDir, n.size, n.mtime, n.error])));
+    treeHash.update(JSON.stringify(batch.map(n => [n.name, n.isDir, n.size, n.mtime, n.error])));
     for (const node of batch) {
       if (node.isDir) {
         const sub = node.error ? { error: node.error } : await scanDir(node.path, opts, counter);
         if (sub.error === 'SCAN_LIMIT' || sub.error === 'CANCELLED') return sub;
         if (sub.error) node.error = sub.error;
+        node.treeSignature = sub.treeSignature;
+        treeHash.update(sub.treeSignature || JSON.stringify([node.name, sub.error]));
         node.children = sub.children || [];
         node.dirCount = sub.dirCount || 0;
         node.fileCount = sub.fileCount || 0;
@@ -124,7 +125,7 @@ async function scanDir(dirPath, opts, counter) {
       children.push(node);
     }
   }
-  return { children, fileCount, dirCount, size };
+  return { children, fileCount, dirCount, size, treeSignature: treeHash.digest('base64') };
 }
 
 ipcMain.handle('dialog:openFolder', async (_e, lang = 'en') => {
@@ -142,7 +143,7 @@ ipcMain.on('fs:cancel-scan', (_e, id) => {
 });
 ipcMain.handle('fs:scan', async (_e, dirPath, opts = {}) => {
   if (!dirPath) return { error: 'NO_PATH' };
-  const counter = { count: 0, limit: normalizeMaxNodes(opts.maxNodes), hash: createHash('sha256'), cancelled: false };
+  const counter = { count: 0, limit: normalizeMaxNodes(opts.maxNodes), cancelled: false };
   if (opts.tabId != null) {
     const prev = scans.get(opts.tabId);
     if (prev) prev.cancelled = true;
@@ -153,14 +154,13 @@ ipcMain.handle('fs:scan', async (_e, dirPath, opts = {}) => {
     const realRoot = await fsp.realpath(dirPath);
     const stat = await fsp.stat(realRoot);
     if (!stat.isDirectory()) return { error: 'NOT_DIR', parent: path.dirname(dirPath) };
-    counter.hash.update(JSON.stringify([realRoot, stat.mtimeMs]));
     const start = Date.now();
     const sub = await scanDir(dirPath, opts, counter);
     if (counter.cancelled) return { error: 'CANCELLED' };
     if (sub.error) return sub;
     scannedRoots.set(dirPath, realRoot);
     const { fileCount, dirCount, size } = sub;
-    const signature = counter.hash.digest('base64');
+    const signature = createHash('sha256').update(JSON.stringify([realRoot, stat.mtimeMs, sub.treeSignature])).digest('base64');
     const stats = { fileCount, dirCount, size, nodes: counter.count, ms: Date.now() - start };
     if (signature === opts.knownSignature) return { unchanged: true, signature, stats };
     return {
@@ -203,7 +203,12 @@ async function transferView(request, result) {
       await checkedPath(scannedRoots, root, result.path, true);
       const sub = await scanDir(result.path, { showHidden: view.showHidden }, { count: 0, limit: normalizeMaxNodes(view.maxNodes) });
       if (sub.error) return null;
-      Object.assign(entry, sub);
+      // A rename can keep thousands of descendants. Compare the fresh relative
+      // tree before sending a second full object graph over the Electron bridge.
+      if (action === 'move' && !result.sourceRetained && view.treeSignature === sub.treeSignature) {
+        const { treeSignature, dirCount, fileCount, size } = sub;
+        Object.assign(entry, { reuse: true, treeSignature, dirCount, fileCount, size });
+      } else Object.assign(entry, sub);
     } else {
       entry.size = stat.size;
       entry.ext = path.extname(entry.name).slice(1).toLowerCase();
