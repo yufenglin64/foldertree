@@ -2,6 +2,9 @@ const { app, BrowserWindow, ipcMain, dialog, shell, clipboard } = require('elect
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
+const { createHash } = require('node:crypto');
+const { transfer } = require('./lib/transfers');
+const previews = require('./lib/previews');
 
 // 默认扫描上限，防止超大目录卡死界面
 const DEFAULT_MAX_NODES = 100000;
@@ -14,8 +17,8 @@ function normalizeMaxNodes(value) {
 
 // Native dialog labels
 const MAIN_I18N = {
-  en: { openFolder: 'Select folder to scan', export: 'Export', scanLimit: 'This folder is too large to load safely. FolderTree stopped at 100,000 items. Please choose a smaller folder or narrow the directory first.' },
-  zh: { openFolder: '选择要解析的文件夹', export: '导出', scanLimit: '这个文件夹太大，无法安全加载。FolderTree 已在 100,000 项时停止扫描。请重新拖入更小的文件夹，或先缩小目录范围。' },
+  en: { openFolder: 'Select folder to scan', export: 'Export' },
+  zh: { openFolder: '选择要解析的文件夹', export: '导出' },
 };
 function mt(lang, key) { return (MAIN_I18N[lang] || MAIN_I18N.en)[key] || MAIN_I18N.en[key] || key; }
 
@@ -39,6 +42,7 @@ function createWindow() {
     },
   });
 
+  mainWindow.on('closed', () => { previews.cancel(); for (const scan of scans.values()) scan.cancelled = true; scans.clear(); scannedRoots.clear(); mainWindow = null; });
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   // 调试时取消注释:
   // mainWindow.webContents.openDevTools();
@@ -55,84 +59,69 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-// ---- 递归扫描目录，构造树 ----
+// Sort once with a reusable collator. Bound outstanding stat calls even in wide folders.
+const collator = new Intl.Collator('zh-Hans-CN', { numeric: true });
+const scannedRoots = new Map();
+const temporaryPaths = new Set();
+const scans = new Map();
+let transferring = false;
+
 async function scanDir(dirPath, opts, counter) {
+  if (counter.cancelled) return { error: 'CANCELLED' };
   let entries;
   try {
-    entries = await fsp.readdir(dirPath, { withFileTypes: true });
-  } catch (e) {
-    return { error: e.code || 'EACCES' };
+    entries = (await fsp.readdir(dirPath, { withFileTypes: true })).filter(ent =>
+      (opts.showHidden || !ent.name.startsWith('.')) && !opts.ignore?.includes(ent.name)
+      && !(temporaryPaths.size && temporaryPaths.has(path.join(dirPath, ent.name))));
+  } catch (err) {
+    counter.hash.update(JSON.stringify([dirPath, err.code]));
+    return { error: err.code || 'EACCES' };
   }
-
-  // 文件夹在前，其次按名称(中文友好)排序
-  entries.sort((a, b) => {
-    const ad = a.isDirectory() ? 0 : 1;
-    const bd = b.isDirectory() ? 0 : 1;
-    if (ad !== bd) return ad - bd;
-    return a.name.localeCompare(b.name, 'zh-Hans-CN', { numeric: true });
-  });
+  if (entries.length > counter.limit - counter.count) {
+    return { error: 'SCAN_LIMIT', limit: counter.limit, count: counter.limit };
+  }
+  counter.count += entries.length;
+  counter.hash.update(JSON.stringify([dirPath, entries.length]));
+  entries.sort((a, b) => Number(b.isDirectory()) - Number(a.isDirectory()) || collator.compare(a.name, b.name));
 
   const children = [];
-  for (const ent of entries) {
-    if (counter.count >= counter.limit) {
-      return { error: 'SCAN_LIMIT', message: mt(opts.lang, 'scanLimit'), limit: counter.limit, count: counter.count };
-    }
-    if (!opts.showHidden && ent.name.startsWith('.')) continue;
-    if (opts.ignore && opts.ignore.includes(ent.name)) continue;
-
-    const full = path.join(dirPath, ent.name);
-    counter.count++;
-
-    // 处理符号链接 / 无法 stat 的情况
-    let stat = null;
-    try {
-      stat = await fsp.lstat(full);
-    } catch (e) {
-      children.push({ name: ent.name, path: full, isDir: false, error: e.code });
-      continue;
-    }
-
-    if (ent.isDirectory()) {
-      const node = {
-        name: ent.name,
-        path: full,
-        isDir: true,
-        mtime: stat.mtimeMs,
-        children: [],
-        fileCount: 0,
-        dirCount: 0,
-        size: 0,
-      };
-      const sub = await scanDir(full, opts, counter);
-      if (sub.error) {
-        if (sub.error === 'SCAN_LIMIT') return sub;
-        node.error = sub.error;
-      } else {
-        node.children = sub.children;
-        // 汇总统计
-        for (const c of sub.children) {
-          if (c.isDir) {
-            node.dirCount += 1 + (c.dirCount || 0);
-            node.fileCount += c.fileCount || 0;
-          } else if (!c.truncated) {
-            node.fileCount += 1;
-          }
-          node.size += c.size || 0;
+  let fileCount = 0, dirCount = 0, size = 0;
+  for (let i = 0; i < entries.length; i += 32) {
+    if (counter.cancelled) return { error: 'CANCELLED' };
+    const batch = await Promise.all(entries.slice(i, i + 32).map(async ent => {
+      const full = path.join(dirPath, ent.name);
+      const node = { name: ent.name, path: full, isDir: ent.isDirectory() };
+      try {
+        const stat = await fsp.lstat(full);
+        node.isDir = stat.isDirectory();
+        node.mtime = stat.mtimeMs;
+        if (!node.isDir) {
+          node.size = stat.size;
+          node.ext = path.extname(ent.name).slice(1).toLowerCase();
         }
+      } catch (err) { node.error = err.code; }
+      return node;
+    }));
+    counter.hash.update(JSON.stringify(batch.map(n => [n.name, n.isDir, n.size, n.mtime, n.error])));
+    for (const node of batch) {
+      if (node.isDir) {
+        const sub = node.error ? { error: node.error } : await scanDir(node.path, opts, counter);
+        if (sub.error === 'SCAN_LIMIT' || sub.error === 'CANCELLED') return sub;
+        if (sub.error) node.error = sub.error;
+        node.children = sub.children || [];
+        node.dirCount = sub.dirCount || 0;
+        node.fileCount = sub.fileCount || 0;
+        node.size = sub.size || 0;
+        dirCount += 1 + node.dirCount;
+        fileCount += node.fileCount;
+      } else {
+        fileCount++;
       }
+      size += node.size || 0;
       children.push(node);
-    } else {
-      children.push({
-        name: ent.name,
-        path: full,
-        isDir: false,
-        size: stat.size,
-        mtime: stat.mtimeMs,
-        ext: path.extname(ent.name).slice(1).toLowerCase(),
-      });
     }
   }
-  return { children };
+  return { children, fileCount, dirCount, size };
 }
 
 ipcMain.handle('dialog:openFolder', async (_e, lang = 'en') => {
@@ -144,39 +133,49 @@ ipcMain.handle('dialog:openFolder', async (_e, lang = 'en') => {
   return res.filePaths[0];
 });
 
+ipcMain.on('fs:cancel-scan', (_e, id) => {
+  const scan = scans.get(id);
+  if (scan) scan.cancelled = true;
+});
 ipcMain.handle('fs:scan', async (_e, dirPath, opts = {}) => {
   if (!dirPath) return { error: 'NO_PATH' };
-  let rootStat;
+  const counter = { count: 0, limit: normalizeMaxNodes(opts.maxNodes), hash: createHash('sha256'), cancelled: false };
+  if (opts.tabId != null) {
+    const prev = scans.get(opts.tabId);
+    if (prev) prev.cancelled = true;
+    scans.set(opts.tabId, counter);
+  }
   try {
-    rootStat = await fsp.stat(dirPath);
-  } catch (e) {
-    return { error: e.code || 'ENOENT' };
-  }
-  if (!rootStat.isDirectory()) return { error: 'NOT_DIR' };
+    dirPath = path.resolve(dirPath);
+    const realRoot = await fsp.realpath(dirPath);
+    const stat = await fsp.stat(realRoot);
+    if (!stat.isDirectory()) return { error: 'NOT_DIR', parent: path.dirname(dirPath) };
+    counter.hash.update(JSON.stringify([realRoot, stat.mtimeMs]));
+    const start = Date.now();
+    const sub = await scanDir(dirPath, opts, counter);
+    if (counter.cancelled) return { error: 'CANCELLED' };
+    if (sub.error) return sub;
+    scannedRoots.set(dirPath, realRoot);
+    const { fileCount, dirCount, size } = sub;
+    const signature = counter.hash.digest('base64');
+    const stats = { fileCount, dirCount, size, nodes: counter.count, ms: Date.now() - start };
+    if (signature === opts.knownSignature) return { unchanged: true, signature, stats };
+    return {
+      root: { name: path.basename(dirPath) || dirPath, path: dirPath, isDir: true, mtime: stat.mtimeMs, ...sub },
+      stats, signature,
+    };
+  } catch (err) { return { error: err.code || 'EIO' }; }
+  finally { if (scans.get(opts.tabId) === counter) scans.delete(opts.tabId); }
+});
 
-  const counter = { count: 0, limit: normalizeMaxNodes(opts.maxNodes) };
-  const t0 = Date.now();
-  const sub = await scanDir(dirPath, opts, counter);
-  if (sub.error) return { error: sub.error, message: sub.message, limit: sub.limit, count: sub.count };
-
-  let fileCount = 0, dirCount = 0, size = 0;
-  for (const c of sub.children) {
-    if (c.isDir) { dirCount += 1 + (c.dirCount || 0); fileCount += c.fileCount || 0; }
-    else if (!c.truncated) fileCount += 1;
-    size += c.size || 0;
-  }
-
-  return {
-    root: {
-      name: path.basename(dirPath) || dirPath,
-      path: dirPath,
-      isDir: true,
-      children: sub.children,
-      fileCount, dirCount, size,
-      mtime: rootStat.mtimeMs,
-    },
-    stats: { fileCount, dirCount, size, nodes: counter.count, ms: Date.now() - t0 },
-  };
+ipcMain.handle('fs:preview', (_e, root, item, id) => previews.preview(scannedRoots, root, item, id));
+ipcMain.on('fs:cancel-preview', (_e, id) => previews.cancel(id));
+ipcMain.handle('fs:transfer', async (_e, request) => {
+  if (transferring) return { error: 'BUSY' };
+  transferring = true;
+  try { return await transfer(scannedRoots, request, temporaryPaths, p => shell.trashItem(p)); }
+  catch (err) { return { error: err.code || 'EIO' }; }
+  finally { transferring = false; }
 });
 
 ipcMain.on('win:minimize', () => mainWindow && mainWindow.minimize());
@@ -205,6 +204,8 @@ ipcMain.handle('export:save', async (_e, { content, defaultName, filters, lang =
     filters: filters || [{ name: 'All', extensions: ['*'] }],
   });
   if (res.canceled || !res.filePath) return { canceled: true };
-  await fsp.writeFile(res.filePath, content, 'utf8');
-  return { path: res.filePath };
+  try {
+    await fsp.writeFile(res.filePath, content, 'utf8');
+    return { path: res.filePath };
+  } catch (err) { return { error: err.code || 'EIO' }; }
 });

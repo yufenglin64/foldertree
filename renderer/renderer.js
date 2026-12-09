@@ -3,13 +3,12 @@
 const $ = (id) => document.getElementById(id);
 const viewport = $('viewport');
 const canvas = $('canvas');
-const edgesSvg = $('edges');
-const nodesLayer = $('nodes');
+let edgesSvg = $('edges');
+let nodesLayer = $('nodes');
 const emptyEl = $('empty');
 const loadingEl = $('loading');
 const zoomCtl = $('zoomCtl');
 const hintBar = $('hintBar');
-const tooltip = $('tooltip');
 const statText = $('statText');
 const searchInput = $('search');
 const searchCount = $('searchCount');
@@ -20,12 +19,16 @@ const dropOverlay = $('dropOverlay');
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 
+
 const LANGS = {
   en: {
+    helpTitle: 'Shortcuts', searchAction: 'Search this tab', nextMatch: 'Next search result', cancelAction: 'Clear selection', pointerHelp: 'Scroll to zoom. Drag the canvas to pan. Drag the right edge of a card to resize it.', pathCopied: 'Folder path copied',
+    duplicate: 'Duplicate here', moveItem: 'Move…', moveHere: 'Move here', cancelMove: 'Cancel move', pickTarget: 'Moving “{name}” · Right-click a destination folder', copying: 'Copying “{name}”…', moving: 'Moving “{name}”…', copied: 'Created “{name}”', moved: 'Moved to {path}', retained: 'Copied to {path}. The original was kept.', transferFailed: 'Operation failed · {reason}', exists: 'The destination already contains that name', invalidTarget: 'Choose a different folder outside this item', missing: 'The file or folder is no longer available', denied: 'Permission denied', busy: 'Another transfer is in progress', fullDisk: 'Insufficient disk space',
+    previewLoading: 'Loading preview…', previewError: 'Preview unavailable. Open the original for details.', previewLarge: 'Preview limit · {size} MB', previewEmpty: 'No previewable content', clipped: 'Showing an excerpt', pageOf: 'Page {page} of {total}', prevPage: 'Previous page', nextPage: 'Next page', sheetLabel: 'Worksheet', openOriginal: 'Open original',
     appTitle: 'FolderTree Viewer', cancelScopeSearch: 'Cancel scoped search', searchCurrentTab: 'Search current tab…', clearSearch: 'Clear search',
     openFolder: 'Open Folder', openFolderTitle: 'Open folder in a new tab (Ctrl+O)', expandAll: 'Expand all', collapseAll: 'Collapse all', fitWindow: 'Fit to window (center)',
     refreshTitle: 'Left click: refresh now · Right click: auto-refresh settings', autoRefreshTitle: 'Auto-refresh (current folder only)', off: 'Off', every10s: 'Every 10 seconds', every1m: 'Every 1 minute', every5m: 'Every 5 minutes', every10m: 'Every 10 minutes', every30m: 'Every 30 minutes',
-    layoutShape: 'Layout shape', layoutH: 'Tree · Horizontal', layoutV: 'Tree · Vertical', layoutRadial: 'Radial · Sphere', layoutHDesc: 'Expands left to right, ideal for wide screens', layoutVDesc: 'Expands top to bottom, making hierarchy clear', layoutRadialDesc: 'Spreads outward from the center for big-picture views',
+    layoutShape: 'Layout shape', layoutH: 'Horizontal', layoutV: 'Vertical', layoutRadial: 'Radial', layoutHDesc: 'Expands left to right, ideal for wide screens', layoutVDesc: 'Expands top to bottom, making hierarchy clear', layoutRadialDesc: 'Spreads outward from the center for big-picture views',
     export: 'Export', exportTxt: 'Export as text tree (.txt)', exportMd: 'Export as Markdown (.md)', exportHtml: 'Export as webpage (.html)', exportJson: 'Export as JSON (.json)', copyTextTree: 'Copy text tree to clipboard',
     toggleHidden: 'Show/hide hidden files', switchLanguage: 'Switch language', toggleTheme: 'Toggle light/dark theme', minimize: 'Minimize', maximize: 'Maximize', close: 'Close',
     emptyTitle: 'Drag in or open a folder', emptySub: 'Generate a zoomable mind-map folder tree', emptyHint: 'You can also drag a folder here · one folder per tab', scanning: 'Scanning…', zoomOut: 'Zoom out', zoomIn: 'Zoom in', hintBar: 'Wheel to zoom · Drag to pan · Right-click menu (lock/copy path, etc.) · Double-click to expand/open · Drag the card edge to widen · Hover 1 second for details · Esc clears all locks', ready: 'Ready', dropOverlay: 'Release — open this folder in a new tab', hiddenOn: '✓ Hidden files shown', hiddenOff: '✓ Hidden files hidden',
@@ -39,10 +42,13 @@ const LANGS = {
     htmlItems: '{count} items', htmlTitleSuffix: 'Folder Tree', htmlMeta: '{dirs} folders · {files} files · {size} total · Generated at {date}', copiedTree: '✓ Text tree copied to clipboard', exported: '✓ Exported: {path}', treeSuffix: '_tree',
   },
   zh: {
+    helpTitle: '快捷键', searchAction: '搜索当前标签', nextMatch: '下一个搜索结果', cancelAction: '清除选择', pointerHelp: '滚轮缩放，拖动画布平移。拖动卡片右边缘可调整宽度。', pathCopied: '已复制文件夹路径',
+    duplicate: '在此创建副本', moveItem: '移动…', moveHere: '移动到这里', cancelMove: '取消移动', pickTarget: '正在选择「{name}」的目标 · 请右键目标文件夹', copying: '正在复制「{name}」…', moving: '正在移动「{name}」…', copied: '已创建「{name}」', moved: '已移动到 {path}', retained: '已复制到 {path}，原文件仍保留', transferFailed: '操作失败 · {reason}', exists: '目标目录已有同名项目', invalidTarget: '请选择此项目以外的其他目录', missing: '文件或文件夹已不存在', denied: '没有操作权限', busy: '另一项传输正在进行', fullDisk: '磁盘空间不足',
+    previewLoading: '正在加载预览…', previewError: '暂时无法预览，可打开原文件查看', previewLarge: '超过 {size} MB 预览上限', previewEmpty: '没有可预览的内容', clipped: '仅显示部分内容', pageOf: '第 {page} 页 / 共 {total} 页', prevPage: '上一页', nextPage: '下一页', sheetLabel: '工作表', openOriginal: '打开原文件',
     appTitle: '文件夹树查看器', cancelScopeSearch: '取消范围搜索', searchCurrentTab: '搜索当前标签…', clearSearch: '清除搜索',
     openFolder: '打开文件夹', openFolderTitle: '新标签打开文件夹 (Ctrl+O)', expandAll: '全部展开', collapseAll: '全部折叠', fitWindow: '适应窗口 (居中)',
     refreshTitle: '左键：立即刷新 · 右键：自动刷新设置', autoRefreshTitle: '自动刷新（仅当前文件夹）', off: '关闭', every10s: '每 10 秒', every1m: '每 1 分钟', every5m: '每 5 分钟', every10m: '每 10 分钟', every30m: '每 30 分钟',
-    layoutShape: '布局形状', layoutH: '树状·横向', layoutV: '树状·纵向', layoutRadial: '球状·放射', layoutHDesc: '从左到右展开，适合宽屏浏览', layoutVDesc: '从上到下展开，层级更直观', layoutRadialDesc: '中心向外扩散，适合总览大目录',
+    layoutShape: '布局形状', layoutH: '横向树', layoutV: '纵向树', layoutRadial: '放射图', layoutHDesc: '从左到右展开，适合宽屏浏览', layoutVDesc: '从上到下展开，层级更直观', layoutRadialDesc: '中心向外扩散，适合总览大目录',
     export: '导出', exportTxt: '导出为文本树 (.txt)', exportMd: '导出为 Markdown (.md)', exportHtml: '导出为网页 (.html)', exportJson: '导出为 JSON (.json)', copyTextTree: '复制文本树到剪贴板',
     toggleHidden: '显示/隐藏 隐藏文件', switchLanguage: '切换语言', toggleTheme: '切换 亮色/暗色', minimize: '最小化', maximize: '最大化', close: '关闭',
     emptyTitle: '拖入或打开一个文件夹', emptySub: '生成可缩放的思维导图式目录', emptyHint: '也可以直接把文件夹拖到这里 · 每个文件夹一个标签页', scanning: '正在扫描…', zoomOut: '缩小', zoomIn: '放大', hintBar: '滚轮缩放 · 拖拽平移 · 右键菜单(锁定/复制路径等) · 双击展开/打开 · 拖卡片右侧加宽 · 悬停 1 秒看详情 · Esc 清除全部锁定', ready: '就绪', dropOverlay: '松开 — 新标签打开此文件夹', hiddenOn: '✓ 已显示隐藏文件', hiddenOff: '✓ 已隐藏隐藏文件',
@@ -64,12 +70,13 @@ function tr(key, vars = {}) {
 function applyStaticI18n() {
   document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); if (el.matches('button')) el.ariaLabel = el.title; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
   document.title = tr('appTitle');
   const btn = $('btnLang'); if (btn) btn.textContent = currentLang === 'en' ? 'EN' : '中';
 }
 function setLang(lang, save = true) {
+  hideTooltip();
   currentLang = lang === 'zh' ? 'zh' : 'en';
   if (save) { try { localStorage.setItem('ft-lang', currentLang); } catch (_) {} }
   applyStaticI18n();
@@ -78,6 +85,7 @@ function setLang(lang, save = true) {
   if (typeof updateScopeChip === 'function') updateScopeChip(activeTab());
   if (typeof renderTabs === 'function') renderTabs();
   if (typeof render === 'function') render();
+  if (pendingMove && !operation) updateTransferText('pickTarget', { name: pendingMove.name });
 }
 
 /* ===== 布局常量 ===== */
@@ -86,7 +94,7 @@ const VLEVEL = 100;                 // 纵向树层高
 const RING = 128, MIN_ARC = 116;    // 放射：更紧凑（总览靠圆点LOD呈密集圆盘，放大看卡片）
 const CARD_DEFAULT = 200;           // 卡片默认固定宽度（未手动拉宽时）
 const NODE_H = 34, PAD = 60;
-const LOD_CAP = 1000;               // 视口内节点超过此数则只显示文件夹骨架
+const LOD_CAP = 1000;               // 总览优先显示焦点、搜索匹配和目录
 const DOT_SCALE = 0.5;              // 低于此缩放级别 → 卡片转为圆点（避免文字重叠）
 const VIEW_MARGIN = 700;            // 预渲染余量(屏幕px)：视口在此范围内移动不重建 DOM
 const DEFAULT_SCAN_LIMIT = 100000;
@@ -113,8 +121,12 @@ function fmtSize(b) {
 }
 function fmtDate(ms) { if (!ms) return ''; const d = new Date(ms); const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function basename(p) { return p.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || p; }
-function parentDir(p) { const norm = p.replace(/[\\/]+$/, ''); const i = Math.max(norm.lastIndexOf('/'), norm.lastIndexOf('\\')); return i > 0 ? norm.slice(0, i) : norm; }
+function basename(p) { const parts = window.api.platform === 'win32' ? p.split(/[\\/]/) : p.split('/'); return parts.filter(Boolean).pop() || p; }
+function pathKey(p) { return window.api.platform === 'win32' ? p.replace(/\\/g, '/').toLowerCase() : p; }
+function insidePath(root, item) {
+  const base = pathKey(root), name = pathKey(item);
+  return name === base || name.startsWith(base.endsWith('/') ? base : base + '/');
+}
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function fmtInt(n) { return Number(n || 0).toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-US'); }
 function normalizeScanLimit(value) {
@@ -127,7 +139,7 @@ function confirmHighScanLimit(value) {
 }
 function syncScanLimitMenu() {
   const btn = $('btnLimit');
-  if (btn) btn.textContent = fmtInt(scanLimit);
+  if (btn) btn.title = btn.ariaLabel = tr('scanLimitTitle') + ' · ' + fmtInt(scanLimit);
   const menu = $('limitMenu');
   if (menu) menu.querySelectorAll('.limit-item').forEach((it) => it.classList.toggle('active', Number(it.dataset.limit) === scanLimit));
 }
@@ -155,7 +167,7 @@ const ICONS = {
 // 有自定义图片图标的类型（renderer/icons/<key>.png）
 const ICON_FILES = new Set(['dir', 'dirOpen', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'json', 'xml', 'yml', 'yaml', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'mp3', 'wav', 'flac', 'm4a', 'zip', 'rar', '7z', 'gz', 'tar', 'js', 'ts', 'py', 'html', 'css', 'java', 'go', 'rs', 'sh', 'exe', 'dmg', 'iso', 'db', 'sql']);
 function iconKey(n, open) { return n.isDir ? (open ? 'dirOpen' : 'dir') : n.ext; }
-function iconHtml(n, open) { const k = iconKey(n, open); return ICON_FILES.has(k) ? `<img class="gicon" src="icons/${k}.png" alt="">` : `<span class="gicon">${iconFor(n, open)}</span>`; }
+function iconHtml(n, open) { const k = iconKey(n, open); return ICON_FILES.has(k) ? `<img class="gicon" src="icons/${k}.png" draggable="false" alt="">` : `<span class="gicon">${iconFor(n, open)}</span>`; }
 function iconFor(n, open) { return n.isDir ? (open ? ICONS.dirOpen : ICONS.dir) : (ICONS[n.ext] || '📄'); }
 function typeLabel(n) { return n.isDir ? tr('folder') : (n.ext ? tr('typedFile', { ext: n.ext.toUpperCase() }) : tr('file')); }
 
@@ -163,80 +175,120 @@ function typeLabel(n) { return n.isDir ? tr('folder') : (n.ext ? tr('typedFile',
 function newTabObj(path) {
   return { id: ++tabSeq, path: path || null, name: path ? basename(path) : tr('newTab'), root: null, stats: null, error: null, layout: layoutSel.value, transform: null, target: null, search: '', locks: new Set(), searchScope: null, searchFocus: null, _layout: null, _rendered: [], _matches: [], _matchIdx: -1 };
 }
-function newBlankTab() { const t = newTabObj(null); tabs.push(t); activeId = t.id; searchInput.value = ''; renderTabs(); render(); }
-function loadIntoTarget(path) {
-  const t = activeTab();
-  if (t && !t.path && !t.root) { t.path = path; t.name = basename(path); loadTab(t); }
-  else { const nt = newTabObj(path); tabs.push(nt); activeId = nt.id; renderTabs(); loadTab(nt); }
+function newBlankTab() {
+  const t = newTabObj(null);
+  tabs.push(t);
+  switchTab(t.id);
 }
-async function openFolderDialog() { const p = await window.api.openFolder(currentLang); if (p) loadIntoTarget(p); }
-
-// 刷新当前标签：重新扫描磁盘，尽量保留展开状态/拖动位置/视角（手动同步文件夹变动）
-let refreshing = false;
-async function refreshActive() {
-  const tab = activeTab(); if (!tab || !tab.path || refreshing || panning) return;  // 拖动/上一次未完成时跳过
-  refreshing = true;
-  // 记录当前展开/拖动/锁定/范围（按路径），刷新后恢复
-  const openPaths = new Set(), userPos = new Map(), lockPaths = new Set();
-  (function walk(n) { if (!n) return; if (n.isDir && n._open) openPaths.add(n.path); if (n._dx || n._dy) userPos.set(n.path, [n._dx, n._dy]); if (n.children) n.children.forEach(walk); })(tab.root);
-  for (const ln of tab.locks) if (ln.path) lockPaths.add(ln.path);
-  const scopePath = tab.searchScope ? tab.searchScope.path : null;
-  const searchFocusPath = tab.searchFocus ? tab.searchFocus.path : null;
-  statText.textContent = tr('refreshing');
-  let res;
-  try { res = await window.api.scan(tab.path, { showHidden, lang: currentLang, maxNodes: scanLimit }); }
-  catch (err) { refreshing = false; statText.textContent = tr('refreshFailed', { error: err && err.message ? err.message : err }); return; }
-  refreshing = false;
-  if (res.error) {
-    const msg = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit || scanLimit) }) : tr('refreshFailed', { error: res.error });
-    statText.textContent = msg;
-    if (res.error === 'SCAN_LIMIT') {
-      tab.root = null; tab.error = msg; tab.path = null; tab.name = tr('newTab'); tab.stats = null; tab.transform = null; tab.target = null; tab.search = ''; tab.locks = new Set(); tab.searchScope = null; tab.searchFocus = null; tab._layout = null;
-      if (activeId === tab.id) { searchInput.value = ''; updateScopeChip(tab); window.alert(msg); renderTabs(); render(); }
-    }
+function loadIntoTarget(path) {
+  let t = activeTab();
+  if (!t || t.path) {
+    t = newTabObj(path);
+    tabs.push(t);
+    switchTab(t.id);
     return;
   }
-  tab.root = res.root; tab.stats = res.stats; tab.error = null;
-  setParents(tab.root, null);
-  const byPath = new Map();
-  // 恢复展开状态与拖动偏移（按路径匹配；新文件夹默认折叠）
-  (function restore(n, depth) {
-    byPath.set(n.path, n);
-    if (n.isDir) n._open = openPaths.size ? openPaths.has(n.path) : depth < 1;
-    const up = userPos.get(n.path); if (up) { n._dx = up[0]; n._dy = up[1]; }
-    if (n.children) n.children.forEach((c) => restore(c, depth + 1));
-  })(tab.root, 0);
-  tab.root._open = true;            // 根始终展开
-  tab.locks = new Set(); for (const p of lockPaths) { const nn = byPath.get(p); if (nn) tab.locks.add(nn); }  // 按路径恢复锁定
-  tab.searchScope = scopePath ? (byPath.get(scopePath) || null) : null;   // 恢复范围
-  tab.searchFocus = searchFocusPath ? (byPath.get(searchFocusPath) || null) : null;
-  tab._layout = null;
-  if (activeId === tab.id) updateScopeChip(tab);
-  render({ relayout: true });       // tab.transform 未变 → 视角保持；search 文本也保留
-  statText.textContent = tr('refreshed');
+  t.path = path;
+  t.name = basename(path);
+  loadTab(t);
 }
-async function loadTab(tab) {
-  if (activeId === tab.id) { emptyEl.hidden = true; loadingEl.hidden = false; statText.textContent = tr('scanning'); }
-  let res = await window.api.scan(tab.path, { showHidden, lang: currentLang, maxNodes: scanLimit });
-  if (res.error === 'NOT_DIR') { tab.path = parentDir(tab.path); tab.name = basename(tab.path); res = await window.api.scan(tab.path, { showHidden, lang: currentLang, maxNodes: scanLimit }); }
-  if (activeId === tab.id) loadingEl.hidden = true;
-  if (res.error) {
-    const msg = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit || scanLimit) }) : res.error;
-    tab.root = null; tab.error = msg; tab.path = null; tab.name = tr('newTab'); tab.stats = null; tab.transform = null; tab.target = null; tab.search = ''; tab.locks = new Set(); tab.searchScope = null; tab.searchFocus = null; tab._layout = null;
-    if (activeId === tab.id) { searchInput.value = ''; updateScopeChip(tab); if (res.error === 'SCAN_LIMIT') window.alert(msg); }
-    renderTabs(); if (activeId === tab.id) render(); return;
-  }
-  tab.root = res.root; tab.stats = res.stats; tab.error = null;
-  setParents(tab.root, null);   // 整棵树设置父指针 → isUnder/范围搜索对折叠的深层节点也有效
-  setDefaultOpen(tab.root, 0);
-  tab.locks = new Set(); tab.searchScope = null; tab.searchFocus = null; tab.transform = null; tab.target = null; tab.search = ''; tab._layout = null;
-  if (activeId === tab.id) { searchInput.value = ''; updateScopeChip(tab); }
-  renderTabs();
-  if (activeId === tab.id) render({ fit: true, relayout: true });
+async function openFolderDialog() {
+  const p = await window.api.openFolder(currentLang);
+  if (p) loadIntoTarget(p);
 }
 
-function setParents(n, p) { n._parent = p; if (n.children) for (const c of n.children) setParents(c, n); }  // 全树父指针
-function setDefaultOpen(n, d) { if (!n.isDir) return; n._open = d < 1; if (n.children) n.children.forEach((c) => setDefaultOpen(c, d + 1)); }  // 默认折叠：只展开根
+function refreshActive() {
+  const tab = activeTab();
+  if (tab?.path && !tab.loading && !panning && !nodeGesture && !operation) return loadTab(tab);
+}
+
+async function loadTab(tab, reveal = null) {
+  const serial = tab.scanSerial = (tab.scanSerial || 0) + 1;
+  const options = { showHidden, maxNodes: scanLimit, tabId: tab.id };
+  if (!reveal && !tab.pathChanges && tab.root?.path === tab.path) options.knownSignature = tab.signature;
+  const initial = !tab.root;
+  tab.loading = true;
+  tab.dirty = false;
+  if (activeTab() === tab) { renderTabs(); if (initial) render(); else statText.textContent = tr('refreshing'); }
+  let res;
+  try {
+    res = await window.api.scan(tab.path, options);
+    if (initial && res.error === 'NOT_DIR' && res.parent && tab.scanSerial === serial) {
+      tab.path = res.parent;
+      res = await window.api.scan(tab.path, options);
+    }
+  } catch (err) { res = { error: err.message }; }
+  if (serial !== tab.scanSerial || !tabs.includes(tab)) return false;
+  if (activeTab() === tab && options.showHidden !== showHidden) return loadTab(tab, reveal);
+  tab.loading = false;
+  if (res.error) {
+    tab.error = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit) }) : res.error;
+    renderTabs();
+    if (activeTab() === tab) { render(); statText.textContent = tr('refreshFailed', { error: tab.error }); }
+    return false;
+  }
+
+  tab.stats = res.stats;
+  tab.signature = res.signature;
+  tab.hiddenSetting = options.showHidden;
+  tab.error = null;
+  if (res.unchanged) {
+    renderTabs();
+    if (activeTab() === tab) showStats(tab);
+    return true;
+  }
+  const updatedPath = path => {
+    for (const [from, to] of tab.pathChanges || []) {
+      if (path && insidePath(from, path)) path = to + path.slice(from.length);
+    }
+    return path;
+  };
+  const old = new Map();
+  (function remember(n) {
+    if (!n) return;
+    if (n.isDir || n._userW || n._dx || n._dy) old.set(updatedPath(n.path), n);
+    n.children?.forEach(remember);
+  })(tab.root);
+  const locks = new Set([...tab.locks].map(n => updatedPath(n.path)));
+  const scope = updatedPath(tab.searchScope?.path), focus = updatedPath(tab.searchFocus?.path);
+  tab.pathChanges = null;
+  tab.locks.clear();
+  tab.searchScope = tab.searchFocus = null;
+  if (activeTab() === tab) hideTooltip();
+  if (nodeGesture?.tab === tab) nodeGesture.cancel();
+  discardScene(tab);
+  tab._layout = null;
+  tab._prevNodes = null;
+  tab.root = res.root;
+  tab.path = res.root.path;
+  tab.name = res.root.name;
+  tab.searchState = null;
+  tab._matches = [];
+  let arrival = null;
+  (function restore(n, parent) {
+    n._parent = parent;
+    const prior = old.get(n.path);
+    if (n.isDir) n._open = prior ? prior._open : !parent;
+    if (prior) { n._dx = prior._dx; n._dy = prior._dy; n._userW = prior._userW; }
+    if (locks.has(n.path)) tab.locks.add(n);
+    if (scope === n.path) tab.searchScope = n;
+    if (focus === n.path) tab.searchFocus = n;
+    if (n.path === reveal) arrival = n;
+    n.children?.forEach(c => restore(c, n));
+  })(tab.root, null);
+  if (arrival) {
+    for (let p = arrival._parent; p; p = p._parent) p._open = true;
+    arrival._arrivesUntil = performance.now() + 950;
+  }
+  renderTabs();
+  if (activeTab() === tab) {
+    updateScopeChip(tab);
+    render({ relayout: true });
+    if (arrival) flyTo(arrival);
+  }
+  return true;
+}
+
 function setAllOpen(n, open) { if (!n.isDir) return; n._open = open; if (n.children) n.children.forEach((c) => setAllOpen(c, open)); }
 function resetSubtreePosition(t, n) {
   if (!t || !t._layout) return;
@@ -257,59 +309,175 @@ function resetSubtreePosition(t, n) {
   statText.textContent = tr('resetPositionDone');
 }
 
+let warmTab = null;
+let tabAdd = null;
+
 function renderTabs() {
-  tabbar.innerHTML = '';
-  for (const t of tabs) {
-    const el = document.createElement('div');
-    el.className = 'tab' + (t.id === activeId ? ' active' : '');
-    const icon = t.error ? '⚠️' : (t.root ? '📂' : '🗂️');
-    el.innerHTML = `<span class="tab-icon">${icon}</span><span class="tab-name">${escapeHtml(t.name)}</span><span class="tab-close" title="${tr('closeTabTitle')}">×</span>`;
-    el.title = t.path || tr('blankTabTitle');
-    el.addEventListener('click', (e) => { if (e.target.classList.contains('tab-close')) closeTab(t.id); else switchTab(t.id); });
-    el.addEventListener('auxclick', (e) => { if (e.button === 1) closeTab(t.id); });
-    el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); openTabMenu(t, e.clientX, e.clientY); });
-    tabbar.appendChild(el);
+  if (!tabAdd) {
+    tabAdd = document.createElement('button');
+    tabAdd.className = 'tab-add';
+    tabAdd.dataset.icon = 'plus';
+    tabAdd.addEventListener('click', newBlankTab);
+    tabbar.append(tabAdd);
   }
-  const add = document.createElement('div');
-  add.className = 'tab-add'; add.textContent = '＋'; add.title = tr('addTabTitle');
-  add.addEventListener('click', newBlankTab);
-  tabbar.appendChild(add);
+  tabAdd.title = tr('addTabTitle');
+  tabAdd.setAttribute('aria-label', tabAdd.title);
+  for (const t of tabs) {
+    if (!t.tabEl) {
+      const el = document.createElement('div');
+      el.className = 'tab';
+      el.setAttribute('role', 'tab');
+      el.innerHTML = '<span class="tab-icon"></span><span class="tab-name"></span><button class="tab-close" type="button" data-icon="x-lg" tabindex="-1"></button>';
+      el.addEventListener('click', e => e.target.closest('.tab-close') ? closeTab(t.id) : switchTab(t.id));
+      el.addEventListener('auxclick', e => { if (e.button === 1) closeTab(t.id); });
+      el.addEventListener('contextmenu', e => { e.preventDefault(); e.stopPropagation(); openTabMenu(t, e.clientX, e.clientY); });
+      el.addEventListener('keydown', e => {
+        const i = tabs.indexOf(t);
+        if (e.key === 'Delete') return closeTab(t.id);
+        const next = e.key === 'ArrowLeft' ? tabs[i - 1] : e.key === 'ArrowRight' ? tabs[i + 1] : null;
+        if (next) { e.preventDefault(); switchTab(next.id); next.tabEl.focus(); }
+      });
+      tabbar.insertBefore(el, tabAdd);
+      t.tabEl = el;
+    }
+    const el = t.tabEl, selected = t.id === activeId;
+    el.classList.toggle('active', selected);
+    el.setAttribute('aria-selected', String(selected));
+    el.tabIndex = selected ? 0 : -1;
+    el.title = t.path || tr('blankTabTitle');
+    el.children[0].dataset.icon = t.error ? 'exclamation-circle' : t.path ? 'folder2' : 'files';
+    const title = t.path ? t.name : tr('newTab');
+    if (el.children[1].textContent !== title) el.children[1].textContent = title;
+    el.children[2].title = el.children[2].ariaLabel = tr('closeTabTitle');
+  }
 }
-// 释放非活动标签的派生缓存（保留原始树 root，切回时重建），降低多标签内存
-function freeTabCache(tab) {
+
+function stopLayoutTween(tab) {
+  if (!tab?._lraf) return false;
+  cancelAnimationFrame(tab._lraf);
+  for (const n of tab._layout?.nodes || []) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
+  tab._lraf = null;
+  return true;
+}
+function discardScene(tab) {
   if (!tab) return;
-  if (tab._lraf) { cancelAnimationFrame(tab._lraf); tab._lraf = null; }
-  tab._layout = null; tab._rendered = []; tab._visEdges = null; tab._prevNodes = null; tab._builtRect = null;
+  stopLayoutTween(tab);
+  for (const n of tab._rendered) n._el = null;
+  const surface = tab.surface;
+  if (surface) { surface.nodes.remove(); surface.edges.remove(); }
+  else if (tab === activeTab()) { nodesLayer.replaceChildren(); edgesSvg.replaceChildren(); }
+  tab.surface = null;
+  tab._rendered = [];
+  tab._visEdges = [];
+  tab._baseEdge = tab._highlight = tab._builtRect = null;
 }
+function attachSurface(t) {
+  const saved = t?.surface;
+  const parked = nodesLayer.classList.contains('parked');
+  if (saved) {
+    if (!parked) { nodesLayer.remove(); edgesSvg.remove(); }
+    nodesLayer = saved.nodes; edgesSvg = saved.edges;
+  } else if (parked) {
+    nodesLayer = document.createElement('div'); nodesLayer.className = 'nodes';
+    edgesSvg = document.createElementNS(SVGNS, 'svg'); edgesSvg.setAttribute('class', 'edges');
+    canvas.append(edgesSvg, nodesLayer);
+  }
+  nodesLayer.id = 'nodes'; edgesSvg.id = 'edges';
+  for (const el of [edgesSvg, nodesLayer]) { el.classList.remove('parked'); el.removeAttribute('aria-hidden'); }
+  if (t) t.surface = null;
+  return saved?.ready && saved.lang === currentLang;
+}
+
 function switchTab(id) {
   if (id === activeId) return;
-  freeTabCache(activeTab());   // 切走前释放上一个标签的布局缓存
-  activeId = id; const t = activeTab(); renderTabs();
-  if (t) { layoutSel.value = t.layout; syncLayoutPicker(t.layout); searchInput.value = t.search; updateScopeChip(t); }
-  if (t && !t.root && t.path) { loadTab(t); return; }
-  render();
+  const prev = activeTab();
+  if (nodeGesture) nodeGesture.cancel();
+  if (prev) {
+    prev.searchWaiting = !!searchTimer;
+    const ready = !stopLayoutTween(prev) && !!prev._baseEdge;
+    prev.surface = { nodes: nodesLayer, edges: edgesSvg, lang: currentLang, ready };
+    for (const el of [edgesSvg, nodesLayer]) { el.removeAttribute('id'); el.classList.add('parked'); el.setAttribute('aria-hidden', 'true'); }
+    edgesSvg.querySelector('.transfer-branch')?.remove();
+    prev._highlight?.querySelector('.edge-particles')?.remove();
+    if (warmTab && warmTab.id !== id && warmTab !== prev) {
+      discardScene(warmTab);
+      warmTab._layout = warmTab._prevNodes = null;
+    }
+    warmTab = prev;
+    prev.target = null;
+  }
+  hideTooltip();
+  closeCtxMenu(); closeLayoutMenu(); setHelp(false);
+  autoMenu.hidden = limitMenu.hidden = exportMenu.hidden = true;
+  panning = false;
+  viewport.classList.remove('panning');
+  if (panFrame) { cancelAnimationFrame(panFrame); panFrame = null; }
+  clearTimeout(searchTimer); searchTimer = null;
+  activeId = id;
+  const t = activeTab();
+  const resume = attachSurface(t);
+  renderTabs();
+  if (t) { layoutSel.value = t.layout; syncLayoutPicker(t.layout); t.tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  searchInput.value = t?.query || t?.search || '';
+  $('searchClear').hidden = !searchInput.value;
+  updateScopeChip(t);
+  render({ resume });
+  if (t?.searchWaiting) { t.searchWaiting = false; applyQuery(t); }
+  if (t?.path && !t.loading && (!t.root || t.dirty || t.hiddenSetting !== showHidden)) loadTab(t);
+}
+function removeTab(t) {
+  if (t.loading) window.api.cancelScan(t.id);
+  if (nodeGesture?.tab === t) nodeGesture.cancel();
+  if (pendingMove?.tabId === t.id && !operation) clearMove();
+  if (warmTab === t) warmTab = null;
+  discardScene(t);
+  t.tabEl?.remove();
+  tabs.splice(tabs.indexOf(t), 1);
 }
 function closeTab(id) {
-  const idx = tabs.findIndex((t) => t.id === id); if (idx < 0) return;
-  tabs.splice(idx, 1);
-  if (activeId === id) {
-    const next = tabs[idx] || tabs[idx - 1] || null;
-    activeId = next ? next.id : null;
-    if (next) { layoutSel.value = next.layout; searchInput.value = next.search; updateScopeChip(next); } else { searchInput.value = ''; updateScopeChip(null); }
-  }
-  renderTabs(); render();
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx < 0) return;
+  removeTab(tabs[idx]);
+  if (id === activeId) switchTab((tabs[idx] || tabs[idx - 1])?.id ?? null);
+  else renderTabs();
 }
 
 /* ===== 布局计算（纯数学，不建 DOM） ===== */
-let curScope = null;  // 当前范围搜索的根节点（null=全文）
-let layoutDirty = false;  // openAncestorsOfMatches 是否真的改变了展开状态
-function matchNode(n) { return searchTerm && n.name.toLowerCase().includes(searchTerm); }
-function effMatch(n) { return matchNode(n) && (!curScope || n === curScope || isUnder(n, curScope)); }
-function openAncestorsOfMatches(n) {
-  let has = effMatch(n);
-  if (n.isDir && n.children) { let ch = false; for (const c of n.children) if (openAncestorsOfMatches(c)) ch = true; if (ch) { if (!n._open) { n._open = true; layoutDirty = true; } has = true; } }
-  return has;
+function updateSearch(t) {
+  const term = t.search, scope = t.searchScope || t.root, last = t.searchState;
+  if (last?.root === t.root && last.term === term && last.scope === scope) return false;
+  const matches = [], open = new Set();
+  if (term) {
+    const match = n => {
+      n._lowerName ??= n.name.toLowerCase();
+      if (!n._lowerName.includes(term)) return;
+      matches.push(n);
+      for (let p = n._parent; p && !open.has(p); p = p._parent) open.add(p);
+    };
+    if (last?.root === t.root && last.scope === scope && last.term && term.startsWith(last.term)) {
+      for (const n of t._matches) match(n);
+    } else {
+      (function visit(n) { match(n); n.children?.forEach(visit); })(scope);
+    }
+    if (!t.searchReturn && t.transform) t.searchReturn = { ...(t.target || t.transform) };
+  }
+  for (const n of t._matches) n._isMatch = false;
+  for (const n of matches) n._isMatch = true;
+  const changesLayout = [...open].some(n => !n._open && !last?.open.has(n))
+    || !!last && [...last.open].some(n => !n._open && !open.has(n));
+  t._matches = matches;
+  t.searchState = { root: t.root, term, scope, open };
+  t._matchIdx = t.searchFocus ? matches.indexOf(t.searchFocus) : -1;
+  if (t._matchIdx < 0) t.searchFocus = null;
+  return changesLayout;
 }
+
+function syncMatchCount(t) {
+  searchCount.textContent = !t.search ? '' : !t._matches.length ? tr('noMatches') :
+    t._matchIdx < 0 ? tr('matches', { count: t._matches.length }) :
+    tr('matchPos', { index: t._matchIdx + 1, total: t._matches.length });
+}
+
 // 卡片宽度：默认固定 CARD_DEFAULT；用户拉宽后用 _userW
 function nodeWidth(n) { return n._userW || CARD_DEFAULT; }
 // 显示完整文件名所需的卡片宽度（用 canvas 量测真实文字宽度）
@@ -322,7 +490,7 @@ function fullCardWidth(n) {
 }
 // 碰撞避让（作用于目标坐标 _tx/_ty/_tw）：沿最小重叠轴把重叠卡片推进空隙（根固定）
 function relaxOverlap(nodes) {
-  const GAPX = 12, GAPY = 10, CELL = 220, ITER = 90;
+  const GAPX = 12, GAPY = 10, CELL = 220, ITER = nodes.length > 900 ? 6 : 28;
   for (let it = 0; it < ITER; it++) {
     const grid = new Map();
     for (const n of nodes) {
@@ -339,7 +507,7 @@ function relaxOverlap(nodes) {
           const dx = b._tx - a._tx, dy = b._ty - a._ty;
           const ox = (a._tw + b._tw) / 2 + GAPX - Math.abs(dx);
           const oy = (NODE_H + GAPY) - Math.abs(dy);
-          if (ox > 0 && oy > 0) {
+          if (ox > 0.2 && oy > 0.2) {
             moved = true;
             if (ox < oy) { const p = ox / 2 * (dx >= 0 ? 1 : -1); if (a._depth) a._tx -= p; if (b._depth) b._tx += p; }
             else { const p = oy / 2 * (dy >= 0 ? 1 : -1); if (a._depth) a._ty -= p; if (b._depth) b._ty += p; }
@@ -366,29 +534,29 @@ function resolveDragged(n, nodes) {
   n._dx = n._tx - n._bx; n._dy = n._ty - n._by;
 }
 // 计算目标布局：写入 _tx/_ty/_tw（目标），_bx/_by（未拖动的基准），叠加用户拖动 _dx/_dy
-function computeLayout(root, mode) {
-  const nodes = [], edges = []; let leaf = 0, maxDepth = 0;
+function computeLayout(root, mode, searchOpen) {
+  const nodes = []; let leaf = 0, maxDepth = 0;
   (function assign(n, depth, parent) {
-    n._depth = depth; n._parent = parent; n._el = null; n._vis = false; n._tw = nodeWidth(n);
+    n._depth = depth; n._parent = parent; n._tw = nodeWidth(n);
     if (depth > maxDepth) maxDepth = depth;
     n._seq = nodes.length; nodes.push(n);
-    const kids = (n.isDir && n._open && n.children && n.children.length) ? n.children : null;
+    const kids = (n.isDir && (n._open || searchOpen?.has(n)) && n.children?.length) ? n.children : null;
     n._kids = kids || [];
     if (!kids) { n._order = leaf++; }
-    else { for (const k of kids) { assign(k, depth + 1, n); edges.push({ p: n, c: k }); } n._order = (kids[0]._order + kids[kids.length - 1]._order) / 2; }
+    else { for (const k of kids) assign(k, depth + 1, n); n._order = (kids[0]._order + kids[kids.length - 1]._order) / 2; }
   })(root, 0, null);
   const total = Math.max(1, leaf);
 
   if (mode === 'h') {
     const maxW = []; for (const n of nodes) maxW[n._depth] = Math.max(maxW[n._depth] || 0, n._tw);
     const colX = [0]; for (let d = 1; d <= maxDepth; d++) colX[d] = colX[d - 1] + (maxW[d - 1] || 0) + HGAPX;
-    for (const n of nodes) { n._tx = colX[n._depth] + n._tw / 2; n._ty = n._order * VGAP; n._ang = null; }
+    for (const n of nodes) { n._tx = colX[n._depth] + n._tw / 2; n._ty = n._order * VGAP; }
   } else if (mode === 'v') {
     let cur = 0;
     (function place(n) {
       if (!n._kids.length) { n._tx = cur + n._tw / 2; cur += n._tw + HGAPX; }
       else { for (const k of n._kids) place(k); n._tx = (n._kids[0]._tx + n._kids[n._kids.length - 1]._tx) / 2; }
-      n._ty = n._depth * VLEVEL; n._ang = null;
+      n._ty = n._depth * VLEVEL;
     })(root);
   } else { // radial
     let ringStep = RING; const needR = (total * MIN_ARC) / (2 * Math.PI); ringStep = Math.max(RING, needR / Math.max(1, maxDepth));
@@ -396,7 +564,7 @@ function computeLayout(root, mode) {
       const ang = (n._order / total) * Math.PI * 2;
       const j = Math.sin(n._order * 12.9898 + n._depth * 78.233) * 43758.5453; const fr = j - Math.floor(j);
       const r = n._depth === 0 ? 0 : n._depth * ringStep * (0.8 + fr * 0.4);
-      n._tx = Math.cos(ang) * r; n._ty = Math.sin(ang) * r; n._ang = ang;
+      n._tx = Math.cos(ang) * r; n._ty = Math.sin(ang) * r;
     }
     if (nodes.length <= 4000) relaxOverlap(nodes);
   }
@@ -404,14 +572,21 @@ function computeLayout(root, mode) {
   for (const n of nodes) { minX = Math.min(minX, n._tx - n._tw / 2); maxX = Math.max(maxX, n._tx + n._tw / 2); minY = Math.min(minY, n._ty); maxY = Math.max(maxY, n._ty); }
   const offX = PAD - minX, offY = PAD - minY + 30;
   for (const n of nodes) { n._tx += offX; n._ty += offY; n._bx = n._tx; n._by = n._ty; if (n._dx) n._tx += n._dx; if (n._dy) n._ty += n._dy; }
-  return { nodes, edges, w: (maxX - minX) + PAD * 2, h: (maxY - minY) + 60 + PAD * 2, maxDepth };
+  const layout = { nodes, w: (maxX - minX) + PAD * 2, h: (maxY - minY) + 60 + PAD * 2 };
+  if (nodes.length > 4000) {
+    layout.viewAxis = layout.w > layout.h ? '_tx' : '_ty';
+    layout.viewPadding = layout.viewAxis === '_tx' ? nodes.reduce((w, n) => Math.max(w, n._tw / 2), 0) : NODE_H / 2;
+    layout.viewOrder = nodes.slice().sort((a, b) => a[layout.viewAxis] - b[layout.viewAxis]);
+  }
+  updateBounds(layout);
+  return layout;
 }
 function relayoutTab(t, animate) {
-  t._layout = computeLayout(t.root, t.layout);
+  t._layout = computeLayout(t.root, t.layout, t.searchState?.open);
   canvas.style.width = t._layout.w + 'px'; canvas.style.height = t._layout.h + 'px';
   edgesSvg.setAttribute('width', t._layout.w); edgesSvg.setAttribute('height', t._layout.h);
   const nodes = t._layout.nodes;
-  if (animate && t._prevNodes && nodes.length <= 4000) {
+  if (animate && !reducedMotion.matches && t._prevNodes && nodes.length <= 4000) {
     for (const n of nodes) {
       if (!t._prevNodes.has(n) || n._cx === undefined) {   // 新出现的节点从父节点当前位置冒出
         const p = n._parent;
@@ -429,16 +604,24 @@ function relayoutTab(t, animate) {
 }
 // 布局补间：显示坐标 _cx/_cy/_w 平滑逼近目标；每帧只更新已有元素的位置(不重建 DOM) + 刷新连线
 function startLayoutTween(t) {
+  if (reducedMotion.matches || t._layout.nodes.length > 4000) {
+    for (const n of t._layout.nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
+    render();
+    return;
+  }
   if (t._lraf) cancelAnimationFrame(t._lraf);
-  const nodes = t._layout.nodes;
+  const layout = t._layout;
+  const nodes = layout.nodes.filter(n => n._cx !== n._tx || n._cy !== n._ty || n._w !== n._tw);
+  if (!nodes.length) { t._lraf = null; refreshEdges(t); return; }
   for (const n of nodes) { n._sx = n._cx; n._sy = n._cy; n._sw = n._w; }
   const t0 = performance.now(), D = 300, ease = (x) => 1 - Math.pow(1 - x, 3);
   const step = (now) => {
-    if (activeTab() !== t || t._layout.nodes !== nodes) { t._lraf = null; return; }
+    if (activeTab() !== t || t._layout !== layout) { t._lraf = null; return; }
     const k = ease(clamp((now - t0) / D, 0, 1));
     for (const n of nodes) { n._cx = n._sx + (n._tx - n._sx) * k; n._cy = n._sy + (n._ty - n._sy) * k; n._w = n._sw + (n._tw - n._sw) * k; }
-    for (const n of t._rendered) { const el = n._el; if (el) { el.style.left = n._cx + 'px'; el.style.top = n._cy + 'px'; el.style.width = n._w + 'px'; } }
+    for (const n of nodes) { const el = n._el; if (el) { el.style.left = n._cx + 'px'; el.style.top = n._cy + 'px'; if (n._sw !== n._tw) el.style.width = n._w + 'px'; } }
     refreshEdges(t);
+    if (operation) drawTransfer(t);
     if (t.locks && t.locks.size) applyHighlight(t);
     if (k < 1) t._lraf = requestAnimationFrame(step);
     else { for (const n of nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; } t._lraf = null; renderScene(); }
@@ -466,18 +649,14 @@ function edgePath(p, c, mode) {
   const dx = (c._cx - p._cx) / 2; return `M${p._cx},${p._cy} C${p._cx + dx},${p._cy} ${c._cx - dx},${c._cy} ${c._cx},${c._cy}`;
 }
 // 卡片配色：depth0(根)=棕；文件夹随层级加深而变浅；文件用最浅叶子色
-function dirColor(depth) {
-  if (depth === 0) return { bg: '#6b4f28', bd: '#543d1d', fg: '#ffffff' };
-  const L = Math.min(32 + (depth - 1) * 9, 80);
-  const fg = L < 58 ? '#ffffff' : '#173324';
-  return { bg: `hsl(132 40% ${L}%)`, bd: `hsl(132 42% ${Math.max(L - 11, 18)}%)`, fg };
-}
-function leafColor() { return { bg: 'hsl(132 48% 88%)', bd: 'hsl(132 38% 72%)', fg: '#173324' }; }
-function buildNodeEl(t, n) {
-  const el = document.createElement('div');
+function buildNodeEl(t, n, reuse) {
+  const el = reuse || document.createElement('div');
+  el._revision = t.paintRevision;
   let cls = 'gnode ' + (n.isDir ? 'dir' : 'file');
+  if (n.isDir && n._depth < 2) cls += n._depth === 0 ? ' root-node' : ' main-branch';
   if (n.error) cls += ' err';
-  if (n.isDir && n.children && n.children.length && !n._open) cls += ' collapsed';
+  const opened = n._open || t.searchState?.open.has(n);
+  if (n.isDir && n.children?.length && !opened) cls += ' collapsed';
   const searching = !!t.search;
   const locksActive = t.locks && t.locks.size;
   if (searching && n._isMatch) cls += ' match';
@@ -485,6 +664,8 @@ function buildNodeEl(t, n) {
   if (searching && !n._isMatch) dim = true;
   if (locksActive && !inLineage(t, n)) dim = true;   // 锁定时，不在血缘内的节点透明
   if (dim) cls += ' dim';
+  if (pendingMove && n.path === pendingMove.source) cls += ' move-source';
+  if (n._arrivesUntil > performance.now()) cls += ' arriving';
   el.className = cls;
   let label;
   if (searching && n._isMatch) { const i = n.name.toLowerCase().indexOf(searchTerm); label = escapeHtml(n.name.slice(0, i)) + '<span class="hl">' + escapeHtml(n.name.slice(i, i + searchTerm.length)) + '</span>' + escapeHtml(n.name.slice(i + searchTerm.length)); }
@@ -492,22 +673,45 @@ function buildNodeEl(t, n) {
   let badge = '';
   if (n.isDir && (n.fileCount || n.dirCount)) badge = `<span class="gbadge">${(n.fileCount || 0) + (n.dirCount || 0)}</span>`;
   else if (n.error) badge = `<span class="gbadge">${n.error}</span>`;
-  el.innerHTML = `${iconHtml(n, n.isDir && n._open)}<span class="glabel">${label}</span>${badge}<span class="grip" title="${tr('gripTitle')}"></span>`;
+  const markup = `${iconHtml(n, n.isDir && opened)}<span class="glabel">${label}</span>${badge}<span class="grip" title="${tr('gripTitle')}"></span>`;
+  if (el._markup !== markup) {
+    el.innerHTML = markup;
+    el._markup = markup;
+    bindResize(t, el, n);
+  }
   el.style.left = n._cx + 'px'; el.style.top = n._cy + 'px'; el.style.width = n._w + 'px';
-  // 文件夹按层级上色；文件使用最浅的叶子色，避免文件卡片透明发虚
-  const col = n.isDir ? dirColor(n._depth) : leafColor();
-  el.style.background = col.bg; el.style.borderColor = col.bd; el.style.color = col.fg;
-  const bdg = el.querySelector('.gbadge'); if (bdg) { bdg.style.color = col.fg; bdg.style.background = 'rgba(255,255,255,.18)'; }
-  bindNode(t, el, n);
-  bindResize(t, el, n);
+  if (!reuse) bindNode(t, el, n);
   return el;
 }
 // 拖动右侧手柄 → 加宽卡片看全名，松手后重排把邻居挤开
+let nodeGesture = null;
+function trackNodeGesture(tab, move, finish) {
+  nodeGesture?.cancel();
+  let frame = null, latest = null;
+  const flush = () => { frame = null; if (latest) move(latest); latest = null; };
+  const onMove = e => { latest = e; if (!frame) frame = requestAnimationFrame(flush); };
+  const end = cancelled => {
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', up);
+    window.removeEventListener('blur', cancel);
+    if (frame) cancelAnimationFrame(frame);
+    if (!cancelled) flush();
+    nodeGesture = null;
+    finish(cancelled);
+  };
+  const up = () => end(false), cancel = () => end(true);
+  nodeGesture = { tab, cancel };
+  window.addEventListener('mousemove', onMove);
+  window.addEventListener('mouseup', up);
+  window.addEventListener('blur', cancel);
+}
+
 function bindResize(t, el, n) {
   const grip = el.querySelector('.grip'); if (!grip) return;
   grip.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
     e.stopPropagation(); e.preventDefault();
-    const startX = e.clientX, startW = n._w, scale = t.transform.scale;
+    const startX = e.clientX, startW = n._w, oldW = n._userW, scale = t.transform.scale;
     let moved = false;
     hideTooltip();
     const onMove = (ev) => {
@@ -516,12 +720,12 @@ function bindResize(t, el, n) {
       const w = clamp(startW + (ev.clientX - startX) / scale, 64, 1400);
       n._userW = w; n._w = w; el.style.width = w + 'px';
     };
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
+    const onUp = cancelled => {
       el.classList.remove('resizing');
+      if (cancelled) { n._userW = oldW; n._w = startW; el.style.width = startW + 'px'; return; }
       if (moved) render({ relayout: true, animate: true });   // 拖动结束：邻居平滑让位
     };
-    document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+    trackNodeGesture(t, onMove, onUp);
   });
   // 双击手柄：弹性拉到能看全文件名的适配宽度（再双击则恢复默认）
   grip.addEventListener('dblclick', (e) => {
@@ -531,43 +735,90 @@ function bindResize(t, el, n) {
     render({ relayout: true, animate: true });   // 宽度弹性过渡
   });
 }
+function visibleCards(t, rect) {
+  const layout = t._layout, order = layout.viewOrder;
+  let nodes = order || layout.nodes, begin = 0, end = nodes.length;
+  if (order) {
+    const key = layout.viewAxis, horizontal = key === '_tx';
+    const low = (horizontal ? rect.l : rect.t) - layout.viewPadding;
+    const high = (horizontal ? rect.r : rect.b) + layout.viewPadding;
+    let hi = end;
+    while (begin < hi) {
+      const mid = Math.floor((begin + hi) / 2);
+      if (nodes[mid][key] < low) begin = mid + 1; else hi = mid;
+    }
+    let last = begin;
+    while (last < end && nodes[last][key] <= high) last++;
+    end = last;
+  }
+  const visible = [];
+  for (let i = begin; i < end; i++) {
+    const n = nodes[i];
+    if (n._cx + n._w / 2 >= rect.l && n._cx - n._w / 2 <= rect.r &&
+        n._cy + NODE_H / 2 >= rect.t && n._cy - NODE_H / 2 <= rect.b) visible.push(n);
+  }
+  t.sampled = visible.length > LOD_CAP;
+  t.builtScale = t.transform.scale;
+  if (!t.sampled) return visible;
+  const chosen = [], matches = [], dirs = [], files = [];
+  const now = performance.now();
+  for (const n of visible) {
+    if (!n._parent || n === t.searchFocus || t.locks.has(n) || n._arrivesUntil > now ||
+        n.path === pendingMove?.source || n.path === operation?.parent) chosen.push(n);
+    else if (n._isMatch) matches.push(n);
+    else if (n.isDir) dirs.push(n);
+    else files.push(n);
+  }
+  for (const group of [matches, dirs, files]) {
+    const count = Math.min(group.length, Math.max(0, LOD_CAP - chosen.length));
+    for (let i = 0; i < count; i++) chosen.push(group[Math.floor(i * group.length / count)]);
+  }
+  return chosen;
+}
+
 function renderScene(rectArg) {
-  const t = activeTab(); if (!t || !t._layout) return;
-  if (t._rendered) for (const n of t._rendered) { n._el = null; n._vis = false; }
+  const t = activeTab();
+  if (!t?._layout || !t.transform) return;
   const rect = rectArg || worldRect(t.transform);
   t._builtRect = rect;
-
-  // 裁剪：只取视口(含余量)内的节点
-  let vis = [];
-  for (const n of t._layout.nodes) if (n._cx >= rect.l && n._cx <= rect.r && n._cy >= rect.t && n._cy <= rect.b) vis.push(n);
-  if (vis.length > LOD_CAP) vis = vis.filter((n) => n.isDir || n._isMatch || inLineage(t, n));
-  for (const n of vis) n._vis = true;
-
-  // 节点
-  const nf = document.createDocumentFragment();
-  for (const n of vis) { const el = buildNodeEl(t, n); n._el = el; nf.appendChild(el); }
-  nodesLayer.replaceChildren(nf);
-
-  // 连线：可见的全部合并为一条 base path（极致性能），高亮另用叠加层
-  const visEdges = [];
-  for (const e of t._layout.edges) if (e.p._vis || e.c._vis) visEdges.push(e);
-  t._visEdges = visEdges;
-  edgesSvg.replaceChildren();
-  const base = document.createElementNS(SVGNS, 'path');
-  base.setAttribute('class', 'edge'); base.setAttribute('d', edgesPathD(t));
-  edgesSvg.appendChild(base);
-  t._baseEdge = base;
-  const hl = document.createElementNS(SVGNS, 'g'); hl.setAttribute('id', 'hlEdges');
-  edgesSvg.appendChild(hl);
-
+  const vis = visibleCards(t, rect);
+  const keep = new Set(vis);
+  for (const n of t._rendered) {
+    if (!keep.has(n)) {
+      if (n._el === previewAnchor) hideTooltip();
+      n._el?.remove();
+      n._el = null;
+    }
+  }
+  const fragment = document.createDocumentFragment();
+  for (const n of vis) {
+    if (!n._el) {
+      n._el = buildNodeEl(t, n);
+      fragment.append(n._el);
+    } else if (n._el._revision !== t.paintRevision) {
+      buildNodeEl(t, n, n._el);
+    }
+  }
+  if (fragment.childNodes.length) nodesLayer.append(fragment);
   t._rendered = vis;
-  applyTransform();              // 同步圆点 LOD class
-  applyHighlight(t);             // 重画锁定高亮
+  // One incoming branch per visible card; a visible root may have thousands of offscreen children.
+  t._visEdges = vis.filter(n => n._parent).map(n => ({ p: n._parent, c: n }));
+  if (!t._baseEdge?.isConnected) {
+    t._baseEdge = document.createElementNS(SVGNS, 'path');
+    t._baseEdge.setAttribute('class', 'edge');
+    t._highlight = document.createElementNS(SVGNS, 'g');
+    edgesSvg.replaceChildren(t._baseEdge, t._highlight);
+  }
+  refreshEdges(t);
+  applyTransform();
+  markSource();
+  applyHighlight(t);
+  drawTransfer(t);
 }
 // 视口在已渲染范围内则跳过重建（平移/缩放时保持纯 GPU 合成，高帧率）
 function maybeRefresh() {
   const t = activeTab(); if (!t || !t._layout) return;
-  if (!t._builtRect) { renderScene(); return; }
+  if (!t._builtRect || (t.sampled && t.transform.scale > t.builtScale * 1.2)) { renderScene(); return; }
   const v = worldRect(t.transform, 0), b = t._builtRect;
   if (v.l >= b.l && v.r <= b.r && v.t >= b.t && v.b <= b.b) return;
   renderScene();
@@ -582,26 +833,50 @@ function showEmpty(title) {
 }
 function render(opts = {}) {
   const t = activeTab();
+  const location = $('locationButton');
+  location.hidden = !t?.path;
+  if (t?.path && $('locationPath').textContent !== t.path) $('locationPath').textContent = t.path;
+  if (t?.path) location.title = tr('copyFolderPath') + ' · ' + t.path;
+  for (const id of ['btnExpand', 'btnCollapse', 'btnFit', 'btnExport']) $(id).disabled = !t?.root;
+  $('btnRefresh').disabled = !t?.path;
+  searchInput.disabled = !t?.root;
+  loadingEl.hidden = !t?.loading || !!t.root;
+  if (t?.loading && !t.root) { showEmpty(''); emptyEl.hidden = true; statText.textContent = tr('scanning'); return; }
   if (!t) { showEmpty(tr('emptyTitle')); statText.textContent = tr('ready'); return; }
   if (!t.root) { showEmpty(t.error ? tr('emptyCannotRead', { error: t.error }) : tr('emptyTitle')); statText.textContent = t.error ? tr('cannotRead', { error: t.error }) : tr('ready'); return; }
   emptyEl.hidden = true; zoomCtl.hidden = false; hintBar.hidden = false;
 
   searchTerm = t.search;
-  curScope = t.searchScope || null;   // 范围搜索：限定在锁定路径子树内
-  let needLayout = opts.relayout || !t._layout;
-  if (searchTerm) { layoutDirty = false; openAncestorsOfMatches(t.root); if (layoutDirty) needLayout = true; }  // 仅展开状态真变了才重排
+  const previousSearch = t.searchState;
+  const visibilityChanged = updateSearch(t);
+  const needLayout = opts.relayout || !t._layout || visibilityChanged;
   if (needLayout) relayoutTab(t, opts.animate);
 
-  if (searchTerm) { t._matches = []; for (const n of t._layout.nodes) { const m = effMatch(n); n._isMatch = m; if (m) t._matches.push(n); } }
-  else { for (const n of t._layout.nodes) n._isMatch = false; t._matches = []; }
-
   if (!t.transform) { t.transform = computeInitialView(t); t.target = null; }
-  else if (opts.fit) { t.transform = computeFit(t._layout.w, t._layout.h); t.target = null; }
-  renderScene();
-
+  else if (opts.fit) { t.transform = computeFit(t._layout); t.target = null; }
+  canvas.style.width = t._layout.w + 'px'; canvas.style.height = t._layout.h + 'px';
+  edgesSvg.setAttribute('width', t._layout.w); edgesSvg.setAttribute('height', t._layout.h);
+  if (opts.resume && !needLayout && previousSearch === t.searchState) {
+    applyTransform();
+    maybeRefresh();
+    markSource();
+    applyHighlight(t);
+    drawTransfer(t);
+  } else {
+    t.paintRevision = (t.paintRevision || 0) + 1;
+    renderScene();
+  }
+  if (!t.search && t.searchReturn) {
+    t.target = t.searchReturn;
+    t.searchReturn = null;
+    startLoop();
+  }
+  showStats(t);
+  syncMatchCount(t);
+}
+function showStats(t) {
   const s = t.stats || {};
   statText.textContent = tr('stats', { dirs: s.dirCount || 0, files: s.fileCount || 0, size: fmtSize(s.size || 0), nodes: s.nodes || 0 });
-  searchCount.textContent = searchTerm ? (t._matches.length ? tr('matches', { count: t._matches.length }) : tr('noMatches')) : '';
 }
 
 /* ===== 节点交互 ===== */
@@ -630,18 +905,23 @@ function bindNode(t, el, n) {
       let d = ''; for (const e of incident) d += edgePath(e.p, e.c, t.layout) + ' ';   // 只重绘被拖卡片的线
       dragEdgesEl.setAttribute('d', d);
     };
-    const onUp = () => {
-      document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp);
+    const onUp = cancelled => {
       if (dragEdgesEl) { dragEdgesEl.remove(); dragEdgesEl = null; }
       el.classList.remove('dragging');
       if (!moved) return;
-      n._dx = (n._dx || 0) + (nx - baseCx); n._dy = (n._dy || 0) + (ny - baseCy);
-      relayoutTab(t, false);               // 重算目标(含落点)，其他卡片位置不变
-      resolveDragged(n, t._layout.nodes);  // 只把被拖卡解到空隙
+      if (cancelled) {
+        n._cx = baseCx; n._cy = baseCy;
+        el.style.left = baseCx + 'px'; el.style.top = baseCy + 'px'; refreshEdges(t);
+        return;
+      }
+      n._tx = nx; n._ty = ny;
+      resolveDragged(n, t._layout.nodes);
+      updateBounds(t._layout);
+      if (t._layout.viewOrder) t._layout.viewOrder.sort((a, b) => a[t._layout.viewAxis] - b[t._layout.viewAxis]);
       n._cx = nx; n._cy = ny;              // 动画起点=落点 → 弹向空隙
       startLayoutTween(t);
     };
-    document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp);
+    trackNodeGesture(t, onMove, onUp);
   });
   el.addEventListener('dblclick', (e) => {
     e.stopPropagation();
@@ -649,90 +929,238 @@ function bindNode(t, el, n) {
       const opening = !n._open; n._open = opening;
       render({ relayout: true, animate: true });
       if (opening && n._kids && n._kids.length) flyTo(n._kids[Math.floor(n._kids.length / 2)]);  // 居中到中间子节点
-    } else if (n.path) window.api.open(n.path);
+    } else if (n.path) openInSystem(n.path);
   });
   el.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); openCtxMenu(t, n, e.clientX, e.clientY); });
   el.addEventListener('mouseenter', () => {
+    if (panning || nodeGesture || !ctxMenu.hidden) return;
     applyHighlight(t, n);
-    clearTimeout(hoverTimer); hoverTimer = setTimeout(() => showTooltip(n, el), 1000);
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => showTooltip(t, n, el), 850);
   });
-  el.addEventListener('mouseleave', () => { if (t.searchFocus === n) t.searchFocus = null; clearTimeout(hoverTimer); hideTooltip(); applyHighlight(t); });
+  el.addEventListener('mouseleave', () => { clearTimeout(hoverTimer); schedulePreviewHide(); applyHighlight(t); });
 }
 // 锁定/解锁路径；锁定时把"范围搜索"指向该节点
+async function openInSystem(path) {
+  try {
+    const error = await window.api.open(path);
+    if (error) statText.textContent = tr('cannotRead', { error });
+  } catch (err) { statText.textContent = tr('cannotRead', { error: err.message }); }
+}
+
 function toggleLock(t, n) {
   if (t.locks.has(n)) { t.locks.delete(n); if (t.searchScope === n) t.searchScope = null; }
   else { t.locks.add(n); t.searchScope = n; }
   updateScopeChip(t);
-  if (t.search) render(); else renderScene();
+  render();
 }
 
 /* ===== 右键菜单 ===== */
 const ctxMenu = $('ctxMenu');
 function closeCtxMenu() { ctxMenu.hidden = true; }
+ctxMenu.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  const items = [...ctxMenu.querySelectorAll('button:enabled')];
+  const i = items.indexOf(document.activeElement);
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  items[next]?.focus();
+});
 function showMenu(titleHtml, items, x, y) {
+  hideTooltip();
   ctxMenu.innerHTML = titleHtml ? `<div class="ctx-title">${titleHtml}</div>` : '';
   for (const it of items) {
     if (it.sep) { const s = document.createElement('div'); s.className = 'ctx-sep'; ctxMenu.appendChild(s); continue; }
-    const d = document.createElement('div'); d.className = 'ctx-item' + (it.disabled ? ' disabled' : '');
-    d.innerHTML = `<span class="ci-ico">${it.ico || ''}</span><span>${it.label}</span>`;
+    const d = document.createElement('button'); d.type = 'button'; d.disabled = !!it.disabled; d.className = 'ctx-item' + (it.disabled ? ' disabled' : '');
+    d.innerHTML = `<span class="ci-ico" data-icon="${it.ico}" aria-hidden="true"></span><span>${it.label}</span>`;
     if (!it.disabled) d.addEventListener('click', (ev) => { ev.stopPropagation(); closeCtxMenu(); it.fn(); });
     ctxMenu.appendChild(d);
   }
   ctxMenu.hidden = false;
   const r = ctxMenu.getBoundingClientRect();
-  ctxMenu.style.left = Math.min(x, window.innerWidth - r.width - 8) + 'px';
-  ctxMenu.style.top = Math.min(y, window.innerHeight - r.height - 8) + 'px';
+  ctxMenu.style.left = clamp(x, 8, window.innerWidth - r.width - 8) + 'px';
+  ctxMenu.style.top = clamp(y, 8, window.innerHeight - r.height - 8) + 'px';
+  ctxMenu.querySelector('button:enabled')?.focus({ preventScroll: true });
 }
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let pendingMove = null, operation = null, noticeTimer = null;
+const transferStatus = $('transferStatus');
+const cancelButton = $('cancelMove');
+
+function updateTransferText(key, vars = {}, temporary = false) {
+  clearTimeout(noticeTimer);
+  transferStatus.textContent = key ? tr(key, vars) : '';
+  transferStatus.hidden = !key;
+  cancelButton.hidden = !pendingMove || !!operation;
+  if (temporary) noticeTimer = setTimeout(() => updateTransferText(null), 6800);
+}
+function markSource() {
+  const t = activeTab(), path = pendingMove?.source;
+  if (!t || t.markedMove === path) return;
+  for (const n of t._rendered) n._el.classList.toggle('move-source', n.path === path);
+  t.markedMove = path;
+}
+function clearMove() {
+  if (operation) return;
+  pendingMove = null;
+  markSource();
+  updateTransferText(null);
+}
+cancelButton.addEventListener('click', clearMove);
+function pickMove(t, n) {
+  pendingMove = { tabId: t.id, sourceRoot: t.path, source: n.path, name: n.name, parent: n._parent.path };
+  markSource();
+  updateTransferText('pickTarget', { name: n.name });
+}
+function canMoveTo(n) {
+  return pendingMove && n.isDir && !n.error && pathKey(n.path) !== pathKey(pendingMove.parent) && !insidePath(pendingMove.source, n.path);
+}
+
+function drawTransfer(t) {
+  let g = edgesSvg.querySelector('.transfer-branch');
+  if (!operation) { g?.remove(); return; }
+  const parent = t._rendered.find(n => n.path === operation.parent);
+  if (!parent) { g?.remove(); return; }
+  if (!g) {
+    g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('class', 'transfer-branch');
+    for (const cls of ['twig', 'sap']) {
+      const stroke = document.createElementNS(SVGNS, 'path');
+      stroke.setAttribute('class', cls);
+      if (cls === 'twig') stroke.setAttribute('pathLength', '1');
+      g.append(stroke);
+    }
+    edgesSvg.append(g);
+  }
+  const source = t._rendered.find(n => n.path === operation.source);
+  let tip;
+  if (operation.action === 'copy' && source) {
+    tip = { _cx: source._cx + (t.layout === 'v' ? 110 : 10), _cy: source._cy + (t.layout === 'v' ? 12 : 40) };
+  } else {
+    tip = { _cx: parent._cx + (t.layout === 'v' ? 36 : nodeWidth(parent) + HGAPX), _cy: parent._cy + (t.layout === 'v' ? VLEVEL : 40) };
+  }
+  const d = edgePath(parent, tip, t.layout);
+  for (const stroke of g.querySelectorAll(':scope > path')) stroke.setAttribute('d', d);
+  let bud = g.querySelector('.travelling-leaf');
+  if (operation.action !== 'move' || !source || reducedMotion.matches) { bud?.remove(); return; }
+  if (!bud) {
+    bud = document.createElementNS(SVGNS, 'g');
+    bud.setAttribute('class', 'travelling-leaf');
+    const leaf = document.createElementNS(SVGNS, 'path');
+    leaf.setAttribute('d', 'M-8,0 Q-3,-8 8,0 Q1,7 -8,0Z');
+    const motion = document.createElementNS(SVGNS, 'animateMotion');
+    motion.setAttribute('dur', '.24s');
+    motion.setAttribute('rotate', 'auto');
+    motion.setAttribute('fill', 'freeze');
+    motion.setAttribute('begin', 'indefinite');
+    bud.append(leaf, motion);
+    g.append(bud);
+    motion.setAttribute('path', edgePath(source, tip, t.layout));
+    motion.beginElement();
+  }
+}
+
+async function runTransfer(t, n, action) {
+  if (operation || (action === 'move' && !canMoveTo(n))) return;
+  const move = action === 'move';
+  const src = move ? pendingMove : { sourceRoot: t.path, source: n.path, name: n.name };
+  const parent = move ? n.path : n._parent.path;
+  operation = { action, source: src.source, parent };
+  updateTransferText(move ? 'moving' : 'copying', { name: src.name });
+  drawTransfer(t);
+  let result;
+  try {
+    [result] = await Promise.all([
+      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang }),
+      new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 240)),
+    ]);
+  } catch (err) { result = { error: err.message }; }
+  if (!result.path) {
+    operation = pendingMove = null;
+    markSource();
+    edgesSvg.querySelector('.transfer-branch')?.remove();
+    const reasons = { EEXIST: 'exists', ENOTEMPTY: 'exists', DESCENDANT: 'invalidTarget', SAME_PARENT: 'invalidTarget',
+      OUTSIDE_ROOT: 'invalidTarget', ENOENT: 'missing', EACCES: 'denied', EPERM: 'denied', ENOSPC: 'fullDisk', BUSY: 'busy' };
+    updateTransferText('transferFailed', { reason: reasons[result.error] ? tr(reasons[result.error]) : result.error }, true);
+    return;
+  }
+  // Tabs rooted inside the source follow it. Inactive views rescan on their next visit.
+  for (const tab of tabs) {
+    if (!tab.path) continue;
+    if (move && !result.sourceRetained && (insidePath(tab.path, src.source) || insidePath(src.source, tab.path))) {
+      (tab.pathChanges ||= []).push([src.source, result.path]);
+    }
+    if (move && !result.sourceRetained && insidePath(src.source, tab.path)) {
+      tab.path = result.path + tab.path.slice(src.source.length);
+      tab.name = basename(tab.path);
+      tab.dirty = true;
+    } else if (insidePath(tab.path, parent) || (move && insidePath(tab.path, src.source))) tab.dirty = true;
+    if (tab.dirty) { tab.scanSerial = (tab.scanSerial || 0) + 1; tab.loading = false; }
+  }
+  const active = activeTab();
+  if (active?.dirty) await loadTab(active, result.path);
+  else renderTabs();
+  operation = pendingMove = null;
+  markSource();
+  edgesSvg.querySelector('.transfer-branch')?.remove();
+  updateTransferText(result.sourceRetained ? 'retained' : move ? 'moved' : 'copied', { name: basename(result.path), path: result.path }, true);
+}
+
 function openCtxMenu(t, n, x, y) {
   const locked = t.locks.has(n);
-  const items = [
-    { ico: '📋', label: tr('copyFullPath'), fn: () => window.api.copy(n.path) },
-    { ico: '🏷️', label: tr('copyName'), fn: () => window.api.copy(n.name) },
+  const items = [];
+  if (pendingMove && !operation) {
+    if (n.isDir) items.push({ ico: 'folder-symlink', label: tr('moveHere'), disabled: !canMoveTo(n), fn: () => runTransfer(t, n, 'move') });
+    items.push({ ico: 'x-lg', label: tr('cancelMove'), fn: clearMove }, { sep: true });
+  }
+  items.push(
+    { ico: 'copy', label: tr('duplicate'), disabled: !n._parent || !!operation || !!pendingMove || !!n.error, fn: () => runTransfer(t, n, 'copy') },
+    { ico: 'arrows-move', label: tr('moveItem'), disabled: !n._parent || !!operation || !!n.error, fn: () => pickMove(t, n) },
     { sep: true },
-    { ico: locked ? '🔓' : '🔒', label: locked ? tr('unlockPath') : tr('lockPath'), fn: () => toggleLock(t, n) },
-  ];
+    { ico: 'clipboard', label: tr('copyFullPath'), fn: () => window.api.copy(n.path) },
+    { ico: 'tag', label: tr('copyName'), fn: () => window.api.copy(n.name) },
+    { sep: true },
+    { ico: locked ? 'unlock' : 'lock', label: locked ? tr('unlockPath') : tr('lockPath'), fn: () => toggleLock(t, n) },
+  );
   if (n.isDir) {
-    items.push({ ico: '↩', label: tr('resetPosition'), fn: () => resetSubtreePosition(t, n) });
-    items.push({ ico: '🔍', label: tr('searchUnderFolder'), fn: () => { t.locks.add(n); t.searchScope = n; updateScopeChip(t); searchInput.focus(); if (t.search) render(); else renderScene(); } });
+    items.push({ ico: 'arrow-counterclockwise', label: tr('resetPosition'), fn: () => resetSubtreePosition(t, n) });
+    items.push({ ico: 'search', label: tr('searchUnderFolder'), fn: () => { t.locks.add(n); t.searchScope = n; updateScopeChip(t); searchInput.focus(); render(); } });
   }
   items.push({ sep: true });
-  items.push({ ico: '📂', label: n.isDir ? tr('openFolderSystem') : tr('openSystem'), fn: () => window.api.open(n.path) });
-  items.push({ ico: '🗂️', label: tr('showInFolder'), fn: () => window.api.showInFolder(n.path) });
+  items.push({ ico: 'box-arrow-up-right', label: n.isDir ? tr('openFolderSystem') : tr('openSystem'), fn: () => openInSystem(n.path) });
+  items.push({ ico: 'folder2-open', label: tr('showInFolder'), fn: () => window.api.showInFolder(n.path) });
   if (n.isDir && n.children && n.children.length) {
     items.push({ sep: true });
-    items.push({ ico: '⊕', label: tr('expandChildren'), fn: () => { setAllOpen(n, true); render({ relayout: true, animate: true }); } });
-    items.push({ ico: '⊖', label: tr('collapseChildren'), fn: () => { setAllOpen(n, false); n._open = true; render({ relayout: true, animate: true }); } });
+    items.push({ ico: 'arrows-expand', label: tr('expandChildren'), fn: () => { setAllOpen(n, true); render({ relayout: true, animate: true }); } });
+    items.push({ ico: 'arrows-collapse', label: tr('collapseChildren'), fn: () => { setAllOpen(n, false); n._open = true; render({ relayout: true, animate: true }); } });
   }
-  showMenu(`${iconFor(n, false)} ${escapeHtml(n.name)}`, items, x, y);
+  showMenu(escapeHtml(n.name), items, x, y);
 }
 // 标签页右键菜单（浏览器式）
 function openTabMenu(tab, x, y) {
   const idx = tabs.findIndex((t) => t.id === tab.id);
   const others = tabs.length > 1, hasRight = idx < tabs.length - 1;
   const items = [
-    { ico: '✕', label: tr('closeTabTitle'), fn: () => closeTab(tab.id) },
-    { ico: '⊘', label: tr('closeOtherTabs'), disabled: !others, fn: () => closeOtherTabs(tab.id) },
-    { ico: '⇥', label: tr('closeRightTabs'), disabled: !hasRight, fn: () => closeRightTabs(tab.id) },
+    { ico: 'x-lg', label: tr('closeTabTitle'), fn: () => closeTab(tab.id) },
+    { ico: 'x-square', label: tr('closeOtherTabs'), disabled: !others, fn: () => closeOtherTabs(tab.id) },
+    { ico: 'layout-sidebar', label: tr('closeRightTabs'), disabled: !hasRight, fn: () => closeRightTabs(tab.id) },
     { sep: true },
-    { ico: '➕', label: tr('newBlankTab'), fn: newBlankTab },
-    { ico: '🔄', label: tr('reload'), disabled: !tab.path, fn: () => { switchTab(tab.id); loadTab(tab); } },
+    { ico: 'plus', label: tr('newBlankTab'), fn: newBlankTab },
+    { ico: 'arrow-clockwise', label: tr('reload'), disabled: !tab.path, fn: () => { switchTab(tab.id); if (!tab.loading) loadTab(tab); } },
     { sep: true },
-    { ico: '📋', label: tr('copyFolderPath'), disabled: !tab.path, fn: () => window.api.copy(tab.path) },
-    { ico: '🗂️', label: tr('showInFolder'), disabled: !tab.path, fn: () => window.api.showInFolder(tab.path) },
+    { ico: 'clipboard', label: tr('copyFolderPath'), disabled: !tab.path, fn: () => window.api.copy(tab.path) },
+    { ico: 'folder2-open', label: tr('showInFolder'), disabled: !tab.path, fn: () => window.api.showInFolder(tab.path) },
   ];
-  showMenu(`📂 ${escapeHtml(tab.name)}`, items, x, y);
+  showMenu(escapeHtml(tab.name), items, x, y);
 }
 function closeOtherTabs(id) {
-  tabs = tabs.filter((t) => t.id === id);
-  activeId = id; const t = activeTab();
-  if (t) { layoutSel.value = t.layout; syncLayoutPicker(t.layout); searchInput.value = t.search; updateScopeChip(t); }
-  renderTabs(); if (t && !t.root && t.path) loadTab(t); else render();
+  for (const t of [...tabs]) if (t.id !== id) removeTab(t);
+  if (activeId !== id) switchTab(id); else renderTabs();
 }
 function closeRightTabs(id) {
-  const idx = tabs.findIndex((t) => t.id === id); if (idx < 0) return;
-  tabs = tabs.slice(0, idx + 1);
-  if (!tabs.some((t) => t.id === activeId)) { activeId = id; const t = activeTab(); if (t) { layoutSel.value = t.layout; syncLayoutPicker(t.layout); searchInput.value = t.search; updateScopeChip(t); } }
-  renderTabs(); render();
+  const index = tabs.findIndex(t => t.id === id);
+  for (const t of tabs.slice(index + 1)) removeTab(t);
+  if (!activeTab()) switchTab(id); else renderTabs();
 }
 
 /* ===== 范围搜索标签 ===== */
@@ -742,98 +1170,74 @@ function updateScopeChip(t) {
     $('scopeName').textContent = t.searchScope.name;
     chip.hidden = false;
     searchInput.placeholder = tr('searchInScope', { name: t.searchScope.name });
-    searchInput.style.paddingLeft = (chip.offsetWidth + 34) + 'px';
   } else {
     chip.hidden = true;
     searchInput.placeholder = tr('searchCurrentTab');
-    searchInput.style.paddingLeft = '';
   }
 }
 
 // 高亮：祖先路径=荧光金，后代子文件夹=灰，其余透明；粒子只叠加在路径线上，减少重绘
-function clearHL() {
-  nodesLayer.querySelectorAll('.path-hi,.sub-hi').forEach((e) => e.classList.remove('path-hi', 'sub-hi'));
-  const g = document.getElementById('hlEdges'); if (g) g.replaceChildren();
-}
 function applyHighlight(t, hover) {
-  clearHL();
-  const focus = [...t.locks];
-  if (t.searchFocus && !focus.includes(t.searchFocus)) focus.push(t.searchFocus);
-  if (hover && !focus.includes(hover)) focus.push(hover);
-  if (!focus.length) return;
-  // 节点：先标灰后代，再标黑路径（黑覆盖灰）
-  for (const r of t._rendered) {
-    if (!r._el) continue;
-    for (const f of focus) { if (r !== f && isUnder(r, f)) { r._el.classList.add('sub-hi'); break; } }
-  }
-  for (const f of focus) { let c = f; while (c) { if (c._el) { c._el.classList.remove('sub-hi'); c._el.classList.add('path-hi'); } c = c._parent; } }
-  // 连线叠加层：黑路径 + 灰后代
-  const g = document.getElementById('hlEdges'); if (!g) return;
-  let dPath = '', dSub = '';
-  for (const e of (t._visEdges || [])) {
-    let onPath = false, onSub = false;
-    for (const f of focus) {
-      if (e.c === f || isUnder(f, e.c)) { onPath = true; break; }      // 边的子端在某焦点的祖先链上 → 黑
-      if (e.p === f || isUnder(e.p, f)) onSub = true;                   // 边位于焦点子树内 → 灰
+  const g = t._highlight;
+  if (!g) return;
+  const focus = new Set(t.locks);
+  if (t.searchFocus) focus.add(t.searchFocus);
+  if (hover) focus.add(hover);
+  if (!focus.size && !t.hadHighlight) return;
+  t.hadHighlight = !!focus.size;
+  const path = new Set();
+  for (const f of focus) for (let n = f; n; n = n._parent) path.add(n);
+  const sub = new Set();
+  for (const n of t._rendered) {
+    const onPath = path.has(n);
+    if (!onPath && focus.size) {
+      for (let p = n._parent; p; p = p._parent) if (focus.has(p)) { sub.add(n); break; }
     }
-    if (onPath) dPath += edgePath(e.p, e.c, t.layout) + ' ';
-    else if (onSub) dSub += edgePath(e.p, e.c, t.layout) + ' ';
+    n._el.classList.toggle('path-hi', onPath);
+    n._el.classList.toggle('sub-hi', sub.has(n));
   }
-  if (dSub) { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('class', 'edge edge-sub'); p.setAttribute('d', dSub); g.appendChild(p); }
-  if (dPath) {
-    const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('class', 'edge edge-hi'); p.setAttribute('d', dPath); g.appendChild(p);
-    // 只复制一条轻量虚线 path 做粒子流光；大视图/大量边时 CSS 动画仍是单元素，避免逐粒子 DOM。
-    const particles = document.createElementNS(SVGNS, 'path'); particles.setAttribute('class', 'edge edge-particles'); particles.setAttribute('d', dPath); g.appendChild(particles);
+  let pathD = '', subD = '';
+  for (const e of t._visEdges) {
+    if (path.has(e.c)) pathD += edgePath(e.p, e.c, t.layout) + ' ';
+    else if (sub.has(e.c)) subD += edgePath(e.p, e.c, t.layout) + ' ';
+  }
+  for (const [kind, d] of [['sub', subD], ['hi', pathD], ['particles', pathD]]) {
+    let el = g.querySelector('.edge-' + kind);
+    if (!d) { el?.remove(); continue; }
+    if (!el) {
+      el = document.createElementNS(SVGNS, 'path');
+      el.setAttribute('class', 'edge edge-' + kind);
+      g.append(el);
+    }
+    el.setAttribute('d', d);
   }
 }
-
-/* ===== 悬浮卡片（图片缩略图 / 视频封面） ===== */
-const IMG_EXT = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'ico', 'svg', 'avif']);
-const VID_EXT = new Set(['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v']);
-function fileUrl(p) { let pp = p.replace(/\\/g, '/'); if (!pp.startsWith('/')) pp = '/' + pp; return 'file://' + encodeURI(pp); }
-function showTooltip(n, el) {
-  if (!n.path) return;
-  let media = '';
-  if (!n.isDir && n.ext) {
-    if (IMG_EXT.has(n.ext)) media = `<div class="tt-media"><img src="${fileUrl(n.path)}" alt=""></div>`;
-    else if (VID_EXT.has(n.ext)) media = `<div class="tt-media"><video src="${fileUrl(n.path)}" muted preload="metadata"></video></div>`;
-  }
-  let rows = `<div class="tt-row"><span class="tt-key">${tr('type')}</span><span class="tt-val">${typeLabel(n)}</span></div>`;
-  if (n.isDir) { rows += `<div class="tt-row"><span class="tt-key">${tr('contains')}</span><span class="tt-val">${tr('containsValue', { dirs: n.dirCount || 0, files: n.fileCount || 0 })}</span></div><div class="tt-row"><span class="tt-key">${tr('totalSize')}</span><span class="tt-val">${fmtSize(n.size || 0)}</span></div>`; }
-  else rows += `<div class="tt-row"><span class="tt-key">${tr('size')}</span><span class="tt-val">${fmtSize(n.size || 0)}</span></div>`;
-  if (n.mtime) rows += `<div class="tt-row"><span class="tt-key">${tr('modifiedAt')}</span><span class="tt-val">${fmtDate(n.mtime)}</span></div>`;
-  tooltip.innerHTML = `<div class="tt-name">${iconFor(n, false)} ${escapeHtml(n.name)}</div>${media}${rows}<div class="tt-path">${escapeHtml(n.path)}</div>`;
-  tooltip.hidden = false;
-  positionTooltip(el);
-  // 媒体异步加载完成后重新定位；视频跳到 0.1s 取一帧作封面
-  const img = tooltip.querySelector('img');
-  if (img) img.addEventListener('load', () => positionTooltip(el), { once: true });
-  const vid = tooltip.querySelector('video');
-  if (vid) vid.addEventListener('loadeddata', () => { try { vid.currentTime = 0.1; } catch (_) {} positionTooltip(el); }, { once: true });
-}
-function positionTooltip(el) {
-  if (tooltip.hidden) return;
-  const r = el.getBoundingClientRect(), tr = tooltip.getBoundingClientRect();
-  let x = r.right + 12, y = r.top;
-  if (x + tr.width > window.innerWidth - 8) x = r.left - tr.width - 12;
-  if (x < 8) x = 8;
-  if (y + tr.height > window.innerHeight - 8) y = window.innerHeight - tr.height - 8;
-  tooltip.style.left = x + 'px'; tooltip.style.top = Math.max(8, y) + 'px';
-}
-function hideTooltip() { tooltip.hidden = true; }
 
 /* ===== 变换 / 平滑缩放 / 飞行 ===== */
 function applyTransform() {
   const t = activeTab(); if (!t || !t.transform) return;
   const { scale, tx, ty } = t.transform;
   canvas.style.transform = `translate(${tx}px,${ty}px) scale(${scale})`;
-  $('zoomLevel').textContent = Math.round(scale * 100) + '%';
+  const percent = scale < 0.01 ? '<1%' : Math.round(scale * 100) + '%';
+  if ($('zoomLevel').textContent !== percent) $('zoomLevel').textContent = percent;
   nodesLayer.classList.toggle('dots', scale < DOT_SCALE);  // 低缩放 → 圆点，杜绝文字重叠
 }
-function computeFit(w, h) { const vw = viewport.clientWidth, vh = viewport.clientHeight, m = 80; let s = clamp(Math.min((vw - m) / w, (vh - m) / h, 1), 0.06, 1); return { scale: s, tx: (vw - w * s) / 2, ty: (vh - h * s) / 2 }; }
+function computeFit(layout, vw = viewport.clientWidth, vh = viewport.clientHeight) {
+  const { left, top, width, height } = layout.bounds;
+  const scale = Math.max(0.000001, Math.min((vw - 80) / width, (vh - 80) / height, 1));
+  return { scale, tx: (vw - width * scale) / 2 - left * scale, ty: (vh - height * scale) / 2 - top * scale };
+}
+function updateBounds(layout) {
+  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+  for (const n of layout.nodes) {
+    left = Math.min(left, n._tx - n._tw / 2); right = Math.max(right, n._tx + n._tw / 2);
+    top = Math.min(top, n._ty); bottom = Math.max(bottom, n._ty);
+  }
+  layout.bounds = { left: left - PAD, top: top - 30 - PAD, width: right - left + PAD * 2, height: bottom - top + 60 + PAD * 2 };
+}
 // 初始视图：小树整体可见；大树用可读比例锚定到根节点，保证一上来就看得到文件夹名
 function computeInitialView(t) {
-  const L = t._layout, fit = computeFit(L.w, L.h);
+  const fit = computeFit(t._layout);
   if (fit.scale >= 0.85) return fit;
   const s = 0.85, root = t.root, vw = viewport.clientWidth, vh = viewport.clientHeight;
   let ax, ay;
@@ -843,29 +1247,30 @@ function computeInitialView(t) {
   return { scale: s, tx: ax - root._cx * s, ty: ay - root._cy * s };
 }
 
-let rafId = null, lastScene = 0;
-function tick() {
+let rafId = null, lastScene = 0, lastTick = 0;
+function tick(now) {
   const t = activeTab();
   if (!t || !t.target) { rafId = null; return; }
-  const cur = t.transform, tg = t.target, k = 0.3;
+  const elapsed = lastTick ? Math.min(60, now - lastTick) : 16.7;
+  lastTick = now;
+  const cur = t.transform, tg = t.target, k = reducedMotion.matches ? 1 : 1 - Math.exp(-elapsed / 46);
   cur.scale += (tg.scale - cur.scale) * k; cur.tx += (tg.tx - cur.tx) * k; cur.ty += (tg.ty - cur.ty) * k;
   const done = Math.abs(tg.scale - cur.scale) < 0.002 && Math.abs(tg.tx - cur.tx) < 0.4 && Math.abs(tg.ty - cur.ty) < 0.4;
   applyTransform();
-  const now = performance.now();
   if (now - lastScene > 60) { lastScene = now; maybeRefresh(); }  // 限频重建，腾出帧预算给 transform
   if (done) { t.transform = { ...tg }; t.target = null; applyTransform(); maybeRefresh(); rafId = null; }
   else rafId = requestAnimationFrame(tick);
 }
-function startLoop() { if (!rafId) rafId = requestAnimationFrame(tick); }
+function startLoop() { if (!rafId) { lastTick = 0; rafId = requestAnimationFrame(tick); } }
 function zoomBy(cx, cy, factor) {
   const t = activeTab(); if (!t || !t.transform) return;
   const base = t.target || t.transform;
-  const ns = clamp(base.scale * factor, 0.05, 4);
+  const ns = clamp(base.scale * factor, Math.min(0.05, computeFit(t._layout).scale), 4);
   const wx = (cx - base.tx) / base.scale, wy = (cy - base.ty) / base.scale;
   t.target = { scale: ns, tx: cx - wx * ns, ty: cy - wy * ns };
   startLoop();
 }
-function animateFit() { const t = activeTab(); if (!t || !t._layout) return; t.target = computeFit(t._layout.w, t._layout.h); startLoop(); }
+function animateFit() { const t = activeTab(); if (!t || !t._layout) return; t.target = computeFit(t._layout); startLoop(); }
 function flyTo(n) {
   const t = activeTab(); if (!t || !t.transform || !n) return;
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
@@ -873,7 +1278,7 @@ function flyTo(n) {
   const ts = clamp(Math.max(base.scale, 1), 0.05, 1.8);
   const cx = n._tx != null ? n._tx : n._cx, cy = n._ty != null ? n._ty : n._cy;  // 用目标坐标，避免动画中途定位偏
   t.target = { scale: ts, tx: vw / 2 - cx * ts, ty: vh / 2 - cy * ts };
-  renderScene(worldRect(t.target)); // 预渲染目标区域，节点滑入
+  if (!t._rendered.includes(n)) renderScene(worldRect(t.target));
   startLoop();
 }
 function focusSearchMatch(t, n) {
@@ -884,52 +1289,62 @@ function focusSearchMatch(t, n) {
 }
 
 /* 滚轮缩放（平滑） */
-viewport.addEventListener('wheel', (e) => { e.preventDefault(); const r = viewport.getBoundingClientRect(); zoomBy(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.18 : 1 / 1.18); }, { passive: false });
+viewport.addEventListener('wheel', e => {
+  if (!e.deltaY || nodeGesture) return;
+  e.preventDefault();
+  hideTooltip();
+  const r = viewport.getBoundingClientRect();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1;
+  const delta = clamp(e.deltaY * unit, -160, 160);
+  zoomBy(e.clientX - r.left, e.clientY - r.top, Math.exp(-delta * (e.ctrlKey ? 0.008 : 0.0018)));
+}, { passive: false });
 
 /* 平移 */
-let panning = false, panStart = null, panMoved = false;
+let panning = false, panStart = null, panFrame = null;
 viewport.addEventListener('mousedown', (e) => {
   closeCtxMenu();
-  if (e.button !== 0) return; const t = activeTab(); if (!t || !t.transform) return;
+  if (e.button !== 0 || e.target.closest('button,.zoom-ctl,.canvas-help')) return; const t = activeTab(); if (!t || !t.transform) return;
   if (rafId) { cancelAnimationFrame(rafId); rafId = null; } t.target = null;
-  panning = true; panMoved = false; viewport.classList.add('panning');
+  panning = true; viewport.classList.add('panning');
   panStart = { x: e.clientX, y: e.clientY, tx: t.transform.tx, ty: t.transform.ty }; hideTooltip();
 });
 window.addEventListener('mousemove', (e) => {
   if (!panning) return; const t = activeTab(); if (!t) return;
   const dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
-  if (Math.abs(dx) + Math.abs(dy) > 3) panMoved = true;
-  t.transform.tx = panStart.tx + dx; t.transform.ty = panStart.ty + dy; applyTransform();
-  const now = performance.now(); if (now - lastScene > 60) { lastScene = now; maybeRefresh(); }
+  t.transform.tx = panStart.tx + dx; t.transform.ty = panStart.ty + dy;
+  if (!panFrame) panFrame = requestAnimationFrame(() => {
+    panFrame = null;
+    applyTransform();
+    maybeRefresh();
+  });
 });
-window.addEventListener('mouseup', () => { if (panning) { panning = false; viewport.classList.remove('panning'); maybeRefresh(); } });
+function finishPan() {
+  if (!panning) return;
+  panning = false; viewport.classList.remove('panning'); maybeRefresh();
+}
+window.addEventListener('mouseup', finishPan);
+window.addEventListener('blur', finishPan);
 
 /* ===== 导出 ===== */
-function buildText(n, prefix, isLast, isRoot) { let line = isRoot ? ('📁 ' + n.name + '\n') : (prefix + (isLast ? '└── ' : '├── ') + n.name + (n.isDir ? '/' : '') + '\n'); let out = line; if (n.isDir && n.children) { const cp = isRoot ? '' : prefix + (isLast ? '    ' : '│   '); n.children.forEach((c, i) => { out += buildText(c, cp, i === n.children.length - 1, false); }); } return out; }
-function buildMd(n, d) { let out = d === 0 ? `# ${n.name}\n\n` : `${'  '.repeat(d - 1)}- ${n.isDir ? '📁' : '📄'} ${n.name}${n.isDir ? '/' : ` \`${fmtSize(n.size || 0)}\``}\n`; if (n.isDir && n.children) n.children.forEach((c) => { out += buildMd(c, d + 1); }); return out; }
-function buildJson(n) { const o = { name: n.name, type: n.isDir ? 'dir' : 'file' }; if (!n.isDir) { o.size = n.size; o.mtime = n.mtime; } else { o.fileCount = n.fileCount; o.dirCount = n.dirCount; o.size = n.size; } if (n.children && n.children.length) o.children = n.children.map(buildJson); return o; }
-function buildHtml(root) {
-  const css = `body{background:#ffffff;color:#2f3a30;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:28px}h1{color:#3f9e54;font-size:20px;margin:0 0 8px}ul{list-style:none;padding-left:18px;border-left:1px solid #d8e0d6;margin:2px 0}li{padding:3px 0}.d{font-weight:600}.s{color:#9aa39a;font-size:12px;margin-left:8px}.wrap{max-width:900px;margin:auto}.m{color:#79847a;font-size:12px;margin-bottom:18px}`;
-  const ul = (n) => { if (!n.children || !n.children.length) return ''; let s = '<ul>'; for (const c of n.children) { const sz = c.isDir ? `<span class="s">${tr('htmlItems', { count: (c.fileCount || 0) + (c.dirCount || 0) })}</span>` : `<span class="s">${fmtSize(c.size || 0)}</span>`; s += `<li><span class="${c.isDir ? 'd' : ''}">${iconFor(c, true)} ${escapeHtml(c.name)}</span>${sz}${ul(c)}</li>`; } return s + '</ul>'; };
-  const htmlLang = currentLang === 'zh' ? 'zh-CN' : 'en';
-  const meta = tr('htmlMeta', { dirs: root.dirCount || 0, files: root.fileCount || 0, size: fmtSize(root.size || 0), date: fmtDate(Date.now()) });
-  return `<!DOCTYPE html><html lang="${htmlLang}"><head><meta charset="UTF-8"><title>${escapeHtml(root.name)} · ${tr('htmlTitleSuffix')}</title><style>${css}</style></head><body><div class="wrap"><h1>🌳 ${escapeHtml(root.name)}</h1><div class="m">${meta}</div>${ul(root)}</div></body></html>`;
-}
 async function doExport(fmt) {
-  const t = activeTab(); if (!t || !t.root) return; const root = t.root, base = root.name || 'folder';
-  if (fmt === 'copy') { await window.api.copy(buildText(root, '', true, true)); statText.textContent = tr('copiedTree'); return; }
-  let content, name, filters;
-  if (fmt === 'txt') { content = buildText(root, '', true, true); name = base + tr('treeSuffix') + '.txt'; filters = [{ name: 'Text', extensions: ['txt'] }]; }
-  else if (fmt === 'md') { content = buildMd(root, 0); name = base + '.md'; filters = [{ name: 'Markdown', extensions: ['md'] }]; }
-  else if (fmt === 'json') { content = JSON.stringify(buildJson(root), null, 2); name = base + '.json'; filters = [{ name: 'JSON', extensions: ['json'] }]; }
-  else if (fmt === 'html') { content = buildHtml(root); name = base + tr('treeSuffix') + '.html'; filters = [{ name: 'HTML', extensions: ['html'] }]; }
-  else return;
-  const res = await window.api.save({ content, defaultName: name, filters, lang: currentLang });
-  if (!res.canceled) statText.textContent = tr('exported', { path: res.path });
+  const t = activeTab();
+  const formats = { txt: 'Text', md: 'Markdown', html: 'HTML', json: 'JSON', copy: 'Text' };
+  if (!t?.root || !Object.hasOwn(formats, fmt)) return;
+  const root = t.root, lang = currentLang;
+  const suffix = fmt === 'txt' || fmt === 'html' ? tr('treeSuffix') : '';
+  const show = (key, values) => { if (activeTab() === t) statText.textContent = tr(key, values); };
+  try {
+    const content = await formatTree(root, fmt);
+    if (fmt === 'copy') { await window.api.copy(content); show('copiedTree'); return; }
+    const res = await window.api.save({ content, defaultName: (root.name || 'folder') + suffix + '.' + fmt,
+      filters: [{ name: formats[fmt], extensions: [fmt] }], lang });
+    if (res.error) show('transferFailed', { reason: res.error });
+    else if (!res.canceled) show('exported', { path: res.path });
+  } catch (err) { show('transferFailed', { reason: err.message }); }
 }
 
 /* ===== 主题 ===== */
-function applyTheme(theme) { document.body.classList.toggle('light', theme === 'light'); $('btnTheme').textContent = theme === 'light' ? '☀' : '☾'; try { localStorage.setItem('ft-theme', theme); } catch (_) {} }
+function applyTheme(theme) { document.body.classList.toggle('light', theme === 'light'); $('btnTheme').dataset.icon = theme === 'light' ? 'moon-stars' : 'sun'; try { localStorage.setItem('ft-theme', theme); } catch (_) {} }
 
 /* ===== 自定义布局下拉 ===== */
 const layoutCurrent = $('layoutCurrent');
@@ -939,13 +1354,14 @@ const layoutIco = layoutCurrent.querySelector('.layout-ico');
 const layoutText = layoutCurrent.querySelector('.layout-text');
 const layoutOptions = [...layoutMenu.querySelectorAll('.layout-option')];
 const layoutMeta = {
-  h: { ico: '🌳', key: 'layoutH' },
-  v: { ico: '🌲', key: 'layoutV' },
-  radial: { ico: '🔵', key: 'layoutRadial' },
+  h: { ico: 'diagram-3', key: 'layoutH' },
+  v: { ico: 'diagram-3', key: 'layoutV' },
+  radial: { ico: 'bullseye', key: 'layoutRadial' },
 };
 function syncLayoutPicker(value) {
   const meta = layoutMeta[value] || layoutMeta.h;
-  layoutIco.textContent = meta.ico;
+  layoutIco.dataset.icon = meta.ico;
+  layoutCurrent.dataset.value = value;
   layoutText.textContent = tr(meta.key);
   layoutOptions.forEach((it) => {
     const active = it.dataset.value === value;
@@ -954,26 +1370,47 @@ function syncLayoutPicker(value) {
   });
 }
 function closeLayoutMenu() { layoutMenu.hidden = true; layoutPicker.classList.remove('open'); layoutCurrent.setAttribute('aria-expanded', 'false'); }
-function openLayoutMenu() { layoutMenu.hidden = false; layoutPicker.classList.add('open'); layoutCurrent.setAttribute('aria-expanded', 'true'); }
+function openLayoutMenu() { layoutMenu.hidden = false; layoutPicker.classList.add('open'); layoutCurrent.setAttribute('aria-expanded', 'true'); layoutMenu.querySelector('.active')?.focus({ preventScroll: true }); }
+function setHelp(open) {
+  $('helpPanel').hidden = !open;
+  $('helpButton').setAttribute('aria-expanded', String(open));
+}
 function setLayoutValue(value) {
   if (!layoutMeta[value]) return;
   layoutSel.value = value; syncLayoutPicker(value); closeLayoutMenu();
   const t = activeTab();
-  if (t && t.layout !== value) { t.layout = value; render({ fit: true, relayout: true }); }
+  if (t && t.layout !== value) { t.layout = value; render({ fit: true, relayout: true, animate: true }); }
 }
 
 /* ===== 事件 ===== */
 $('btnOpen').addEventListener('click', openFolderDialog);
 $('btnOpenBig').addEventListener('click', openFolderDialog);
+$('locationButton').addEventListener('click', async () => {
+  const t = activeTab(); if (!t?.path) return;
+  await window.api.copy(t.path);
+  if (activeTab() === t) statText.textContent = tr('pathCopied');
+});
+$('helpButton').addEventListener('click', () => setHelp($('helpPanel').hidden));
+document.addEventListener('pointerdown', e => { if (!$('helpPanel').hidden && !e.target.closest('.canvas-help')) setHelp(false); });
+if (window.api.platform === 'darwin') document.querySelectorAll('[data-shortcut]').forEach(el => { el.textContent = '⌘ ' + el.dataset.shortcut; });
 $('btnExpand').addEventListener('click', () => { const t = activeTab(); if (t && t.root) { setAllOpen(t.root, true); render({ relayout: true, animate: true }); } });
 $('btnCollapse').addEventListener('click', () => { const t = activeTab(); if (t && t.root) { setAllOpen(t.root, false); t.root._open = true; render({ relayout: true, animate: true }); } });
 $('btnFit').addEventListener('click', animateFit);
-layoutCurrent.addEventListener('click', (e) => { e.stopPropagation(); if (layoutMenu.hidden) openLayoutMenu(); else closeLayoutMenu(); });
+layoutCurrent.addEventListener('click', (e) => { e.stopPropagation(); autoMenu.hidden = limitMenu.hidden = exportMenu.hidden = true; if (layoutMenu.hidden) openLayoutMenu(); else closeLayoutMenu(); });
 layoutMenu.addEventListener('click', (e) => { const it = e.target.closest('.layout-option'); if (it) setLayoutValue(it.dataset.value); });
-layoutCurrent.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (layoutMenu.hidden) openLayoutMenu(); else closeLayoutMenu(); }
-  if (e.key === 'Escape') closeLayoutMenu();
+layoutCurrent.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); layoutCurrent.click(); }
 });
+layoutMenu.addEventListener('keydown', e => {
+  const i = layoutOptions.indexOf(document.activeElement);
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeLayoutMenu(); layoutCurrent.focus(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && i >= 0) {
+    e.preventDefault(); setLayoutValue(layoutOptions[i].dataset.value); layoutCurrent.focus(); return;
+  }
+  const next = { ArrowDown: (i + 1) % 3, ArrowUp: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+  if (next !== undefined) { e.preventDefault(); layoutOptions[next].focus(); }
+});
+layoutPicker.addEventListener('focusout', e => { if (!layoutPicker.contains(e.relatedTarget)) closeLayoutMenu(); });
 // 刷新：左键立即刷新，右键自动刷新菜单
 let autoRefreshMs = 0, autoRefreshTimer = null;
 const autoMenu = $('autoMenu');
@@ -994,7 +1431,7 @@ $('zoomReset').addEventListener('click', animateFit);
 $('zoomIn').addEventListener('click', () => zoomBy(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.25));
 $('zoomOut').addEventListener('click', () => zoomBy(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.25));
 layoutSel.addEventListener('change', () => setLayoutValue(layoutSel.value));
-$('btnHidden').addEventListener('click', () => { showHidden = !showHidden; $('btnHidden').classList.toggle('toggled', showHidden); statText.textContent = tr(showHidden ? 'hiddenOn' : 'hiddenOff'); const t = activeTab(); if (t && t.path) loadTab(t); });
+$('btnHidden').addEventListener('click', () => { showHidden = !showHidden; $('btnHidden').classList.toggle('toggled', showHidden); $('btnHidden').dataset.icon = showHidden ? 'eye' : 'eye-slash'; $('btnHidden').setAttribute('aria-pressed', String(showHidden)); statText.textContent = tr(showHidden ? 'hiddenOn' : 'hiddenOff'); const t = activeTab(); if (t && t.path) loadTab(t); });
 $('btnTheme').addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light'));
 $('btnLang').addEventListener('click', () => setLang(currentLang === 'en' ? 'zh' : 'en'));
 
@@ -1044,40 +1481,61 @@ viewport.addEventListener('wheel', closeCtxMenu, { passive: true });
 $('scopeX').addEventListener('click', (e) => { e.stopPropagation(); const t = activeTab(); if (t) { t.searchScope = null; updateScopeChip(t); if (t.search) render(); } });
 
 let searchTimer = null;
-searchInput.addEventListener('input', () => {
-  $('searchClear').hidden = !searchInput.value;
+function applyQuery(t, direction = 1, next = false) {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => {
-    const t = activeTab(); if (!t || !t.root) return;
-    t.search = searchInput.value.trim().toLowerCase(); t._matchIdx = -1; t.searchFocus = null;
-    render();   // 是否重排由 render 按 layoutDirty 自动判断（避免每次按键都跑碰撞算法）
-    if (t.search && t._matches.length) { t._matchIdx = 0; focusSearchMatch(t, t._matches[0]); searchCount.textContent = tr('matchPos', { index: 1, total: t._matches.length }); }
-  }, 180);
-});
-$('searchClear').addEventListener('click', () => {
-  searchInput.value = ''; $('searchClear').hidden = true; searchInput.focus();
-  const t = activeTab(); if (t) { t.search = ''; t.searchFocus = null; render(); }
-});
-searchInput.addEventListener('keydown', (e) => {
+  searchTimer = null;
+  if (!t?.root || t !== activeTab()) return;
+  if (t.searchState?.term !== t.search || t.searchState?.scope !== (t.searchScope || t.root)) render();
+  if (!t.search || !t._matches.length) return;
+  const count = t._matches.length;
+  if (t._matchIdx < 0) t._matchIdx = direction < 0 ? count - 1 : 0;
+  else if (next) t._matchIdx = (t._matchIdx + direction + count) % count;
+  focusSearchMatch(t, t._matches[t._matchIdx]);
+  syncMatchCount(t);
+}
+function queueSearch(e) {
+  if (e.isComposing) return;
   const t = activeTab();
-  if (e.key === 'Enter' && t && t._matches && t._matches.length) {
-    e.preventDefault();
-    t._matchIdx = ((t._matchIdx || 0) + (e.shiftKey ? -1 : 1) + t._matches.length) % t._matches.length;
-    focusSearchMatch(t, t._matches[t._matchIdx]); searchCount.textContent = tr('matchPos', { index: t._matchIdx + 1, total: t._matches.length });
-  } else if (e.key === 'Escape') { searchInput.value = ''; $('searchClear').hidden = true; if (t) { t.search = ''; t.searchFocus = null; } render({ relayout: true }); searchInput.blur(); }
+  if (!t?.root) return;
+  t.query = searchInput.value;
+  t.search = t.query.trim().toLowerCase();
+  $('searchClear').hidden = !t.query;
+  t._matchIdx = -1;
+  t.searchFocus = null;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => applyQuery(t), 100);
+}
+searchInput.addEventListener('input', queueSearch);
+searchInput.addEventListener('compositionend', queueSearch);
+$('searchClear').addEventListener('click', () => {
+  clearTimeout(searchTimer);
+  searchInput.value = ''; $('searchClear').hidden = true; searchInput.focus();
+  const t = activeTab();
+  if (t) { t.query = t.search = ''; t.searchFocus = null; render(); }
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter') { e.preventDefault(); applyQuery(activeTab(), e.shiftKey ? -1 : 1, true); }
+  else if (e.key === 'Escape') searchInput.blur();
 });
 
 document.addEventListener('keydown', (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'o') { e.preventDefault(); openFolderDialog(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 't') { e.preventDefault(); newBlankTab(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
   if ((e.ctrlKey || e.metaKey) && e.key === 'w') { e.preventDefault(); if (activeId) closeTab(activeId); }
   if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key === 'r')) { e.preventDefault(); refreshActive(); }
-  if (e.key === 'Escape' && document.activeElement !== searchInput) {
+  if (e.key === 'Escape') {
+    if (!$('helpPanel').hidden) { setHelp(false); $('helpButton').focus(); return; }
+    clearTimeout(searchTimer);
+    hideTooltip();
+    if (pendingMove && !operation) clearMove();
+    exportMenu.hidden = autoMenu.hidden = limitMenu.hidden = true;
     closeCtxMenu(); closeLayoutMenu();
     const t = activeTab(); if (!t) return;
     const had = (t.locks && t.locks.size) || t.searchScope || t.search || t.searchFocus;
-    searchInput.value = ''; $('searchClear').hidden = true; t.search = ''; t.searchFocus = null;   // ESC 同时清除搜索
+    searchInput.value = ''; $('searchClear').hidden = true; t.query = t.search = ''; t.searchFocus = null;   // ESC 同时清除搜索
     if (t.locks) t.locks.clear(); t.searchScope = null; updateScopeChip(t);
     if (had) render();
   }
@@ -1085,15 +1543,36 @@ document.addEventListener('keydown', (e) => {
 
 /* 拖放 —— 空白标签则填入，否则新开标签 */
 let dragDepth = 0;
-window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; dropOverlay.hidden = false; });
+function hasDroppedFiles(e) { return e.dataTransfer?.types.includes('Files'); }
+window.addEventListener('dragenter', (e) => { if (!hasDroppedFiles(e)) return; e.preventDefault(); dragDepth++; dropOverlay.hidden = false; });
 window.addEventListener('dragover', (e) => { e.preventDefault(); });
-window.addEventListener('dragleave', (e) => { e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; dropOverlay.hidden = true; } });
+window.addEventListener('dragleave', (e) => { if (!dragDepth) return; e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; dropOverlay.hidden = true; } });
 window.addEventListener('drop', (e) => {
   e.preventDefault(); dragDepth = 0; dropOverlay.hidden = true;
   const files = e.dataTransfer.files; if (!files || !files.length) return;
   for (const f of files) { let p = null; try { p = window.api.pathForFile(f); } catch (_) {} if (!p && f.path) p = f.path; if (p) loadIntoTarget(p); }
 });
 
-window.addEventListener('resize', () => { const t = activeTab(); if (t && t.root) renderScene(); });
+let resizeFrame = null, lastWidth = viewport.clientWidth, lastHeight = viewport.clientHeight;
+window.addEventListener('resize', () => {
+  if (resizeFrame) return;
+  resizeFrame = requestAnimationFrame(() => {
+    resizeFrame = null;
+    const w = viewport.clientWidth, h = viewport.clientHeight, t = activeTab();
+    if (t?._layout && t.transform) {
+      const old = computeFit(t._layout, lastWidth, lastHeight), view = t.target || t.transform;
+      const fitted = Math.abs(view.scale - old.scale) < .002 && Math.abs(view.tx - old.tx) < 2 && Math.abs(view.ty - old.ty) < 2;
+      if (fitted) { t.transform = computeFit(t._layout, w, h); t.target = null; }
+      else {
+        const dx = (w - lastWidth) / 2, dy = (h - lastHeight) / 2;
+        t.transform.tx += dx; t.transform.ty += dy;
+        if (t.target) { t.target.tx += dx; t.target.ty += dy; }
+      }
+      renderScene();
+    }
+    lastWidth = w; lastHeight = h;
+    positionTooltip();
+  });
+});
 
 (function init() { let theme = 'light', lang = 'en'; try { theme = localStorage.getItem('ft-theme') || 'light'; lang = localStorage.getItem('ft-lang') || 'en'; } catch (_) {} applyTheme(theme); setLang(lang, false); })();

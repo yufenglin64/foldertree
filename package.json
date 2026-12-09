@@ -1,12 +1,14 @@
 {
   "name": "foldertree",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "文件夹树查看器 — 把文件夹路径放进去，自动生成漂亮清晰的目录树",
   "main": "main.js",
   "author": "林宇锋 (lyfnb6666)",
   "license": "Apache-2.0",
   "scripts": {
     "start": "electron .",
+    "test": "node --test",
+    "test:ui": "node scripts/ui-smoke.cjs",
     "dist": "electron-builder",
     "dist:win": "electron-builder --win",
     "dist:mac": "electron-builder --mac",
@@ -15,7 +17,9 @@
   "build": {
     "appId": "com.linyufeng.foldertree",
     "productName": "FolderTree",
-    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "files": ["main.js", "preload.js", "lib/**/*", "renderer/**/*", "package.json",
+      { "from": "node_modules/pdfjs-dist", "to": "node_modules/pdfjs-dist", "filter": ["build/pdf.mjs", "build/pdf.worker.mjs", "standard_fonts/**/*", "cmaps/**/*", "LICENSE"] }
+    ],
     "directories": {
       "output": "dist"
     },
@@ -32,6 +36,12 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "pdfjs-dist": "4.10.38"
+  },
+  "dependencies": {
+    "word-extractor": "1.0.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yauzl": "3.2.0"
   }
 }

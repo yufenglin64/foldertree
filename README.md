@@ -26,20 +26,20 @@ At work, I often receive deeply nested folders from clients; in daily life, I so
 
 - 🌐 **English / Chinese switching** — The app defaults to English and can switch between English and Chinese at any time.
   **中英文切换** — 软件默认英文版，用户可以随时在英文 / 中文之间切换。
-- 🗺️ **Mind-map layout** — The root folder branches outward, with three layout styles: tree horizontal, tree vertical, and radial sphere.
-  **思维导图式布局** — 根文件夹向外分叉延伸，三种形状任选：树状·横向 / 树状·纵向 / 球状·放射。
+- 🗺️ **Mind-map layout** — The root folder branches outward, with horizontal, vertical and radial layouts.
+  **思维导图式布局** — 根文件夹向外分叉延伸，可以选择横向树、纵向树或放射图。
 - 🔍 **Real-time search and positioning** — Press `Ctrl+F` to search, then press Enter to smoothly fly between matches; after locking a folder, you can search within its subtree.
   **实时搜索定位** — `Ctrl+F` 搜索，回车在匹配间平滑“飞行”定位；锁定文件夹后可在其子树内范围搜索。
-- 🛣️ **Ancestry highlighting** — Hover over any node to highlight the full path to the root, highlight child folders, and fade out the rest.
-  **血缘高亮** — 悬停任意节点，从它到根的整条路径高亮、子文件夹灰色高亮，其余淡出。
+- 🛣️ **Ancestry highlighting** — Hover over a node to see its path to the root. Lock a path to dim unrelated items.
+  **血缘高亮** — 悬停节点即可查看它到根目录的路径。锁定路径后，其他分支会变淡。
 - 🖱️ **Free dragging and resizing** — Drag cards to reposition them, and drag the right handle to widen cards for long names.
   **自由拖动与调宽** — 拖动卡片改位置，拖右侧手柄加宽卡片看全名。
-- 🖼️ **Hover preview** — Images show thumbnails and videos show cover frames without opening the files.
-  **悬停预览** — 图片显示缩略图、视频显示封面帧，无需打开。
+- 🖼️ **Hover preview** — Images and videos show thumbnail previews. PDF pages, Word text and Excel cells open in a larger local preview.
+  **悬停预览** — 图片显示缩略图，视频显示封面帧。PDF、Word、Excel 在本地读取，使用较大的预览框。
 - 📑 **Multiple tabs** — Open multiple folders like a browser, with right-click actions such as “close others” and “close tabs to the right”.
   **多标签页** — 像浏览器一样多开文件夹，右键支持“关闭其他 / 关闭右侧”等。
-- 🎬 **Smooth large-folder rendering with a safety limit** — Viewport clipping, level-of-detail dots, and merged SVG paths help large directories stay responsive; folders above 100,000 scanned items are stopped and must be narrowed before loading.
-  **大目录流畅渲染与安全上限** — 视口裁剪、低缩放圆点模式、合并 SVG 连线，让大目录也尽量保持流畅；扫描超过 100,000 项会停止加载，需要缩小目录范围后重新打开。
+- 🎬 **Smooth large-folder rendering with a safety limit** — Viewport clipping, level-of-detail dots, and merged SVG paths help large directories stay responsive; the scan limit defaults to 100,000 entries and is adjustable from the toolbar.
+  **大目录流畅渲染与安全上限** — 视口裁剪、低缩放圆点模式、合并 SVG 连线，让大目录也尽量保持流畅；扫描上限默认为 100,000 项，可在工具栏调整。
 - 🌗 **Light / dark themes** — Switch themes with one click and remember your choice.
   **亮 / 暗主题** — 一键切换并记忆。
 - 📤 **Export and share** — Export as a text tree, Markdown, styled webpage, or JSON, or copy to the clipboard.
@@ -86,8 +86,8 @@ npm install
 npm start
 ```
 
-> Requires Node.js 18+.
-> 依赖 Node.js 18+。
+> Development requires Node.js 20+.
+> 开发环境需要 Node.js 20 或更高版本。
 >
 > If Electron downloads slowly in China, you can use a mirror:
 > 国内安装 Electron 慢可设镜像：
@@ -108,12 +108,14 @@ npm start
   **双击文件** — 用系统默认程序打开。
 - **Right-click a node** — Copy path, lock highlight, search within this folder, expand all, and more.
   **右键节点** — 复制路径、锁定高亮、在此文件夹下搜索、展开全部等。
-- **Hover for 1 second** — Show a detail card, with image/video previews when available.
-  **悬停 1 秒** — 弹出详情卡（图片 / 视频带预览）。
-- **Drag a card** — Reposition it; drag the purple handle on the right to widen it.
-  **拖动卡片** — 改位置；拖右侧紫色手柄加宽。
-- **`Ctrl+F` / Enter** — Search / jump to the next match.
-  **`Ctrl+F` / 回车** — 搜索 / 跳转下一个匹配。
+- **Duplicate here / Move** — Duplicate a file or folder beside the original. To move it, choose **Move…**, then right-click a destination folder in any open tab and choose **Move here**. Press Esc to cancel destination selection.
+  **在此创建副本 / 移动** — 同目录的副本自动编号。右键选择「移动…」后，源节点会变淡。在目标文件夹上右键选择「移动到这里」，也可以跨标签操作。选择目标时可按 Esc 取消。
+- **Hover over a document** — Move into the preview to scroll, turn PDF pages or switch Excel worksheets. Word shows body text. The Office preview supports DOC, DOCX, XLS and XLSX up to 32 MiB. PDF previews support up to 128 MiB.
+  **悬停文档** — 移入预览框可滚动、翻 PDF 页或切换 Excel 工作表。Word 显示正文节选，Excel 最多显示前 6 张工作表、每张 40 行 × 12 列。Office 预览上限为 32 MiB，PDF 为 128 MiB。
+- **Drag a card** — Drag the card to reposition it. Drag its right edge to widen it.
+  **拖动卡片** — 拖动卡片调整位置，拖动右边缘调整宽度。
+- **`Ctrl+F` / Enter** — Search and jump to the next match. Clearing the query restores the previous view.
+  **`Ctrl+F` / 回车** — 搜索并跳到下一个匹配。清空搜索后会恢复原来的视图。
 - **`Ctrl+T` / `Ctrl+W`** — Create / close a tab.
   **`Ctrl+T` / `Ctrl+W`** — 新建 / 关闭标签。
 - **`Esc`** — Clear search and all locked highlights.
@@ -134,16 +136,20 @@ foldertree/
 ├── preload.js         # Secure bridge / 安全桥接
 └── renderer/
     ├── index.html
-    ├── styles.css     # Obsidian-style light/dark themes / Obsidian 风 · 亮暗双主题
+    ├── styles.css     # Light and dark workspace themes / 工作区亮暗主题
     ├── renderer.js    # Layout, rendering, interactions, animation / 布局、渲染、交互、动画
     └── icons/         # File-type icons / 文件类型图标
 ```
 
 ## 🤝 Contributing 贡献
 
-Issues and PRs are welcome. Before submitting, please make sure `node --check` passes and the app starts normally.
+Issues and PRs are welcome. Before submitting, please make sure `npm test` and `node --check` pass and the app starts normally.
 
-欢迎 Issue 与 PR。提交前请确保 `node --check` 通过、应用可正常启动。
+欢迎 Issue 与 PR。提交前请确保 `npm test` 和 `node --check` 通过、应用可正常启动。
+
+Run `npm run test:ui` for the Electron interaction tests. On headless Linux, use `xvfb-run -a npm run test:ui`.
+
+运行 `npm run test:ui` 可复测悬浮预览、复制、移动、取消和标签切换。无图形桌面的 Linux 可使用 `xvfb-run -a npm run test:ui`。
 
 ## 📄 License 许可
 

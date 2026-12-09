@@ -1,0 +1,69 @@
+/* Bootstrap Icons, MIT. See fonts/bootstrap-icons-LICENSE. */
+@font-face {
+  font-family: 'FolderTree Icons';
+  src: url('fonts/bootstrap-icons.woff2') format('woff2');
+  font-display: block;
+}
+[data-icon]::before {
+  display: inline-block;
+  font: normal normal 1em/1 'FolderTree Icons';
+  -webkit-font-smoothing: antialiased;
+  flex: none;
+}
+[data-icon="folder2-open"]::before { content: "\f3d8"; }
+[data-icon="folder2"]::before { content: "\f3d9"; }
+[data-icon="folder-plus"]::before { content: "\f3d3"; }
+[data-icon="search"]::before { content: "\f52a"; }
+[data-icon="plus"]::before { content: "\f4fe"; }
+[data-icon="dash"]::before { content: "\f2ea"; }
+[data-icon="x-lg"]::before { content: "\f659"; }
+[data-icon="arrows-expand"]::before { content: "\f14c"; }
+[data-icon="arrows-collapse"]::before { content: "\f14b"; }
+[data-icon="bounding-box"]::before { content: "\f1b6"; }
+[data-icon="arrow-clockwise"]::before { content: "\f116"; }
+[data-icon="speedometer2"]::before { content: "\f580"; }
+[data-icon="diagram-3"]::before { content: "\f2ee"; }
+[data-icon="bullseye"]::before { content: "\f1de"; }
+[data-icon="chevron-down"]::before { content: "\f282"; }
+[data-icon="chevron-right"]::before { content: "\f285"; }
+[data-icon="download"]::before { content: "\f30a"; }
+[data-icon="eye"]::before { content: "\f341"; }
+[data-icon="eye-slash"]::before { content: "\f340"; }
+[data-icon="sun"]::before { content: "\f5a2"; }
+[data-icon="moon-stars"]::before { content: "\f496"; }
+[data-icon="keyboard"]::before { content: "\f451"; }
+[data-icon="copy"]::before { content: "\f759"; }
+[data-icon="folder-symlink"]::before { content: "\f3d5"; }
+[data-icon="x-circle"]::before { content: "\f623"; }
+[data-icon="clipboard"]::before { content: "\f290"; }
+[data-icon="tag"]::before { content: "\f5b0"; }
+[data-icon="lock"]::before { content: "\f47b"; }
+[data-icon="unlock"]::before { content: "\f600"; }
+[data-icon="arrow-counterclockwise"]::before { content: "\f117"; }
+[data-icon="box-arrow-up-right"]::before { content: "\f1c5"; }
+[data-icon="geo-alt"]::before { content: "\f3e8"; }
+[data-icon="exclamation-circle"]::before { content: "\f333"; }
+[data-icon="folder"]::before { content: "\f3d7"; }
+[data-icon="file-earmark"]::before { content: "\f392"; }
+[data-icon="layout-sidebar"]::before { content: "\f45f"; }
+[data-icon="x-square"]::before { content: "\f629"; }
+[data-icon="layers"]::before { content: "\f45b"; }
+[data-icon="check2"]::before { content: "\f272"; }
+[data-icon="files"]::before { content: "\f3c2"; }
+[data-icon="file-earmark-text"]::before { content: "\f38b"; }
+[data-icon="grid"]::before { content: "\f3fc"; }
+[data-icon="file-earmark-pdf"]::before { content: "\f63e"; }
+[data-icon="film"]::before { content: "\f3c3"; }
+[data-icon="image"]::before { content: "\f42a"; }
+[data-icon="chevron-left"]::before { content: "\f284"; }
+[data-icon="signpost-split"]::before { content: "\f549"; }
+[data-icon="arrows-move"]::before { content: "\f14e"; }
+[data-icon="circle"]::before { content: "\f28a"; }
+[data-icon="plus-square"]::before { content: "\f4fd"; }
+[data-icon="dash-square"]::before { content: "\f2e9"; }
+[data-icon="file-arrow-down"]::before { content: "\f346"; }
+[data-icon="three-dots"]::before { content: "\f5d4"; }
+[data-icon="arrow-return-left"]::before { content: "\f131"; }
+[data-icon="mouse"]::before { content: "\f499"; }
+[data-icon="highlighter"]::before { content: "\f7f8"; }
+[data-icon="asterisk"]::before { content: "\f151"; }

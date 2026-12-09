@@ -3,6 +3,10 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 contextBridge.exposeInMainWorld('api', {
   openFolder: (lang) => ipcRenderer.invoke('dialog:openFolder', lang),
   scan: (dirPath, opts) => ipcRenderer.invoke('fs:scan', dirPath, opts),
+  cancelScan: (id) => ipcRenderer.send('fs:cancel-scan', id),
+  preview: (root, item, id) => ipcRenderer.invoke('fs:preview', root, item, id),
+  cancelPreview: (id) => ipcRenderer.send('fs:cancel-preview', id),
+  transfer: (request) => ipcRenderer.invoke('fs:transfer', request),
   open: (p) => ipcRenderer.invoke('shell:open', p),
   showInFolder: (p) => ipcRenderer.invoke('shell:showInFolder', p),
   save: (payload) => ipcRenderer.invoke('export:save', payload),
