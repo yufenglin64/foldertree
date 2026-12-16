@@ -108,6 +108,8 @@ npm start
   **双击文件** — 用系统默认程序打开。
 - **Right-click a node** — Copy path, lock highlight, search within this folder, expand all, and more.
   **右键节点** — 复制路径、锁定高亮、在此文件夹下搜索、展开全部等。
+- **Rename** — Right-click a file or subfolder and choose **Rename**. Enter saves the new name and Esc cancels. The file extension stays outside the initial selection.
+  **重命名** — 右键单击文件或子文件夹，选择「重命名」。默认选中文件主名，保留扩展名。按回车保存，按 Esc 取消。
 - **Duplicate, move or delete** — A duplicate grows on a new branch beside the original. Choose **Move…**, then right-click the destination in any tab and choose **Move here**. Esc repairs the branch at its original location. **Delete** drops the branch and sends the item to the system Trash or Recycle Bin.
   **复制、移动和删除** — 「在此创建副本（复制）」会从父目录长出新枝。选择「移动…」会剪断枝条，右键目标文件夹选择「移动到这里」会带着节点移过去并包扎接好，支持跨标签。按 Esc 会在原处包扎接回。「删除」会让枝条和节点落下，并将项目移到系统回收站。
 - **Hover over a document** — Move into the preview to scroll, turn PDF pages or switch Excel worksheets. Word shows body text. TXT and Markdown preview the first 64 KiB. Moving off a video pauses playback. Closing the panel releases the preview and revokes its media URLs. The Office preview supports DOC, DOCX, XLS and XLSX up to 32 MiB. PDF previews support up to 128 MiB.

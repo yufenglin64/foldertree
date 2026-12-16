@@ -19,6 +19,63 @@ async function fixture(t) {
   return { root, roots, work, run };
 }
 
+test('rename keeps the parent, content, Unicode and case-only spelling changes', async t => {
+  const { root, run } = await fixture(t);
+  const dir = path.join(root, '资料.2026'), file = path.join(dir, '原稿.txt');
+  await fs.mkdir(dir);
+  await fs.writeFile(file, '原文');
+  assert.deepEqual(await run('rename', file, root, { name: '原稿.txt' }), { path: file });
+  const renamed = await run('rename', file, root, { name: '报告 #🌱.md' });
+  assert.equal(renamed.path, path.join(dir, '报告 #🌱.md'));
+  await assert.rejects(fs.lstat(file), { code: 'ENOENT' });
+  await run('rename', renamed.path, root, { name: '报告 #🌱.MD' });
+  const moved = await run('rename', dir, root, { name: '归档' });
+  assert.deepEqual(await fs.readdir(moved.path), ['报告 #🌱.MD']);
+  assert.equal(await fs.readFile(path.join(moved.path, '报告 #🌱.MD'), 'utf8'), '原文');
+});
+
+test('rename rejects invalid names, unscanned paths, roots and existing destinations', async t => {
+  const { root, run } = await fixture(t);
+  const src = path.join(root, 'one'), dest = path.join(root, 'two');
+  await fs.writeFile(src, 'first');
+  await fs.writeFile(dest, 'second');
+  await fs.mkdir(path.join(root, 'folder'));
+  const invalid = ['', '   ', '.', '..', '../other', 'other/file', 'dir\\file', 'bad\0name', 'a\nb', '\ud800', 11, null];
+  if (process.platform === 'win32') invalid.push('aux.txt', 'COM1', 'NUL', 'x.', 'y ', 'a:b', 'a?b');
+  for (const name of invalid) await assert.rejects(run('rename', src, root, { name }), { code: 'INVALID_NAME' });
+  for (const name of ['two', 'folder']) await assert.rejects(run('rename', src, root, { name }), { code: 'EEXIST' });
+  await assert.rejects(run('rename', root, root, { name: 'new' }), { code: 'INVALID_SOURCE' });
+  await assert.rejects(run('rename', path.dirname(root), root, { name: 'new' }), { code: 'OUTSIDE_ROOT' });
+  assert.equal(await fs.readFile(src, 'utf8'), 'first');
+  assert.equal(await fs.readFile(dest, 'utf8'), 'second');
+});
+
+test('rename never overwrites a second hard link or follows the target of a symbolic link', { skip: process.platform === 'win32' }, async t => {
+  const { root, run } = await fixture(t);
+  const link = path.join(root, 'link');
+  await fs.symlink(os.tmpdir(), link);
+  const result = await run('rename', link, root, { name: 'outside' });
+  assert.equal(await fs.readlink(result.path), os.tmpdir());
+  const file = path.join(root, 'report');
+  await fs.writeFile(file, 'data');
+  await assert.rejects(run('rename', file, root, { name: 'outside' }), { code: 'EEXIST' });
+  const alias = path.join(root, 'REPORT');
+  if (await fs.lstat(alias).catch(() => null)) return; // Case-insensitive volume.
+  await fs.link(file, alias);
+  await assert.rejects(run('rename', file, root, { name: 'REPORT' }), { code: 'EEXIST' });
+  assert.equal((await fs.lstat(file)).nlink, 2);
+});
+
+test('failed rename leaves the source and removes its temporary destination', async t => {
+  const { root, run } = await fixture(t);
+  const file = path.join(root, 'original');
+  await fs.writeFile(file, 'keep');
+  t.mock.method(fs, 'rename', async () => { throw Object.assign(new Error('locked'), { code: 'EPERM' }); });
+  await assert.rejects(run('rename', file, root, { name: 'changed' }), { code: 'EPERM' });
+  assert.deepEqual(await fs.readdir(root), ['original']);
+  assert.equal(await fs.readFile(file, 'utf8'), 'keep');
+});
+
 test('concurrent duplicates keep the source, existing copy, file extension and bytes', async t => {
   const { root, run, work } = await fixture(t);
   const src = path.join(root, '报表 #%.xlsx'), bytes = Buffer.from([1, 0, 3, 25, 255]);

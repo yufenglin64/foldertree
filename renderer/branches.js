@@ -102,7 +102,7 @@ const Branch = (() => {
     return { curve: curve(t, n._parent, n).map(screen), center: screen([n._cx, n._cy]), scale, width: n._w };
   }
   function snapshot(t, n) {
-    const card = (n._el || buildNodeEl(t, n)).cloneNode(true);
+    const card = (n._el?._markup ? n._el : buildNodeEl(t, n, null, false)).cloneNode(true);
     card.classList.remove('branch-hidden', 'move-source', 'path-hi', 'sub-hi', 'dim', 'dragging', 'resizing');
     card.querySelector('.grip')?.remove();
     return { card, tabId: t.id, frame: frame(t, n) };

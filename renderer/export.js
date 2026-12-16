@@ -48,6 +48,10 @@ function htmlWriter(root) {
   };
 }
 
+function markdownName(name) {
+  return name.replace(/[\\`*_\[\]<>~&|]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
+}
+
 async function formatTree(root, format) {
   const html = format === 'html' ? htmlWriter(root) : null;
   const parts = [];
@@ -57,8 +61,8 @@ async function formatTree(root, format) {
     if (html) parts.push(html(frame, opening));
     else if (format === 'json') parts.push(jsonEntry(frame, opening));
     else if (opening && format === 'md') {
-      if (depth === 0) parts.push('# ' + node.name + '\n\n');
-      else parts.push('  '.repeat(depth - 1) + '- ' + (node.isDir ? '📁 ' : '📄 ') + node.name + (node.isDir ? '/' : ' ' + '`' + fmtSize(node.size || 0) + '`') + '\n');
+      if (depth === 0) parts.push('# ' + markdownName(node.name) + '\n\n');
+      else parts.push('  '.repeat(depth - 1) + '- ' + (node.isDir ? '📁 ' : '📄 ') + markdownName(node.name) + (node.isDir ? '/' : ' ' + '`' + fmtSize(node.size || 0) + '`') + '\n');
     } else if (opening) {
       parts.push(depth === 0 ? '📁 ' + node.name + '\n' : prefix + (last ? '└── ' : '├── ') + node.name + (node.isDir ? '/' : '') + '\n');
     }

@@ -1,6 +1,6 @@
 {
   "name": "foldertree",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "文件夹树查看器 — 把文件夹路径放进去，自动生成漂亮清晰的目录树",
   "main": "main.js",
   "author": "林宇锋 (lyfnb6666)",

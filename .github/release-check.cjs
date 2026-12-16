@@ -64,6 +64,27 @@ async function verify() {
     await until("activeTab()?.root?.name==='Sample' && !!document.querySelector('#nodes .gnode.file')");
     const changed = await evaluate("(()=>{const old=document.body.classList.contains('light'); document.getElementById('btnTheme').click(); return old!==document.body.classList.contains('light');})()");
     assert.equal(changed, true);
+    // Exercise the packaged rename editor, including Windows-only names and case changes.
+    if (await evaluate("!!document.getElementById('renameDialog')")) {
+      await evaluate(`(() => {
+        setLang('en',false);
+        const el = document.querySelector('#nodes .gnode.file');
+        el.dispatchEvent(new MouseEvent('contextmenu', { bubbles:true, cancelable:true, clientX:200, clientY:170 }));
+        [...ctxMenu.querySelectorAll('button')].find(item => item.textContent.includes('Rename')).click();
+        return true;
+      })()`);
+      await until("renameDialog.open && renameInput.selectionEnd === 5");
+      const submit = async name => evaluate("renameInput.value=" + JSON.stringify(name) + "; $('renameForm').requestSubmit(); true");
+      await submit('CON.txt');
+      await until("!operation && renameDialog.open && !renameError.hidden");
+      assert.ok(fs.existsSync(source));
+      await submit('DRAFT.txt');
+      await until("!operation && !renameDialog.open && !!activeTab().root.children.find(n=>n.name==='DRAFT.txt')");
+      assert.ok(fs.readdirSync(tree).includes('DRAFT.txt'));
+      const restored = await evaluate('window.api.transfer(' + JSON.stringify({ action:'rename', sourceRoot:tree, source:path.join(tree,'DRAFT.txt'), name:'draft.txt' }) + ')');
+      assert.equal(restored.path, source);
+      console.log('Rename validation and case-only rename passed.');
+    }
     for (const action of ['copy','move']) {
       const payload = { action, sourceRoot: tree, source, targetRoot: tree, target: destination, lang: 'en' };
       const r = await evaluate('window.api.transfer(' + JSON.stringify(payload) + ')');

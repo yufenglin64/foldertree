@@ -437,6 +437,30 @@ kbd { font:11px/1.6 ui-monospace,monospace; border:1px solid var(--border); bord
 .statusbar { gap: 8px; min-height: 28px; }
 .status-action { flex: none; padding-block: 1px; }
 #transferStatus:not([hidden]) ~ #statText { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rename-dialog {
+  position:fixed; inset:auto; margin:0; width:min(405px, calc(100vw - 24px)); padding:6px;
+  color:var(--text); background:var(--bg-elev); box-shadow:var(--shadow);
+  border:1px solid var(--mix-accent-border); border-radius:12px; overflow:visible;
+}
+.rename-dialog::backdrop { background:transparent; }
+.rename-row { display:flex; align-items:center; gap:5px; }
+.rename-row label { margin:0 5px; font-size:12px; font-weight:600; color:var(--accent); }
+.rename-row input {
+  flex:1; min-width:0; border:1px solid var(--border); border-radius:7px; background:var(--bg);
+  color:var(--text); font-size:14px; padding:6px 9px; height:33px; user-select:text;
+}
+.rename-row input:focus { outline:2px solid var(--mix-accent-border); outline-offset:0; }
+.rename-row input[aria-invalid=true] { outline-color:var(--danger); }
+.rename-row button {
+  display:grid; place-items:center; width:30px; height:30px; border:0; border-radius:7px;
+  color:var(--muted); background:transparent; cursor:pointer; font-size:15px;
+}
+.rename-row button:hover { background:var(--bg-hover); color:var(--text); }
+.rename-row button[type=submit] { background:var(--primary); color:var(--on-primary); font-size:18px; }
+.rename-row button[type=submit]:hover { filter:brightness(1.1); }
+.rename-row button:disabled { opacity:.5; cursor:wait; }
+#renameError { color:var(--danger); padding:7px 7px 3px; font-size:12px; overflow-wrap:anywhere; }
+
 .ctx-menu { max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; }
 .ctx-item { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; font-family: inherit; }
 .tab-close, .tab-add { font-family: inherit; border: 0; background: transparent; }

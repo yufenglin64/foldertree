@@ -195,7 +195,7 @@ async function transferView(request, result) {
   const parents = new Set([path.dirname(source)]);
   let entry = null;
   if (action !== 'trash') {
-    const root = action === 'copy' ? sourceRoot : targetRoot;
+    const root = action === 'move' ? targetRoot : sourceRoot;
     const file = await checkedPath(scannedRoots, root, result.path, false);
     const stat = await fsp.lstat(file);
     entry = { name: path.basename(result.path), path: result.path, isDir: stat.isDirectory(), mtime: stat.mtimeMs };
@@ -205,7 +205,7 @@ async function transferView(request, result) {
       if (sub.error) return null;
       // A rename can keep thousands of descendants. Compare the fresh relative
       // tree before sending a second full object graph over the Electron bridge.
-      if (action === 'move' && !result.sourceRetained && view.treeSignature === sub.treeSignature) {
+      if ((action === 'move' || action === 'rename') && !result.sourceRetained && view.treeSignature === sub.treeSignature) {
         const { treeSignature, dirCount, fileCount, size } = sub;
         Object.assign(entry, { reuse: true, treeSignature, dirCount, fileCount, size });
       } else Object.assign(entry, sub);

@@ -79,7 +79,7 @@ async function run() {
     window.errors = [];
     window.addEventListener('error', e => errors.push(e.message));
     window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
-    window.card = name => [...document.querySelectorAll('#nodes .gnode')].find(el => el.querySelector('.glabel').textContent === name);
+    window.card = name => [...document.querySelectorAll('#nodes .gnode')].find(el => (el.querySelector('.glabel')?.textContent ?? el.ariaLabel) === name);
     window.phase = () => document.getElementById('branchMotion').dataset.phase;
     window.incoming = name => {
       const t = activeTab(), n = t._rendered.find(n => n.name === name);
@@ -325,6 +325,61 @@ async function run() {
   await until("!operation && !pendingMove");
   assert.equal(await js("activeTab()._layout.nodes.find(n=>n.name==='child.txt').size"), Buffer.byteLength(fresh));
   assert.equal(await js("activeTab().root.size"), Buffer.byteLength(fresh));
+
+  const parentId = await js('activeId');
+  await js("loadIntoTarget(" + JSON.stringify(path.join(collection, 'A', 'Box')) + ")");
+  await until("activeTab().root?.name === 'Box' && !activeTab().loading");
+  const boxId = await js('activeId');
+  await js("switchTab(" + parentId + "); window.submitName = name => { renameInput.value=name; $('renameForm').requestSubmit(); }; action('Box','Rename')");
+  assert.equal(await js("renameDialog.open && document.activeElement===renameInput && renameInput.selectionEnd===3"), true);
+  await js("submitName('../bad')");
+  await until("!renameError.hidden && !operation");
+  await js("submitName('项目.备份')");
+  await until("!renameDialog.open && !operation && !!card('项目.备份') && !activeTab()._lraf");
+  assert.equal(await js("tabs.find(t=>t.id===" + boxId + ").tabEl.querySelector('.tab-name').textContent"), '项目.备份');
+  await js("switchTab(" + boxId + ")");
+  await until("!activeTab().loading && activeTab().root?.name==='项目.备份' && !!card('Nested')");
+  assert.equal(await js("activeTab().root.children[0].children[0].path"), path.join(collection, 'A', '项目.备份', 'Nested', 'child.txt'));
+  await js("switchTab(" + parentId + "); action('child.txt','Rename')");
+  assert.deepEqual(await js("[renameInput.selectionStart,renameInput.selectionEnd]"), [0,5]);
+  await js("renameInput.value='cancelled.txt'; renameInput.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+  assert.equal(await js("!renameDialog.open && !!card('child.txt')"), true);
+  await js("action('child.txt','Rename'); submitName('报告 #1.md')");
+  await until("!renameDialog.open && !operation && !!card('报告 #1.md') && !activeTab()._lraf");
+  assert.equal(fs.readFileSync(path.join(collection, 'A','项目.备份','Nested','报告 #1.md'),'utf8'), fresh);
+  assert.equal(await js("activeTab()._layout.nodes.find(n=>n.name==='报告 #1.md').ext"), 'md');
+  await js("action('A','Rename'); submitName('B')");
+  await until("renameDialog.open && !operation && !renameError.hidden");
+  assert.equal(await js("renameError.textContent===tr('exists') && renameInput.value==='B'"), true);
+  await js("$('cancelRename').click()");
+  assert.deepEqual(fs.readdirSync(collection).sort(), ['A','B']);
+
+  // Expanding a wide folder should only mount the children near this viewport.
+  const wide = path.join(temp, 'wide'), docs = path.join(wide, 'Documents');
+  fs.mkdirSync(docs, { recursive:true });
+  for (let i = 0; i < 1200; i++) fs.writeFileSync(path.join(docs, 'item-' + i), '');
+  await js("loadIntoTarget(" + JSON.stringify(wide) + ")");
+  await until("activeTab().root?.name==='wide' && !!card('Documents')");
+  assert.ok(await js("card('Documents').dispatchEvent(new MouseEvent('dblclick',{bubbles:true})); activeTab()._rendered.length < 100"));
+  await until("!activeTab().target && !activeTab()._lraf && !!card('item-600')");
+  await js("action('item-600','Rename'); submitName('zzz')");
+  await until("!operation && !activeTab().target && !!card('zzz')");
+  assert.equal(fs.existsSync(path.join(docs,'zzz')), true);
+
+  const fittedTab = await js("activeId");
+  await js("$('btnFit').click()");
+  await until("!activeTab().target");
+  await js("newBlankTab()");
+  const originalSize = win.getSize();
+  win.setSize(900, 640);
+  await until("lastWidth === viewport.clientWidth && lastWidth === 900");
+  await js("switchTab(" + fittedTab + ")");
+  assert.equal(await js(`(() => {
+    const t = activeTab(), fit = computeFit(t._layout);
+    return Math.abs(t.transform.tx - fit.tx) < 1 && Math.abs(t.transform.ty - fit.ty) < 1;
+  })()`), true);
+  win.setSize(...originalSize);
+  await until("lastWidth === " + originalSize[0]);
 
   const dense = path.join(temp, 'overview');
   fs.mkdirSync(dense);

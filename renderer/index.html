@@ -149,6 +149,18 @@
 
   <div class="tooltip" id="tooltip" hidden></div>
 
+  <dialog id="renameDialog" class="rename-dialog" aria-labelledby="renameTitle">
+    <form id="renameForm" autocomplete="off">
+      <div class="rename-row">
+        <label for="renameInput" id="renameTitle" data-i18n="renameItem">Rename</label>
+        <input id="renameInput" type="text" spellcheck="false" aria-describedby="renameError" autofocus>
+        <button type="submit" data-icon="check2" data-i18n-title="confirmRename"></button>
+        <button id="cancelRename" type="button" data-icon="x-lg" data-i18n-title="cancelRename"></button>
+      </div>
+      <div id="renameError" role="alert" hidden></div>
+    </form>
+  </dialog>
+
   <!-- 右键菜单 -->
   <div class="ctx-menu" id="ctxMenu" hidden></div>
 
