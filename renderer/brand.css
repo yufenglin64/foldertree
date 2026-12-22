@@ -1,0 +1,48 @@
+#brandPlay {
+  display: inline-flex; align-items: center; gap: inherit;
+  background: none; border: none; border-radius: 6px; cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+#brandPlay:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#brandPlay img { pointer-events: none; }
+#brandPlay .logo { transform-origin: 50% 86%; transition: transform .18s ease; }
+#brandPlay:hover .logo { transform: scale(1.11) rotate(-4deg); }
+#brandPlay:active .logo { transform: scale(.96); }
+
+/* The painted layer covers the whole window. Only the logo's original hit area
+   remains available for a replay while the toolbar is faded out. */
+body.brand-playing .toolbar { z-index: 411; pointer-events: none; -webkit-app-region: no-drag; }
+body.brand-playing #brandPlay { pointer-events: auto; cursor: default; }
+#brandStage {
+  position: fixed; inset: 0; z-index: 410; overflow: hidden; display: grid; place-items: center;
+  pointer-events: auto; -webkit-app-region: no-drag; cursor: default;
+  --tree-size: clamp(158px, min(16.5vw, 29vh), 320px);
+  --word-size: calc(var(--tree-size) * 1.87);
+}
+/* Keep the solid fill separate from the moving artwork so only the logo repaints. */
+.brand-curtain { position: absolute; inset: 0; background: var(--bg); pointer-events: none; }
+.brand-scene { position: relative; pointer-events: none; }
+#brandStage:not([hidden]) > .brand-curtain,
+#brandStage:not([hidden]) > .brand-scene { will-change: opacity; }
+.brand-lockup { display: flex; align-items: center; }
+.brand-tree { width: var(--tree-size); height: var(--tree-size); overflow: visible; }
+.brand-word-window { width: var(--word-size); overflow: hidden; }
+.brand-word { position: relative; }
+.brand-word img { width: 100%; height: auto; display: block; }
+/* Split the 331 × 83 wordmark at the stem on the T (233, 23). The tiny
+   overlap keeps the two parts joined at fractional display scales. */
+.brand-letters {
+  clip-path: polygon(0 0, 70.55% 0, 70.55% 34%, 100% 34%, 100% 100%, 0 100%);
+}
+.brand-sprig {
+  position: absolute; inset: 0; background: url('name.png') center / 100% 100% no-repeat;
+  clip-path: inset(8% 22% 66% 70.25%); transform-origin: 70.4% 28%;
+}
+body:not(.light) :is(.brand-letters, .brand-sprig) {
+  background: linear-gradient(90deg, #eef5ef 57%, #a9db87 59%, #72c89c 94%);
+  mask: url('name.png') center / 100% 100% no-repeat;
+}
+body:not(.light) .brand-word img { visibility: hidden; }
+.brand-folder, .brand-ground, .brand-joint { transform-box: fill-box; transform-origin: center; }
+.brand-folder { transform-origin: 50% 100%; }
+.brand-foliage use { transform-origin: 0 0; }

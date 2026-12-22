@@ -90,6 +90,15 @@ const Branch = (() => {
   function edge(t, p, n, state) {
     if (state === 'hidden') return '';
     const c = curve(t, p, n);
+    // Radial curves have collinear control points. A straight segment is
+    // identical and halves the SVG data for a dense overview. Keep the cubic
+    // representation for clips, cuts and the travelling tools.
+    if (!state && t.layout === 'radial') {
+      const rect = t._builtRect, a = c[0], b = c[3];
+      if (rect && Math.abs(a[0] - b[0]) <= rect.r - rect.l && Math.abs(a[1] - b[1]) <= rect.b - rect.t) {
+        return 'M' + (a[0] - rect.l) + ',' + (a[1] - rect.t) + 'L' + (b[0] - rect.l) + ',' + (b[1] - rect.t);
+      }
+    }
     if (!state) return visiblePath(c, t._builtRect);
     const [trunk, twig] = cutEnds(c, t.transform.scale);
     const fixed = visiblePath(trunk, t._builtRect);
@@ -300,24 +309,53 @@ const Branch = (() => {
       };
     });
   }
+  // The scissors can retreat while the detached twig starts to fall. A slow
+  // trash operation still gates the drop, and a failed one repairs the cut.
+  function cutForTrash(t, n, cut) {
+    return new Promise((resolve, reject) => {
+      workTool(t, n, false, () => { cut(); resolve(); }).catch(reject);
+    });
+  }
   function fall(t, n, origin) {
-    return play(t, 'fall', 720, () => {
-      const twig = svg('path', 'motion-twig', ink);
-      return k => {
-        const f = frame(t, n), loose = cutEnds(f.curve, 1)[1], pivot = loose[0];
-        const sign = f.center[0] >= pivot[0] ? 1 : -1;
-        const angle = sign * (18 * k * k + 4 * Math.sin(Math.PI * k)), rad = angle * Math.PI / 180;
-        const dx = sign * 30 * ease(k), dy = 176 * k * k - 6 * Math.sin(Math.PI * k);
-        const x = f.center[0] - pivot[0], y = f.center[1] - pivot[1];
-        const center = [pivot[0] + dx + x * Math.cos(rad) - y * Math.sin(rad), pivot[1] + dy + x * Math.sin(rad) + y * Math.cos(rad)];
-        const alpha = 1 - ease(part(k, .43, 1));
-        twig.setAttribute('d', path(loose));
-        twig.setAttribute('transform', 'translate(' + dx + ',' + dy + ') rotate(' + angle + ' ' + pivot.join(' ') + ')');
-        twig.style.opacity = alpha;
-        setCard(origin.card, center, f.scale, f.width, angle, alpha);
+    const retreat = layer.dataset.phase === 'cut' && tools.firstElementChild;
+    const duration = 720;
+    return play(t, 'fall', duration, () => {
+      if (retreat) {
+        tools.append(retreat);
+        retreat.animate([{ translate: '0 0' }, { translate: '-14px -12px', opacity: 0 }],
+          { duration: 215, easing: 'ease-out', fill: 'forwards' });
+      }
+
+      // The cut end is the pivot of a single composited layer. Keep the SVG
+      // shape and the card in its local space instead of redrawing both per frame.
+      const drop = document.createElement('div');
+      drop.className = 'motion-drop';
+      cards.append(drop);
+      const twig = svg('path', 'motion-twig', svg('svg', 'drop-ink', drop));
+      let tx, ty, zoom;
+      function position() {
+        ({ tx, ty, scale: zoom } = t.transform);
+        const f = frame(t, n), loose = cutEnds(f.curve, 1)[1], [x, y] = loose[0];
+        drop.style.left = x + 'px'; drop.style.top = y + 'px';
+        twig.setAttribute('d', path(loose.map(([px, py]) => [px - x, py - y])));
+        setCard(origin.card, [f.center[0] - x, f.center[1] - y], f.scale, f.width);
+        return f.center[0] >= x ? 1 : -1;
+      }
+      const sign = position();
+      drop.append(origin.card);
+      const frames = Array.from({ length: 25 }, (_, i) => {
+        const k = i / 24, angle = sign * (18 * k * k + 4 * Math.sin(Math.PI * k));
+        const dx = sign * 30 * ease(k), dy = 160 * k * k + 16 * k;
+        return { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + angle + 'deg)',
+          opacity: 1 - ease(part(k, .43, 1)) };
+      });
+      drop.animate(frames, { duration, fill: 'both' });
+      return () => {
+        if (tx !== t.transform.tx || ty !== t.transform.ty || zoom !== t.transform.scale) position();
       };
     });
   }
-  return { edge, stop, frame, snapshot, sprout, grow, carry, travel, fall,
+
+  return { edge, stop, frame, snapshot, sprout, grow, carry, travel, cutForTrash, fall,
     cut: (t, n, cut) => workTool(t, n, false, cut), repair: (t, n, join) => workTool(t, n, true, join) };
 })();

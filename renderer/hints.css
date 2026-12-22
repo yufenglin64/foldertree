@@ -1,0 +1,58 @@
+/* Compact, non-interactive control hints. The file preview stays independent. */
+#controlHint {
+  --tip-bg: #31483f;
+  --tip-border: #526c5f;
+  --tip-muted: #d2e1d7;
+  --tip-ink: #f6fcf7;
+  --tip-key: #bce5c8;
+  --tip-lift: -4px;
+  position: fixed; inset: auto; margin: 0; width: max-content;
+  min-width: 46px; max-width: min(340px, calc(100vw - 20px));
+  padding: 8px 11px; overflow: visible; pointer-events: none;
+  color: var(--tip-ink); background: var(--tip-bg);
+  border: 1px solid var(--tip-border); border-radius: 10px;
+  box-shadow: 0 5px 14px #071d1430, 0 2px 4px #071d1412;
+  font-size: 13px; font-weight: 500; line-height: 19px; text-align: left;
+  -webkit-app-region: no-drag;
+}
+body.light #controlHint {
+  --tip-bg: #203e31;
+  --tip-border: #2d5040;
+  --tip-key: #d0efd8;
+}
+#controlHint:popover-open { animation: hint-in .13s ease-out; }
+#controlHint::before {
+  content: ''; position: absolute; left: var(--tip-x); top: -5px;
+  width: 8px; height: 8px; background: var(--tip-bg);
+  border: solid var(--tip-border); border-width: 1px 0 0 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+#controlHint.above { --tip-lift: 4px; }
+#controlHint.above::before { top: auto; bottom: -5px; transform: translateX(-50%) rotate(225deg); }
+.hint-line { display: flex; align-items: center; justify-content: space-between; gap: 17px; }
+.hint-label {
+  flex: 1; text-align: center; min-width: 0; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hint-label:has(+ .hint-keys:not([hidden])), .hint-line:has(+ .hint-detail:not([hidden])) .hint-label { text-align: left; }
+.hint-keys, .hint-keys > span {
+  display: inline-flex; align-items: center; gap: 4px;
+  color: var(--tip-muted); font-size: 11px; font-weight: 400;
+}
+.hint-keys kbd {
+  display: inline-block; min-width: 19px; padding: 0 5px;
+  border-radius: 5px; text-align: center; font: 600 11px/18px system-ui, sans-serif;
+  color: var(--tip-key); border: 1px solid #d2f4da40; border-bottom-width: 2px;
+  background: #d2f4da10;
+}
+.hint-detail {
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  margin-top: 3px; color: var(--tip-muted); font-size: 12px; line-height: 18px;
+  font-weight: 400; overflow: hidden; overflow-wrap: anywhere;
+}
+@keyframes hint-in { from { opacity: 0; transform: translateY(var(--tip-lift)); } }
+@media (min-width: 1500px) {
+  #controlHint { font-size: 14px; padding: 9px 13px; }
+  .hint-keys kbd { font-size: 12px; line-height: 19px; }
+  .hint-detail { font-size: 13px; line-height: 20px; }
+}

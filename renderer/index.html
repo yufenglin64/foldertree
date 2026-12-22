@@ -6,13 +6,20 @@
   <title data-i18n="appTitle">FolderTree Viewer</title>
   <link rel="stylesheet" href="icons.css" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="settings.css" />
+  <link rel="stylesheet" href="notices.css" />
+  <link rel="stylesheet" href="hints.css" />
+  <link rel="stylesheet" href="brand.css" />
 </head>
-<body>
+<body class="light">
   <!-- 顶部工具栏 -->
   <header class="toolbar">
     <div class="brand">
-      <img class="logo" src="logo.png" alt="FolderTree" />
-      <img class="brand-name" src="name.png" alt="FolderTree" />
+      <button id="brandPlay" type="button" data-i18n-title="playLogo">
+        <img class="logo" src="icon.png" alt="" draggable="false" />
+        <img class="brand-name" src="name.png" alt="" draggable="false" />
+      </button>
+      <span id="appVersion" class="app-version"></span>
     </div>
     <div class="search-wrap">
       <span class="search-icon" data-icon="search" aria-hidden="true"></span>
@@ -22,57 +29,38 @@
       <span class="search-count muted" id="searchCount"></span>
     </div>
     <div class="actions">
-      <button class="btn primary" id="btnOpen" data-icon="folder2-open" data-i18n="openFolder" data-i18n-title="openFolderTitle" title="Open folder in a new tab (Ctrl+O)">Open Folder</button>
+      <div class="tool-group history-tools">
+        <button class="btn icon" type="button" id="btnUndo" data-i18n-title="undo" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 5 5 5M3 9h12a5.5 5.5 0 0 1 0 11H9"/></svg>
+        </button>
+        <button class="btn icon" type="button" id="btnRedo" data-i18n-title="redo" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 5 5-5 5M21 9H9a5.5 5.5 0 0 0 0 11h6"/></svg>
+        </button>
+      </div>
       <div class="tool-group view-tools">
-      <button class="btn icon" id="btnExpand" data-i18n-title="expandAll" title="Expand all" data-icon="arrows-expand"></button>
-      <button class="btn icon" id="btnCollapse" data-i18n-title="collapseAll" title="Collapse all" data-icon="arrows-collapse"></button>
-      <button class="btn icon" id="btnFit" data-i18n-title="fitWindow" title="Fit to window (center)" data-icon="bounding-box"></button>
-      <div class="menu-wrap">
-        <button class="btn icon" id="btnRefresh" data-i18n-title="refreshTitle" title="Left click: refresh now · Right click: auto-refresh settings" data-icon="arrow-clockwise"></button>
-        <div class="menu" id="autoMenu" hidden>
-          <div class="menu-title" data-i18n="autoRefreshTitle">Auto-refresh (current folder only)</div>
-          <button type="button" class="menu-item auto-item" data-ms="0" data-i18n="off">Off</button>
-          <button type="button" class="menu-item auto-item" data-ms="10000" data-i18n="every10s">Every 10 seconds</button>
-          <button type="button" class="menu-item auto-item" data-ms="60000" data-i18n="every1m">Every 1 minute</button>
-          <button type="button" class="menu-item auto-item" data-ms="300000" data-i18n="every5m">Every 5 minutes</button>
-          <button type="button" class="menu-item auto-item" data-ms="600000" data-i18n="every10m">Every 10 minutes</button>
-          <button type="button" class="menu-item auto-item" data-ms="1800000" data-i18n="every30m">Every 30 minutes</button>
-        </div>
+      <button class="btn icon" id="btnExpand" data-i18n-title="expandAll" data-icon="arrows-expand"></button>
+      <button class="btn icon" id="btnCollapse" data-i18n-title="collapseAll" data-icon="arrows-collapse"></button>
+      <button class="btn icon" id="btnFit" data-i18n-title="fitWindow" data-hint-info="fitHint" data-icon="bounding-box"></button>
+      <button class="btn icon" id="btnRefresh" data-i18n-title="refreshTitle" data-hint-info="refreshHint" data-icon="arrow-clockwise"></button>
       </div>
-      </div>
-      <div class="menu-wrap">
-        <button class="btn icon" id="btnLimit" data-i18n-title="scanLimitTitle" title="Scan item limit" data-icon="speedometer2"></button>
-        <div class="menu" id="limitMenu" hidden>
-          <div class="menu-title" data-i18n="scanLimitMenuTitle">Scan item limit</div>
-          <button type="button" class="menu-item limit-item" data-limit="100000">100,000</button>
-          <button type="button" class="menu-item limit-item" data-limit="200000">200,000</button>
-          <button type="button" class="menu-item limit-item" data-limit="500000">500,000</button>
-          <div class="menu-sep"></div>
-          <button type="button" class="menu-item limit-item" data-limit="custom" data-i18n="customLimit">Custom…</button>
-          <div class="limit-custom" id="limitCustom" hidden>
-            <input id="limitInput" class="limit-input" type="number" min="1" max="1000000" step="1000" value="100000" />
-            <button class="btn" id="limitApply" type="button" data-i18n="applyLimit">Apply</button>
-          </div>
-        </div>
-      </div>
-      <select id="layoutSel" class="layout-sel native-layout-sel" data-i18n-title="layoutShape" title="Layout shape" hidden>
-        <option value="h" data-i18n="layoutH">Tree · Horizontal</option>
+      <select id="layoutSel" class="layout-sel native-layout-sel" data-i18n-title="layoutShape" hidden>
+        <option value="h" selected data-i18n="layoutH">Tree · Horizontal</option>
         <option value="v" data-i18n="layoutV">Tree · Vertical</option>
         <option value="radial" data-i18n="layoutRadial">Radial · Sphere</option>
       </select>
-      <div class="layout-picker" id="layoutPicker" data-i18n-title="layoutShape" title="Layout shape">
-        <button class="layout-current" id="layoutCurrent" type="button" aria-haspopup="listbox" aria-expanded="false">
+      <div class="layout-picker" id="layoutPicker">
+        <button class="layout-current" id="layoutCurrent" data-i18n-title="switchLayout" type="button" aria-haspopup="listbox" aria-expanded="false">
           <span class="layout-ico" data-icon="diagram-3" aria-hidden="true"></span><span class="layout-text">Tree · Horizontal</span><span class="layout-arrow" data-icon="chevron-down" aria-hidden="true"></span>
         </button>
         <div class="layout-menu" id="layoutMenu" role="listbox" hidden>
           <div class="layout-option active" role="option" data-value="h" tabindex="-1" aria-selected="true"><span data-icon="diagram-3" aria-hidden="true"></span><div><b data-i18n="layoutH">Tree · Horizontal</b><em data-i18n="layoutHDesc">Expands left to right, ideal for wide screens</em></div></div>
-          <div class="layout-option" role="option" data-value="v" tabindex="-1" aria-selected="false"><span data-icon="diagram-3" aria-hidden="true"></span><div><b data-i18n="layoutV">Tree · Vertical</b><em data-i18n="layoutVDesc">Expands top to bottom, making hierarchy clear</em></div></div>
+          <div class="layout-option" role="option" data-value="v" tabindex="-1" aria-selected="false"><span data-icon="diagram-3" aria-hidden="true"></span><div><b data-i18n="layoutV">Tree · Vertical</b><em data-i18n="layoutVDesc">Grows upward from the root folder</em></div></div>
           <div class="layout-option" role="option" data-value="radial" tabindex="-1" aria-selected="false"><span data-icon="bullseye" aria-hidden="true"></span><div><b data-i18n="layoutRadial">Radial · Sphere</b><em data-i18n="layoutRadialDesc">Spreads outward from the center for big-picture views</em></div></div>
         </div>
       </div>
       <div class="tool-group utility-tools">
       <div class="menu-wrap">
-        <button class="btn icon" id="btnExport" data-i18n-title="export" title="Export" data-icon="download"></button>
+        <button class="btn icon" id="btnExport" data-i18n-title="export" data-icon="download"></button>
         <div class="menu" id="exportMenu" hidden>
           <button type="button" class="menu-item" data-fmt="txt" data-i18n="exportTxt">Export as text tree (.txt)</button>
           <button type="button" class="menu-item" data-fmt="md" data-i18n="exportMd">Export as Markdown (.md)</button>
@@ -82,15 +70,27 @@
           <button type="button" class="menu-item" data-fmt="copy" data-i18n="copyTextTree">Copy text tree to clipboard</button>
         </div>
       </div>
-      <button class="btn icon" id="btnHidden" data-i18n-title="toggleHidden" title="Show/hide hidden files" data-icon="eye-slash"></button>
-      <button class="btn icon" id="btnLang" data-i18n-title="switchLanguage" title="Switch language">EN</button>
-      <button class="btn icon" id="btnTheme" data-i18n-title="toggleTheme" title="Toggle light/dark theme" data-icon="moon-stars"></button>
+      <button class="btn icon" id="btnTheme" data-i18n-title="toggleTheme" data-icon="moon-stars"></button>
+      <button class="btn icon" id="btnSettings" data-i18n-title="settings" aria-haspopup="dialog" aria-controls="settingsDialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9.7 2h4.6l.6 2.6 2 .9 2.3-1.3 2.4 4-2.1 1.9.1 2.1 2 1.9-2.4 4-2.3-1.1-2 .9-.6 2.8H9.7L9 18l-2-.9-2.3 1.1-2.4-4 2.1-2v-2l-2.1-2 2.4-4L7 5.5l2-.9Z" transform="translate(0 .7)"/>
+          <circle cx="12" cy="12" r="3.45"/>
+        </svg>
+      </button>
       </div>
     </div>
     <div class="win-ctl">
-      <button class="wbtn" id="winMin" data-i18n-title="minimize" title="Minimize"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.5" y="5" width="8" height="1.3" rx="0.6" fill="currentColor"/></svg></button>
-      <button class="wbtn" id="winMax" data-i18n-title="maximize" title="Maximize"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.8" y="1.8" width="7.4" height="7.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
-      <button class="wbtn close" id="winClose" data-i18n-title="close" title="Close"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 2 L9 9 M9 2 L2 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      <button class="wbtn" id="winMin" data-i18n-title="minimize"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.5" y="5" width="8" height="1.3" rx="0.6" fill="currentColor"/></svg></button>
+      <button class="wbtn" id="winMax" data-i18n-title="maximize">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">
+          <rect id="maximizeIcon" x="2.5" y="2.5" width="9" height="9" rx="1.5"/>
+          <g id="restoreIcon" hidden>
+            <path d="M4.5 4.5V3Q4.5 1.5 6 1.5H11Q12.5 1.5 12.5 3V8Q12.5 9.5 11 9.5H9.5"/>
+            <rect x="1.5" y="4.5" width="8" height="8" rx="1.3"/>
+          </g>
+        </svg>
+      </button>
+      <button class="wbtn close" id="winClose" data-i18n-title="close"><svg width="11" height="11" viewBox="0 0 11 11"><path d="M2 2 L9 9 M9 2 L2 9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
     </div>
   </header>
 
@@ -110,10 +110,23 @@
     </div>
 
     <div class="empty" id="empty">
-      <div class="welcome-mark"><img src="logo.png" alt="" draggable="false"></div>
+      <div class="welcome-mark"><img src="icon.png" alt="" draggable="false"></div>
       <div class="empty-title" data-i18n="emptyTitle">Drag in or open a folder</div>
       <div class="empty-sub muted" data-i18n="emptySub">Generate a zoomable mind-map folder tree</div>
-      <button class="btn primary big" id="btnOpenBig" data-icon="folder2-open" data-i18n="openFolder">Open Folder</button>
+      <button class="btn primary big" id="btnOpenBig" data-i18n-title="openFolderTitle" data-icon="folder2-open" data-i18n="openFolder">Open Folder</button>
+    </div>
+    <div id="limitPanel" class="scan-prompt" role="region" aria-labelledby="scanTitle" hidden>
+      <div class="scan-emblem" data-icon="speedometer2" aria-hidden="true"></div>
+      <div class="scan-copy">
+        <h2 id="scanTitle" data-i18n="scanStopped">Scan limit reached</h2>
+        <div class="scan-folder" data-icon="folder2"><bdi id="scanFolder"></bdi></div>
+        <p id="scanExplanation"></p>
+        <p id="scanAdvice"></p>
+      </div>
+      <div class="scan-controls">
+        <button id="adjustLimit" type="button" class="btn primary" data-i18n="adjustLimit" aria-haspopup="dialog">Adjust scan limit</button>
+        <button id="pickSmaller" type="button" class="btn" data-i18n="pickSmaller">Choose another folder</button>
+      </div>
     </div>
     <div class="loading" id="loading" hidden>
       <div class="spinner"></div>
@@ -121,19 +134,23 @@
     </div>
 
     <div class="zoom-ctl" id="zoomCtl" hidden>
-      <button class="zbtn" id="zoomOut" data-i18n-title="zoomOut" title="Zoom out" data-icon="dash"></button>
+      <button class="zbtn" id="zoomOut" data-i18n-title="zoomOut" data-icon="dash"></button>
       <span class="zlevel" id="zoomLevel">100%</span>
-      <button class="zbtn" id="zoomIn" data-i18n-title="zoomIn" title="Zoom in" data-icon="plus"></button>
-      <button class="zbtn" id="zoomReset" data-i18n-title="fitWindow" title="Fit to window" data-icon="bounding-box"></button>
+      <button class="zbtn" id="zoomIn" data-i18n-title="zoomIn" data-icon="plus"></button>
+      <button class="zbtn" id="zoomReset" data-hint-action="fit" data-i18n-title="fitWindow" data-hint-info="fitHint" data-icon="bounding-box"></button>
     </div>
     <div class="canvas-help" id="hintBar" hidden>
       <button class="help-trigger" id="helpButton" type="button" data-icon="keyboard" aria-controls="helpPanel" aria-expanded="false" data-i18n-title="helpTitle"><span data-i18n="helpTitle">Shortcuts</span></button>
       <div class="help-panel" id="helpPanel" hidden>
-        <div><span data-i18n="openFolder">Open folder</span><kbd data-shortcut="O">Ctrl O</kbd></div>
-        <div><span data-i18n="searchAction">Search</span><kbd data-shortcut="F">Ctrl F</kbd></div>
-        <div><span data-i18n="nextMatch">Next match</span><kbd>Enter</kbd></div>
-        <div><span data-i18n="addTabTitle">New tab</span><kbd data-shortcut="T">Ctrl T</kbd></div>
-        <div><span data-i18n="cancelAction">Clear selection</span><kbd>Esc</kbd></div>
+        <div><span data-i18n="openFolder">Open folder</span><kbd data-shortcut="open">Ctrl O</kbd></div>
+        <div><span data-i18n="undo">Undo</span><kbd data-shortcut="undo">Ctrl Z</kbd></div>
+        <div><span data-i18n="redo">Redo</span><kbd data-shortcut="redo">Ctrl Y</kbd></div>
+        <div><span data-i18n="searchAction">Search</span><kbd data-shortcut="search">Ctrl F</kbd></div>
+        <div><span data-i18n="nextMatch">Next match</span><kbd data-shortcut="next">Enter</kbd></div>
+        <div><span data-i18n="addTabTitle">New tab</span><kbd data-shortcut="newTab">Ctrl T</kbd></div>
+        <div><span data-i18n="playLogo">Play FolderTree animation</span><kbd data-shortcut="playLogo"></kbd></div>
+        <div><span data-i18n="cancelAction">Clear selection</span><kbd data-shortcut="clear">Esc</kbd></div>
+        <button class="btn" id="editShortcuts" data-icon="pencil" data-i18n="editKeys">Edit shortcuts</button>
         <p data-i18n="pointerHelp">Scroll to zoom. Drag the canvas to pan. Drag a card edge to resize.</p>
       </div>
     </div>
@@ -141,21 +158,181 @@
 
   <!-- 底部状态栏 -->
   <footer class="statusbar" id="statusbar">
-    <span id="transferStatus" role="status" hidden></span>
-    <button id="cancelMove" class="status-action" data-i18n="cancelMove" hidden>Cancel move</button>
     <span id="statText" class="muted" data-i18n="ready">Ready</span>
     <button type="button" class="location" id="locationButton" data-icon="folder2" data-i18n-title="copyFolderPath" hidden><span id="locationPath"></span></button>
   </footer>
 
+  <!-- The logo overlay leaves the working tree mounted. -->
+  <div id="brandStage" aria-hidden="true" hidden>
+    <div class="brand-curtain"></div>
+    <div class="brand-scene">
+      <div class="brand-lockup">
+        <svg class="brand-tree" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="trunkInk" x2="0" y2="1">
+              <stop stop-color="#327345"/><stop offset="1" stop-color="#659442"/>
+            </linearGradient>
+            <linearGradient id="leafLight" x1="0" y1="1" x2=".77" y2="0">
+              <stop stop-color="#21613c"/><stop offset=".48" stop-color="#54984b"/><stop offset="1" stop-color="#b5d95e"/>
+            </linearGradient>
+            <linearGradient id="folderBack" x2="0" y2="1">
+              <stop stop-color="#fff293"/><stop offset=".4" stop-color="#f5ae22"/><stop offset="1" stop-color="#b66b12"/>
+            </linearGradient>
+            <linearGradient id="folderFront" x1=".42" y1="0" x2=".54" y2="1">
+              <stop stop-color="#ffeb82"/><stop offset=".54" stop-color="#ffcb3f"/><stop offset="1" stop-color="#ee9c14"/>
+            </linearGradient>
+            <g id="brandLeaf">
+              <path fill="url(#leafLight)" d="M0 0C-19-6-22-27 0-51C22-27 19-6 0 0Z"/>
+              <path fill="#175839" opacity=".22" d="M0 0C-19-6-22-27 0-51Q-2-24 0 0Z"/>
+              <path fill="#cee785" opacity=".84" d="M-.8 0Q-2-24 0-43Q-.5-19 .9 0Z"/>
+            </g>
+          </defs>
+          <ellipse class="brand-ground" cx="134" cy="236" rx="51" ry="3.5" fill="#36754a"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path class="brand-root" pathLength="1" stroke-dasharray="1" d="M86 236H102Q106 236 106 231V188Q106 179 114 179H130L136 192H161Q166 192 166 197" stroke="#477e44" stroke-width="7"/>
+            <path class="brand-stem" pathLength="1" stroke-dasharray="1" d="M127 184C130 166 116 147 95 146Q73 145 66 142 M128 182Q140 159 157 160Q173 161 183 167 M128 178L110 170L81 171" stroke="url(#trunkInk)" stroke-width="4.5"/>
+            <path class="brand-stem" pathLength="1" stroke-dasharray="1" d="M128 182Q121 145 92 145L88 127 M128 182Q138 163 155 160Q174 143 157 118" stroke="#438847" stroke-width="7"/>
+            <path class="brand-stem" pathLength="1" stroke-dasharray="1" d="M114 151Q119 144 123 131L128 125Q120 106 122 65 M163 151L193 143 M162 143L185 113" stroke="#428648" stroke-width="4"/>
+            <path class="brand-stem" pathLength="1" stroke-dasharray="1" d="M123 105L100 100L94 91 M123 94L142 88L149 80 M128 125L144 126L151 116 M84 124L67 114" stroke="#438647" stroke-width="3.6"/>
+            <g stroke="#398044" stroke-width="6.5">
+              <circle class="brand-joint" cx="88" cy="121" r="7"/><circle class="brand-joint" cx="157" cy="110" r="7"/>
+            </g>
+          </g>
+          <g class="brand-foliage">
+            <g transform="translate(83 171) rotate(-100) scale(.7 .63)"><use href="#brandLeaf"/></g>
+            <g transform="translate(181 167) rotate(91) scale(.68 .63)"><use href="#brandLeaf"/></g>
+            <g transform="translate(68 144) rotate(-73) scale(.88 .78)"><use href="#brandLeaf"/></g>
+            <g transform="translate(192 144) rotate(60) scale(.75 .8)"><use href="#brandLeaf"/></g>
+            <g transform="translate(69 116) rotate(-38) scale(.87 .9)"><use href="#brandLeaf"/></g>
+            <g transform="translate(181 116) rotate(43) scale(1 1.03)"><use href="#brandLeaf"/></g>
+            <g transform="translate(96 94) rotate(-23) scale(.91 .96)"><use href="#brandLeaf"/></g>
+            <g transform="translate(144 85) rotate(40) scale(.87 .87)"><use href="#brandLeaf"/></g>
+            <g transform="translate(122 69) scale(1.05 1)"><use href="#brandLeaf"/></g>
+          </g>
+          <g class="brand-folder">
+            <path d="M110 225V188Q110 183 115 183H128Q131 183 133 186L137 191H159Q165 191 165 197V226Q165 231 159 231H116Q110 231 110 225Z" fill="url(#folderBack)" stroke="#c08316" stroke-width="1"/>
+            <rect x="114" y="194" width="48" height="30" rx="3" fill="#925907"/>
+            <rect x="116" y="195" width="44" height="28" rx="2" fill="#fffbe0"/>
+            <path d="M112 228L118 201Q119 197 123 197H167Q172 197 171 202L166 226Q165 231 160 231H117Q113 231 112 228Z" fill="url(#folderFront)" stroke="#edaa2b" stroke-width="1"/>
+            <path d="M120 202Q121 198 125 198H166" stroke="#fffad3" stroke-width="1.5" fill="none"/>
+          </g>
+        </svg>
+        <div class="brand-word-window">
+          <div class="brand-word">
+            <div class="brand-letters"><img src="name.png" draggable="false" alt=""></div>
+            <span class="brand-sprig"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controlHint" popover="manual" role="tooltip">
+    <div class="hint-line"><span class="hint-label" aria-hidden="true"></span><span class="hint-keys"></span></div>
+    <div class="hint-detail"></div>
+  </div>
   <div class="tooltip" id="tooltip" hidden></div>
+
+  <dialog id="settingsDialog" class="preferences" aria-labelledby="settingsTitle">
+    <div class="prefs-head">
+      <h2 id="settingsTitle" data-i18n="settings">Settings</h2>
+      <button class="btn icon" id="closeSettings" type="button" data-icon="x-lg" data-i18n-title="close"></button>
+    </div>
+    <div class="prefs-tabs" role="tablist" aria-labelledby="settingsTitle">
+      <button id="generalTab" type="button" role="tab" aria-selected="true" aria-controls="generalPane" data-icon="layout-sidebar" data-i18n="general">General</button>
+      <button id="filesTab" type="button" role="tab" aria-selected="false" aria-controls="filesPane" tabindex="-1" data-icon="folder2" data-i18n="filesSettings">Files and scanning</button>
+      <button id="shortcutsTab" type="button" role="tab" aria-selected="false" aria-controls="shortcutsPane" tabindex="-1" data-icon="keyboard" data-i18n="helpTitle">Shortcuts</button>
+    </div>
+    <section id="generalPane" class="prefs-pane" role="tabpanel" aria-labelledby="generalTab">
+      <h3 id="themeTitle" data-i18n="appearance">Appearance</h3>
+      <div id="themeModes" role="group" aria-labelledby="themeTitle">
+        <button type="button" data-mode="light" aria-pressed="true">
+          <span class="scenery" aria-hidden="true"><i></i></span>
+          <span data-i18n="daylight" data-icon="sun">Light</span>
+        </button>
+        <button type="button" data-mode="dark" aria-pressed="false">
+          <span class="scenery" aria-hidden="true"><i></i></span>
+          <span data-i18n="night" data-icon="moon-stars">Dark</span>
+        </button>
+        <button type="button" data-mode="auto" aria-pressed="false" aria-describedby="themeHint">
+          <span class="scenery" aria-hidden="true"><i></i></span>
+          <span data-i18n="automatic" data-icon="clock">Auto</span>
+        </button>
+      </div>
+      <p class="setting-note" id="themeHint" data-i18n="themeHint">Auto uses local time.</p>
+      <div class="preference-row">
+        <label for="languageSetting" data-i18n="language">Language</label>
+        <select id="languageSetting"><option value="zh">简体中文</option><option value="en">English</option></select>
+      </div>
+      <h3 class="prefs-section" data-i18n="systemTitle">System</h3>
+      <div class="preference-row">
+        <label for="launchAtLogin"><span id="launchLabel" data-i18n="launchAtLogin">Launch at login</span><small class="setting-note" id="loginHint" data-i18n="loginHint">Open FolderTree when you sign in.</small></label>
+        <button type="button" role="switch" aria-checked="false" aria-labelledby="launchLabel" aria-describedby="loginHint" class="prefs-toggle" id="launchAtLogin" disabled></button>
+      </div>
+      <div class="preference-row">
+        <label for="hardwareAcceleration"><span id="gpuLabel" data-i18n="hardwareAcceleration">Hardware acceleration</span><small class="setting-note" id="gpuHint" data-i18n="gpuHint">Use the GPU when available. Changes apply after restarting.</small></label>
+        <button type="button" role="switch" aria-checked="true" aria-labelledby="gpuLabel" aria-describedby="gpuHint" class="prefs-toggle" id="hardwareAcceleration" disabled></button>
+      </div>
+      <div class="preference-row">
+        <label for="reduceMotion"><span id="motionLabel" data-i18n="reduceMotion">Reduce motion</span><small class="setting-note" data-i18n="motionHint">Simplify branch and camera animations.</small></label>
+        <button type="button" role="switch" aria-checked="false" aria-labelledby="motionLabel" class="prefs-toggle" id="reduceMotion"></button>
+      </div>
+      <p class="setting-note" id="desktopFeedback" role="status" hidden></p>
+    </section>
+    <section id="filesPane" class="prefs-pane" role="tabpanel" aria-labelledby="filesTab" hidden>
+      <h3 data-i18n="scanLimitTitle">Scan item limit</h3>
+      <form id="scanSettings" novalidate>
+        <label for="limitInput" class="setting-note" id="limitContext"></label>
+        <div class="limit-entry">
+          <input id="limitInput" type="number" min="1" max="1000000" step="1" aria-describedby="limitHint limitFeedback" required>
+          <button type="submit" class="btn primary" id="limitApply" data-i18n="applyLimit">Apply</button>
+        </div>
+        <div class="limit-choices" id="limitChoices">
+          <button type="button" data-count="100000">100,000</button>
+          <button type="button" data-count="500000">500,000</button>
+          <button type="button" data-count="750000">750,000</button>
+          <button type="button" data-count="1000000">1,000,000</button>
+        </div>
+        <p id="limitHint" class="setting-note" data-i18n="limitHint">Default 500,000. Up to 1,000,000 items.</p>
+        <p role="status" id="limitFeedback" hidden></p>
+      </form>
+      <h3 class="prefs-section" data-i18n="fileDisplay">Browsing</h3>
+      <div class="preference-row">
+        <label for="hoverPreview"><span id="hoverLabel" data-i18n="hoverPreview">Hover preview</span><small class="setting-note" data-i18n="hoverHint">Keep the pointer on a file for 1.2 seconds to preview it.</small></label>
+        <button type="button" role="switch" aria-checked="true" aria-labelledby="hoverLabel" class="prefs-toggle" id="hoverPreview"></button>
+      </div>
+      <div class="preference-row">
+        <label for="btnHidden" id="hiddenTitle" data-i18n="showHidden">Show hidden files</label>
+        <button type="button" role="switch" aria-checked="false" aria-labelledby="hiddenTitle" class="prefs-toggle" id="btnHidden"></button>
+      </div>
+      <div class="preference-row">
+        <label for="refreshSetting" data-i18n="autoRefreshTitle">Auto-refresh</label>
+        <select id="refreshSetting">
+          <option value="0" data-i18n="off">Off</option>
+          <option value="10000" data-i18n="every10s">Every 10 seconds</option>
+          <option value="60000" data-i18n="every1m">Every minute</option>
+          <option value="300000" data-i18n="every5m">Every 5 minutes</option>
+          <option value="600000" data-i18n="every10m">Every 10 minutes</option>
+          <option value="1800000" data-i18n="every30m">Every 30 minutes</option>
+        </select>
+      </div>
+    </section>
+    <section id="shortcutsPane" class="prefs-pane" role="tabpanel" aria-labelledby="shortcutsTab" hidden>
+      <div class="key-tools">
+        <span id="shortcutInfo" class="setting-note" role="status"></span>
+        <button type="button" id="resetShortcuts" class="btn" data-icon="arrow-counterclockwise" data-i18n="resetKeys">Restore defaults</button>
+      </div>
+      <div id="shortcutList"></div>
+    </section>
+  </dialog>
 
   <dialog id="renameDialog" class="rename-dialog" aria-labelledby="renameTitle">
     <form id="renameForm" autocomplete="off">
       <div class="rename-row">
         <label for="renameInput" id="renameTitle" data-i18n="renameItem">Rename</label>
         <input id="renameInput" type="text" spellcheck="false" aria-describedby="renameError" autofocus>
-        <button type="submit" data-icon="check2" data-i18n-title="confirmRename"></button>
-        <button id="cancelRename" type="button" data-icon="x-lg" data-i18n-title="cancelRename"></button>
+        <button type="submit" data-icon="check2" data-i18n-title="confirmRename" data-hint-key="Enter"></button>
+        <button id="cancelRename" type="button" data-icon="x-lg" data-i18n-title="cancelRename" data-hint-key="Esc"></button>
       </div>
       <div id="renameError" role="alert" hidden></div>
     </form>
@@ -168,9 +345,15 @@
     <div class="drop-inner" data-i18n="dropOverlay">Release — open this folder in a new tab</div>
   </div>
 
+  <script src="hints.js"></script>
   <script src="preview.js"></script>
   <script src="export.js"></script>
   <script src="branches.js"></script>
+  <script src="notices.js"></script>
+  <script src="settings.js"></script>
+  <script src="history.js"></script>
+  <script src="layout.js"></script>
   <script src="renderer.js"></script>
+  <script src="brand.js"></script>
 </body>
 </html>

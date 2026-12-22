@@ -22,48 +22,107 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 
 const LANGS = {
   en: {
+    undo: 'Undo', redo: 'Redo', clearLocks: 'Clear path locks', moveCard: 'Move card', resizeCard: 'Resize card',
+    undoing: 'Undoing {action} · {name}', redoing: 'Redoing {action} · {name}', undone: 'Undone · {action} · {name}', redone: 'Redone · {action} · {name}',
+    historyChanged: 'The item or its contents changed. No files were touched.', historyGone: 'This action is no longer in your history.',
+    viewHistoryMissing: 'This item is gone. Its view change was skipped.',
+    historyMissing: 'The item or its original folder is unavailable. Check the Recycle Bin or Trash.',
+    historyFailed: 'Could not complete this action. Check the folder and try again.',
+    historyRefresh: 'The file operation succeeded. The view was refreshed.', historyUnavailable: 'Operation complete. Automatic reversal is unavailable.',
+    manualTrash: 'Restore this item directly from your system Trash or Recycle Bin.',
+    systemTitle: 'System', launchAtLogin: 'Launch at login', loginHint: 'Open FolderTree automatically when you sign in.',
+    hardwareAcceleration: 'Hardware acceleration', gpuHint: 'Use the GPU when available. Changes apply on restart.', restartNeeded: 'Restart FolderTree to apply this change.',
+    loginUnavailable: 'Startup controls are unavailable on this system.', desktopError: 'Could not update your system preferences. Please try again.',
+    reduceMotion: 'Reduce motion', motionHint: 'Limit movement when deleting, moving and zooming.',
+    hoverPreview: 'Hover previews', hoverHint: 'Preview files after 1.2 seconds.', fileDisplay: 'Browsing',
+    scanStopped: 'Scan limit reached', scanExplanation: 'This folder contains more than {limit} files and subfolders.',
+    scanAdvice: 'Raise the limit to scan this folder again.', scanMax: 'Choose a smaller subfolder to stay within the maximum of {max} items.',
+    adjustLimit: 'Adjust scan limit', pickSmaller: 'Choose another folder', applyAndRetry: 'Apply and rescan',
+    scanCurrent: 'Current limit · {limit} items per folder tree', scanRetry: 'This scan exceeded {limit} items. Apply a higher limit to retry.',
+    scanIncrease: 'This folder needs at least {limit} items. Raise the limit or choose a smaller folder.', memoryWarning: 'A higher limit may increase memory usage and scan time.',
+    closeTabAction: 'Close tab', settings: 'Settings', general: 'General', appearance: 'Appearance', daylight: 'Light', night: 'Dark', automatic: 'Auto',
+    themeHint: 'Auto switches to light at 07:00 and dark at 19:00, local time.',
+    language: 'Language', filesSettings: 'Files and scanning', showHidden: 'Show hidden files', limitHint: 'Default 500,000. You can set a limit from 1 to 1,000,000 items.',
+    editKeys: 'Edit shortcuts', resetKeys: 'Restore defaults', alternateRefresh: 'Refresh (alternate)', switchLayout: 'Layout menu',
+    previousMatch: 'Previous search result', notBound: 'Unassigned', pressKey: 'Press keys…',
+    shortcutHint: 'Select an action and press a key combination.',
+    listenHint: 'Esc cancels. Backspace removes the shortcut.',
+    invalidKey: 'Use a modifier with a key, or a function key. Avoid system and editing shortcuts.',
+    conflictKey: '{key} is assigned to “{name}”. Choose another shortcut.',
+    savedKeys: 'Shortcut saved', resetKeysDone: 'Default shortcuts restored',
     helpTitle: 'Shortcuts', searchAction: 'Search this tab', nextMatch: 'Next search result', cancelAction: 'Clear selection', pointerHelp: 'Scroll to zoom. Drag the canvas to pan. Drag the right edge of a card to resize it.', pathCopied: 'Folder path copied',
-    renameItem: 'Rename', confirmRename: 'Save name (Enter)', cancelRename: 'Cancel (Esc)', renamed: 'Renamed to “{name}”',
+    renameItem: 'Rename', confirmRename: 'Save name', cancelRename: 'Cancel', renamed: 'Renamed to “{name}”',
+    nameCopied: 'Name copied', fullPathCopied: 'Path copied', copyFailed: 'Could not copy to the clipboard',
+    moveCancelled: 'Move cancelled', copyingTree: 'Copying text tree…', exporting: 'Exporting “{name}”…',
+    exportFailed: 'Export failed · {reason}', exportCancelled: 'Export cancelled',
     invalidName: 'Choose a valid file or folder name.', longName: 'The name is too long.', renameFailed: 'Could not rename this item.',
-    duplicate: 'Duplicate here', copyHint: '(Copy)', trashItem: 'Delete', trashHint: 'Move to Trash', trashing: 'Moving “{name}” to Trash…', trashed: 'Moved “{name}” to Trash', trashUnavailable: 'The system Trash is unavailable', moveItem: 'Move…', moveHere: 'Move here', cancelMove: 'Cancel move', pickTarget: 'Moving “{name}” · Right-click a destination folder', copying: 'Copying “{name}”…', moving: 'Moving “{name}”…', copied: 'Created “{name}”', moved: 'Moved to {path}', retained: 'Copied to {path}. The original was kept.', transferFailed: 'Operation failed · {reason}', exists: 'The destination already contains that name', invalidTarget: 'Choose a different folder outside this item', missing: 'The file or folder is no longer available', denied: 'Permission denied', busy: 'Another transfer is in progress', fullDisk: 'Insufficient disk space',
+    copyItem: 'Copy', trashItem: 'Delete', trashHint: 'Move to Trash', trashing: 'Moving “{name}” to Trash…', trashed: 'Moved “{name}” to Trash', trashUnavailable: 'The system Trash is unavailable', moveItem: 'Move', moveHere: 'Move here', cancelMove: 'Cancel move', pickTarget: 'Right-click a destination folder to move “{name}”', copying: 'Copying “{name}”…', moving: 'Moving “{name}”…', copied: 'Copy created · “{name}”', moved: 'Moved to {path}', retained: 'Copied only, original retained · {path}', transferFailed: 'Operation failed · {reason}', exists: 'The destination already contains that name', invalidTarget: 'Choose a different folder outside this item', missing: 'The file or folder is no longer available', denied: 'Permission denied', busy: 'Another transfer is in progress', fullDisk: 'Insufficient disk space',
     previewLoading: 'Loading preview…', previewError: 'Preview unavailable. Open the original for details.', previewLarge: 'Preview limit · {size} MB', previewEmpty: 'No previewable content', clipped: 'Showing an excerpt', pageOf: 'Page {page} of {total}', prevPage: 'Previous page', nextPage: 'Next page', sheetLabel: 'Worksheet', openOriginal: 'Open original',
-    appTitle: 'FolderTree Viewer', cancelScopeSearch: 'Cancel scoped search', searchCurrentTab: 'Search current tab…', clearSearch: 'Clear search',
-    openFolder: 'Open Folder', openFolderTitle: 'Open folder in a new tab (Ctrl+O)', expandAll: 'Expand all', collapseAll: 'Collapse all', fitWindow: 'Fit to window (center)',
-    refreshTitle: 'Left click: refresh now · Right click: auto-refresh settings', autoRefreshTitle: 'Auto-refresh (current folder only)', off: 'Off', every10s: 'Every 10 seconds', every1m: 'Every 1 minute', every5m: 'Every 5 minutes', every10m: 'Every 10 minutes', every30m: 'Every 30 minutes',
-    layoutShape: 'Layout shape', layoutH: 'Horizontal', layoutV: 'Vertical', layoutRadial: 'Radial', layoutHDesc: 'Expands left to right, ideal for wide screens', layoutVDesc: 'Expands top to bottom, making hierarchy clear', layoutRadialDesc: 'Spreads outward from the center for big-picture views',
+    playLogo: 'Play FolderTree animation', appTitle: 'FolderTree Viewer', cancelScopeSearch: 'Cancel scoped search', searchCurrentTab: 'Search current tab…', clearSearch: 'Clear search',
+    openFolder: 'Open Folder', openFolderTitle: 'Open folder in a new tab', expandAll: 'Expand all', collapseAll: 'Collapse all', fitWindow: 'Fit to window', fitHint: 'Scale and center the entire tree.',
+    refreshTitle: 'Refresh now', refreshHint: 'Right-click to set the refresh interval.', autoRefreshTitle: 'Auto-refresh (current folder only)', off: 'Off', every10s: 'Every 10 seconds', every1m: 'Every 1 minute', every5m: 'Every 5 minutes', every10m: 'Every 10 minutes', every30m: 'Every 30 minutes',
+    layoutShape: 'Layout shape', layoutH: 'Horizontal', layoutV: 'Vertical', layoutRadial: 'Radial', layoutHDesc: 'Expands left to right, ideal for wide screens', layoutVDesc: 'Grows upward from the root folder', layoutRadialDesc: 'Spreads outward from the center for big-picture views',
     export: 'Export', exportTxt: 'Export as text tree (.txt)', exportMd: 'Export as Markdown (.md)', exportHtml: 'Export as webpage (.html)', exportJson: 'Export as JSON (.json)', copyTextTree: 'Copy text tree to clipboard',
-    toggleHidden: 'Show/hide hidden files', switchLanguage: 'Switch language', toggleTheme: 'Toggle light/dark theme', minimize: 'Minimize', maximize: 'Maximize', close: 'Close',
-    emptyTitle: 'Drag in or open a folder', emptySub: 'Generate a zoomable mind-map folder tree', emptyHint: 'You can also drag a folder here · one folder per tab', scanning: 'Scanning…', zoomOut: 'Zoom out', zoomIn: 'Zoom in', hintBar: 'Wheel to zoom · Drag to pan · Right-click menu (lock/copy path, etc.) · Double-click to expand/open · Drag the card edge to widen · Hover 1.5 seconds for a preview · Esc clears all locks', ready: 'Ready', dropOverlay: 'Release — open this folder in a new tab', hiddenOn: '✓ Hidden files shown', hiddenOff: '✓ Hidden files hidden',
+    toggleTheme: 'Toggle light/dark theme', minimize: 'Minimize', maximize: 'Maximize', restoreWindow: 'Restore', close: 'Close',
+    emptyTitle: 'Drag in or open a folder', emptySub: 'Generate a zoomable mind-map folder tree', emptyHint: 'You can also drag a folder here · one folder per tab', scanning: 'Scanning…', zoomOut: 'Zoom out', zoomIn: 'Zoom in', hintBar: 'Wheel to zoom · Drag to pan · Right-click menu (lock/copy path, etc.) · Double-click to expand/open · Drag the card edge to widen · Hover 1.2 seconds for a preview · Esc clears all locks', ready: 'Ready', dropOverlay: 'Release — open this folder in a new tab', hiddenOn: '✓ Hidden files shown', hiddenOff: '✓ Hidden files hidden',
     folder: 'Folder', file: 'File', typedFile: '{ext} file', newTab: 'New tab', closeTabTitle: 'Close', blankTabTitle: 'Blank tab', addTabTitle: 'New tab',
-    refreshing: 'Refreshing…', refreshFailed: 'Refresh failed: {error}', refreshed: '✓ Refreshed', standardLayout: 'Position is already in the standard layout', resetPositionDone: '✓ Position reset', scanLimitFallback: 'This folder is too large to load safely. FolderTree stopped scanning at {limit} items. Please choose a smaller folder, narrow the directory, or raise the scan limit carefully.',
-    scanLimitTitle: 'Scan item limit', scanLimitMenuTitle: 'Scan item limit', customLimit: 'Custom…', applyLimit: 'Apply', customLimitPrompt: 'Enter the maximum number of items to scan (1–1,000,000):', invalidLimit: 'Enter a whole number between 1 and 1,000,000.', highLimitWarning: 'Scanning more than 100,000 items may use more memory and make the app slower. Continue with {limit} items?', scanLimitSet: '✓ Scan limit set to {limit} items',
+    refreshing: 'Refreshing…', refreshFailed: 'Refresh failed: {error}', refreshed: 'Refreshed', standardLayout: 'Position is already in the standard layout', resetPositionDone: 'Position reset',
+    scanLimitTitle: 'Scan item limit', applyLimit: 'Apply', invalidLimit: 'Enter a whole number between 1 and 1,000,000.', scanLimitSet: '✓ Scan limit set to {limit} items',
     emptyCannotRead: 'Cannot read this folder ({error})', cannotRead: 'Cannot read: {error}', stats: '{dirs} folders · {files} files · {size} total · {nodes} items', matches: '{count} matches', noMatches: 'No matches', matchPos: '{index}/{total} matches',
-    gripTitle: 'Drag to resize the card and show the full name', copyFullPath: 'Copy full path', copyName: 'Copy name', unlockPath: 'Unlock path', lockPath: 'Lock path and highlight', resetPosition: 'Reset position', searchUnderFolder: 'Search within this folder', openFolderSystem: 'Open folder with system', openSystem: 'Open with system', showInFolder: 'Show in file manager', expandChildren: 'Expand all children', collapseChildren: 'Collapse all children',
+    gripTitle: 'Drag to resize the card and show the full name', copyFullPath: 'Copy full path', copyName: 'Copy name', unlockPath: 'Unlock path', lockPath: 'Lock path and highlight', resetPosition: 'Reset position', searchUnderFolder: 'Search within this folder', openFolderSystem: 'Open folder', openSystem: 'Open file', showInFolder: 'Show in file manager', expandChildren: 'Expand all children', collapseChildren: 'Collapse all children',
     closeOtherTabs: 'Close other tabs', closeRightTabs: 'Close tabs to the right', newBlankTab: 'New blank tab', reload: 'Reload', copyFolderPath: 'Copy folder path', searchInScope: 'Search in “{name}”…',
     type: 'Type', contains: 'Contains', containsValue: '{dirs} folders / {files} files', totalSize: 'Total size', size: 'Size', modifiedAt: 'Modified',
-    htmlItems: '{count} items', htmlTitleSuffix: 'Folder Tree', htmlMeta: '{dirs} folders · {files} files · {size} total · Generated at {date}', copiedTree: '✓ Text tree copied to clipboard', exported: '✓ Exported: {path}', treeSuffix: '_tree',
+    htmlItems: '{count} items', htmlTitleSuffix: 'Folder Tree', htmlMeta: '{dirs} folders · {files} files · {size} total · Generated at {date}', copiedTree: 'Text tree copied to clipboard', exported: 'Exported · {path}', treeSuffix: '_tree',
   },
   zh: {
+    undo: '撤销', redo: '重做', clearLocks: '清除路径锁定', moveCard: '移动卡片', resizeCard: '调整宽度',
+    undoing: '正在撤销{action} · {name}', redoing: '正在重做{action} · {name}', undone: '已撤销{action} · {name}', redone: '已重做{action} · {name}',
+    historyChanged: '文件或目录已发生变化，已停止操作，保留现有内容。', historyGone: '此操作的历史记录已失效。',
+    viewHistoryMissing: '项目已不存在，已跳过这一步视图调整。',
+    historyMissing: '找不到对应项目或原目录，请检查文件位置和系统回收站。',
+    historyFailed: '没有完成这次操作，请检查文件夹后重试。', historyRefresh: '文件操作已完成，已重新刷新视图。',
+    historyUnavailable: '操作已完成，无法自动回退。', manualTrash: '此项目需从系统回收站手动还原。',
+    systemTitle: '系统', launchAtLogin: '开机自启', loginHint: '登录系统后自动打开 FolderTree。',
+    hardwareAcceleration: '硬件加速', gpuHint: '使用可用的图形处理器渲染，重启软件后生效。', restartNeeded: '已保存，重启 FolderTree 后生效。',
+    loginUnavailable: '当前系统无法设置开机自启。', desktopError: '系统设置未能保存，请稍后重试。',
+    reduceMotion: '减少动态效果', motionHint: '简化删除、移动、缩放等动画。',
+    hoverPreview: '悬浮预览', hoverHint: '鼠标停留 1.2 秒后预览文件。', fileDisplay: '浏览',
+    scanStopped: '已达到扫描上限', scanExplanation: '这个文件夹中的文件和子文件夹超过了 {limit} 项。',
+    scanAdvice: '调高上限后会自动重新扫描，无需再次拖入。', scanMax: '已超过可设置的最高上限 {max} 项，请选择较小的子文件夹。',
+    adjustLimit: '调整扫描上限', pickSmaller: '选择其他文件夹', applyAndRetry: '应用并重新扫描',
+    scanCurrent: '每次扫描最多读取 {limit} 项，包括文件和子文件夹。', scanRetry: '本次扫描超过 {limit} 项。请调高上限，应用后将自动重试。',
+    scanIncrease: '此文件夹至少有 {limit} 项，请调高上限或选择较小的文件夹。', memoryWarning: '提高上限可能增加内存占用和扫描时间。',
+    closeTabAction: '关闭当前标签', settings: '设置', general: '常规', appearance: '外观', daylight: '白天', night: '夜间', automatic: '自动',
+    themeHint: '自动模式按本机时间切换，07:00 进入白天，19:00 进入夜间。',
+    language: '界面语言', filesSettings: '文件与扫描', showHidden: '显示隐藏文件', limitHint: '默认 500,000 项，可设置为 1 至 1,000,000 之间的整数。',
+    editKeys: '自定义快捷键', resetKeys: '恢复默认', alternateRefresh: '刷新（备用）', switchLayout: '打开布局菜单',
+    previousMatch: '上一个搜索结果', notBound: '未设置', pressKey: '请按下快捷键…',
+    shortcutHint: '点击要修改的操作，再按下新的快捷键。', listenHint: '按 Esc 取消，按退格键清除当前快捷键。',
+    invalidKey: '请使用组合键或功能键，避开系统和文本编辑快捷键。', conflictKey: '{key} 已用于「{name}」，请换一个组合。',
+    savedKeys: '已保存快捷键', resetKeysDone: '已恢复默认快捷键',
     helpTitle: '快捷键', searchAction: '搜索当前标签', nextMatch: '下一个搜索结果', cancelAction: '清除选择', pointerHelp: '滚轮缩放，拖动画布平移。拖动卡片右边缘可调整宽度。', pathCopied: '已复制文件夹路径',
-    renameItem: '重命名', confirmRename: '保存名称（回车）', cancelRename: '取消（Esc）', renamed: '已重命名为「{name}」',
+    renameItem: '重命名', confirmRename: '保存名称', cancelRename: '取消', renamed: '已重命名为「{name}」',
+    nameCopied: '已复制名称', fullPathCopied: '已复制完整路径', copyFailed: '复制到剪贴板失败',
+    moveCancelled: '已取消移动', copyingTree: '正在复制文本树…', exporting: '正在导出「{name}」…',
+    exportFailed: '导出失败 · {reason}', exportCancelled: '已取消导出',
     invalidName: '请输入有效的文件或文件夹名称。', longName: '名称过长，请缩短后重试。', renameFailed: '重命名失败，请重试。',
-    duplicate: '在此创建副本', copyHint: '（复制）', trashItem: '删除', trashHint: '移到回收站', trashing: '正在将「{name}」移到回收站…', trashed: '「{name}」已移到回收站', trashUnavailable: '系统回收站不可用', moveItem: '移动…', moveHere: '移动到这里', cancelMove: '取消移动', pickTarget: '正在选择「{name}」的目标 · 请右键目标文件夹', copying: '正在复制「{name}」…', moving: '正在移动「{name}」…', copied: '已创建「{name}」', moved: '已移动到 {path}', retained: '已复制到 {path}，原文件仍保留', transferFailed: '操作失败 · {reason}', exists: '目标目录已有同名项目', invalidTarget: '请选择此项目以外的其他目录', missing: '文件或文件夹已不存在', denied: '没有操作权限', busy: '另一项传输正在进行', fullDisk: '磁盘空间不足',
+    copyItem: '复制', trashItem: '删除', trashHint: '移到回收站', trashing: '正在将「{name}」移到回收站…', trashed: '删除完成 · 已将「{name}」移到回收站', trashUnavailable: '系统回收站不可用', moveItem: '移动', moveHere: '移动到这里', cancelMove: '取消移动', pickTarget: '请右键目标文件夹，选择「移动到这里」 · {name}', copying: '正在复制「{name}」…', moving: '正在移动「{name}」…', copied: '复制完成 · {name}', moved: '移动完成 · {path}', retained: '仅完成复制，原文件仍保留 · {path}', transferFailed: '操作失败 · {reason}', exists: '目标目录已有同名项目', invalidTarget: '请选择此项目以外的其他目录', missing: '文件或文件夹已不存在', denied: '没有操作权限', busy: '另一项传输正在进行', fullDisk: '磁盘空间不足',
     previewLoading: '正在加载预览…', previewError: '暂时无法预览，可打开原文件查看', previewLarge: '超过 {size} MB 预览上限', previewEmpty: '没有可预览的内容', clipped: '仅显示部分内容', pageOf: '第 {page} 页 / 共 {total} 页', prevPage: '上一页', nextPage: '下一页', sheetLabel: '工作表', openOriginal: '打开原文件',
-    appTitle: '文件夹树查看器', cancelScopeSearch: '取消范围搜索', searchCurrentTab: '搜索当前标签…', clearSearch: '清除搜索',
-    openFolder: '打开文件夹', openFolderTitle: '新标签打开文件夹 (Ctrl+O)', expandAll: '全部展开', collapseAll: '全部折叠', fitWindow: '适应窗口 (居中)',
-    refreshTitle: '左键：立即刷新 · 右键：自动刷新设置', autoRefreshTitle: '自动刷新（仅当前文件夹）', off: '关闭', every10s: '每 10 秒', every1m: '每 1 分钟', every5m: '每 5 分钟', every10m: '每 10 分钟', every30m: '每 30 分钟',
-    layoutShape: '布局形状', layoutH: '横向树', layoutV: '纵向树', layoutRadial: '放射图', layoutHDesc: '从左到右展开，适合宽屏浏览', layoutVDesc: '从上到下展开，层级更直观', layoutRadialDesc: '中心向外扩散，适合总览大目录',
+    playLogo: '播放 FolderTree 动画', appTitle: '文件夹树查看器', cancelScopeSearch: '取消范围搜索', searchCurrentTab: '搜索当前标签…', clearSearch: '清除搜索',
+    openFolder: '打开文件夹', openFolderTitle: '新标签打开文件夹', expandAll: '全部展开', collapseAll: '全部折叠', fitWindow: '适应窗口', fitHint: '缩放并居中显示整棵树',
+    refreshTitle: '立即刷新', refreshHint: '右键设置自动刷新间隔', autoRefreshTitle: '自动刷新（仅当前文件夹）', off: '关闭', every10s: '每 10 秒', every1m: '每 1 分钟', every5m: '每 5 分钟', every10m: '每 10 分钟', every30m: '每 30 分钟',
+    layoutShape: '布局形状', layoutH: '横向树', layoutV: '纵向树', layoutRadial: '放射图', layoutHDesc: '从左到右展开，适合宽屏浏览', layoutVDesc: '从根目录向上展开，枝叶逐层生长', layoutRadialDesc: '中心向外扩散，适合总览大目录',
     export: '导出', exportTxt: '导出为文本树 (.txt)', exportMd: '导出为 Markdown (.md)', exportHtml: '导出为网页 (.html)', exportJson: '导出为 JSON (.json)', copyTextTree: '复制文本树到剪贴板',
-    toggleHidden: '显示/隐藏 隐藏文件', switchLanguage: '切换语言', toggleTheme: '切换 亮色/暗色', minimize: '最小化', maximize: '最大化', close: '关闭',
-    emptyTitle: '拖入或打开一个文件夹', emptySub: '生成可缩放的思维导图式目录', emptyHint: '也可以直接把文件夹拖到这里 · 每个文件夹一个标签页', scanning: '正在扫描…', zoomOut: '缩小', zoomIn: '放大', hintBar: '滚轮缩放 · 拖拽平移 · 右键菜单(锁定/复制路径等) · 双击展开/打开 · 拖卡片右侧加宽 · 悬停 1.5 秒看预览 · Esc 清除全部锁定', ready: '就绪', dropOverlay: '松开 — 新标签打开此文件夹', hiddenOn: '✓ 已显示隐藏文件', hiddenOff: '✓ 已隐藏隐藏文件',
+    toggleTheme: '切换 亮色/暗色', minimize: '最小化', maximize: '最大化', restoreWindow: '还原', close: '关闭',
+    emptyTitle: '拖入或打开一个文件夹', emptySub: '生成可缩放的思维导图式目录', emptyHint: '也可以直接把文件夹拖到这里 · 每个文件夹一个标签页', scanning: '正在扫描…', zoomOut: '缩小', zoomIn: '放大', hintBar: '滚轮缩放 · 拖拽平移 · 右键菜单(锁定/复制路径等) · 双击展开/打开 · 拖卡片右侧加宽 · 悬停 1.2 秒看预览 · Esc 清除全部锁定', ready: '就绪', dropOverlay: '松开 — 新标签打开此文件夹', hiddenOn: '✓ 已显示隐藏文件', hiddenOff: '✓ 已隐藏隐藏文件',
     folder: '文件夹', file: '文件', typedFile: '{ext} 文件', newTab: '新标签', closeTabTitle: '关闭', blankTabTitle: '空白标签', addTabTitle: '新建标签页',
-    refreshing: '正在刷新…', refreshFailed: '刷新失败：{error}', refreshed: '✓ 已刷新', standardLayout: '位置已是标准布局', resetPositionDone: '✓ 已重置位置', scanLimitFallback: '这个文件夹太大，无法安全加载。FolderTree 已在 {limit} 项时停止扫描。请重新拖入更小的文件夹、缩小目录范围，或谨慎提高扫描上限。',
-    scanLimitTitle: '扫描数量上限', scanLimitMenuTitle: '扫描数量上限', customLimit: '自定义…', applyLimit: '应用', customLimitPrompt: '请输入最多扫描的项目数量（1–1,000,000）：', invalidLimit: '请输入 1 到 1,000,000 之间的整数。', highLimitWarning: '扫描超过 100,000 项可能占用更多内存并让软件变慢。确定使用 {limit} 项上限吗？', scanLimitSet: '✓ 扫描上限已设为 {limit} 项',
+    refreshing: '正在刷新…', refreshFailed: '刷新失败：{error}', refreshed: '已刷新', standardLayout: '位置已是标准布局', resetPositionDone: '已重置位置',
+    scanLimitTitle: '扫描数量上限', applyLimit: '应用', invalidLimit: '请输入 1 到 1,000,000 之间的整数。', scanLimitSet: '✓ 扫描上限已设为 {limit} 项',
     emptyCannotRead: '无法读取此文件夹（{error}）', cannotRead: '无法读取：{error}', stats: '{dirs} 个文件夹 · {files} 个文件 · 共 {size} · {nodes} 项', matches: '{count} 个匹配', noMatches: '无匹配', matchPos: '{index}/{total} 个匹配',
-    gripTitle: '拖动调整卡片宽度以显示完整名称', copyFullPath: '复制完整路径', copyName: '复制名称', unlockPath: '解锁路径', lockPath: '锁定路径并高亮', resetPosition: '重置位置', searchUnderFolder: '在此文件夹下搜索', openFolderSystem: '用系统打开文件夹', openSystem: '用系统打开', showInFolder: '在文件管理器中显示', expandChildren: '展开全部子级', collapseChildren: '折叠全部子级',
+    gripTitle: '拖动调整卡片宽度以显示完整名称', copyFullPath: '复制完整路径', copyName: '复制名称', unlockPath: '解锁路径', lockPath: '锁定路径并高亮', resetPosition: '重置位置', searchUnderFolder: '在此文件夹下搜索', openFolderSystem: '打开该文件夹', openSystem: '打开该文件', showInFolder: '在文件管理器中显示', expandChildren: '展开全部子级', collapseChildren: '折叠全部子级',
     closeOtherTabs: '关闭其他标签', closeRightTabs: '关闭右侧标签', newBlankTab: '新建空白标签', reload: '重新加载', copyFolderPath: '复制文件夹路径', searchInScope: '在「{name}」下搜索…',
     type: '类型', contains: '包含', containsValue: '{dirs} 文件夹 / {files} 文件', totalSize: '总大小', size: '大小', modifiedAt: '修改于',
-    htmlItems: '{count} 项', htmlTitleSuffix: '目录树', htmlMeta: '{dirs} 个文件夹 · {files} 个文件 · 共 {size} · 生成于 {date}', copiedTree: '✓ 已复制文本树到剪贴板', exported: '✓ 已导出：{path}', treeSuffix: '_树',
+    htmlItems: '{count} 项', htmlTitleSuffix: '目录树', htmlMeta: '{dirs} 个文件夹 · {files} 个文件 · 共 {size} · 生成于 {date}', copiedTree: '已复制文本树到剪贴板', exported: '导出成功 · {path}', treeSuffix: '_树',
   },
 };
 let currentLang = 'en';
@@ -74,22 +133,23 @@ function tr(key, vars = {}) {
 function applyStaticI18n() {
   document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = tr(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-title]').forEach((el) => { el.title = tr(el.dataset.i18nTitle); if (el.matches('button')) el.ariaLabel = el.title; });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    ControlHints.set(el, tr(el.dataset.i18nTitle), el.dataset.hintInfo ? tr(el.dataset.hintInfo) : '');
+  });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
-  document.title = tr('appTitle');
-  const btn = $('btnLang'); if (btn) btn.textContent = currentLang === 'en' ? 'EN' : '中';
+  document.title = tr('appTitle') + ' · ' + $('appVersion').textContent;
+  Preferences.translate();
 }
 function setLang(lang, save = true) {
   hideTooltip();
   currentLang = lang === 'zh' ? 'zh' : 'en';
   if (save) { try { localStorage.setItem('ft-lang', currentLang); } catch (_) {} }
   applyStaticI18n();
-  if (typeof syncScanLimitMenu === 'function') syncScanLimitMenu();
   if (typeof syncLayoutPicker === 'function') syncLayoutPicker(layoutSel.value);
   if (typeof updateScopeChip === 'function') updateScopeChip(activeTab());
   if (typeof renderTabs === 'function') renderTabs();
   if (typeof render === 'function') render();
-  if (pendingMove && !operation) updateTransferText('pickTarget', { name: pendingMove.name });
+  Notices.translate();
 }
 
 /* ===== 布局常量 ===== */
@@ -101,8 +161,7 @@ const NODE_H = 34, PAD = 60;
 const LOD_CAP = 1000;               // 总览优先显示焦点、搜索匹配和目录
 const DOT_SCALE = 0.5;              // 低于此缩放级别 → 卡片转为圆点（避免文字重叠）
 const VIEW_MARGIN = 320;            // 预渲染余量(屏幕px)：视口在此范围内移动不重建 DOM
-const DEFAULT_SCAN_LIMIT = 100000;
-const HIGH_SCAN_LIMIT = 100000;
+const DEFAULT_SCAN_LIMIT = 500000;
 const MAX_SCAN_LIMIT = 1000000;
 
 /* ===== 状态 ===== */
@@ -139,22 +198,11 @@ function normalizeScanLimit(value) {
   if (!Number.isInteger(n) || n < 1 || n > MAX_SCAN_LIMIT) return null;
   return n;
 }
-function confirmHighScanLimit(value) {
-  return value <= HIGH_SCAN_LIMIT || window.confirm(tr('highLimitWarning', { limit: fmtInt(value) }));
-}
-function syncScanLimitMenu() {
-  const btn = $('btnLimit');
-  if (btn) btn.title = btn.ariaLabel = tr('scanLimitTitle') + ' · ' + fmtInt(scanLimit);
-  const menu = $('limitMenu');
-  if (menu) menu.querySelectorAll('.limit-item').forEach((it) => it.classList.toggle('active', Number(it.dataset.limit) === scanLimit));
-}
-function setScanLimit(value, save = true, announce = true) {
+function setScanLimit(value, save = true) {
   const next = normalizeScanLimit(value);
   if (!next) { window.alert(tr('invalidLimit')); return false; }
   scanLimit = next;
   if (save) { try { localStorage.setItem('ft-scan-limit', String(scanLimit)); } catch (_) {} }
-  syncScanLimitMenu();
-  if (announce) statText.textContent = tr('scanLimitSet', { limit: fmtInt(scanLimit) });
   return true;
 }
 
@@ -170,19 +218,23 @@ const ICONS = {
   exe: '⚙️', dmg: '💿', iso: '💿', db: '🗃️', sql: '🗃️',
 };
 // 有自定义图片图标的类型（renderer/icons/<key>.png）
-const ICON_FILES = new Set(['dir', 'dirOpen', 'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'json', 'xml', 'yml', 'yaml', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'mp3', 'wav', 'flac', 'm4a', 'zip', 'rar', '7z', 'gz', 'tar', 'js', 'ts', 'py', 'html', 'css', 'java', 'go', 'rs', 'sh', 'exe', 'dmg', 'iso', 'db', 'sql']);
-function iconKey(n, open) { return n.isDir ? (open ? 'dirOpen' : 'dir') : n.ext; }
+const ICON_FILES = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'json', 'xml', 'yml', 'yaml', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico', 'mp4', 'mov', 'avi', 'mkv', 'webm', 'mp3', 'wav', 'flac', 'm4a', 'zip', 'rar', '7z', 'gz', 'tar', 'js', 'ts', 'py', 'html', 'css', 'java', 'go', 'rs', 'sh', 'exe', 'dmg', 'iso', 'db', 'sql']);
+function fileIconKey(n) { return n.ext === 'markdown' ? 'md' : n.ext; }
 function iconHtml(n, open) {
   if (n.isDir) return `<span class="gicon folder-glyph" data-icon="${open ? 'folder2-open' : 'folder2'}" aria-hidden="true"></span>`;
-  const k = iconKey(n, open);
+  const k = fileIconKey(n);
   return ICON_FILES.has(k) ? `<img class="gicon" src="icons/${k}.png" draggable="false" alt="">` : `<span class="gicon">${iconFor(n, open)}</span>`;
 }
-function iconFor(n, open) { return n.isDir ? (open ? ICONS.dirOpen : ICONS.dir) : (ICONS[n.ext] || '📄'); }
+function iconFor(n, open) {
+  if (n.isDir) return open ? ICONS.dirOpen : ICONS.dir;
+  const key = fileIconKey(n);
+  return ICON_FILES.has(key) && Object.hasOwn(ICONS, key) ? ICONS[key] : '📄';
+}
 function typeLabel(n) { return n.isDir ? tr('folder') : (n.ext ? tr('typedFile', { ext: n.ext.toUpperCase() }) : tr('file')); }
 
 /* ===== 标签页 ===== */
 function newTabObj(path) {
-  return { id: ++tabSeq, path: path || null, name: path ? basename(path) : tr('newTab'), root: null, stats: null, error: null, layout: layoutSel.value, transform: null, target: null, search: '', locks: new Set(), searchScope: null, searchFocus: null, _layout: null, _rendered: [], _matches: [], _matchIdx: -1 };
+  return { id: ++tabSeq, history: { past: [], future: [] }, path: path || null, name: path ? basename(path) : tr('newTab'), root: null, stats: null, error: null, layout: layoutSel.value, transform: null, target: null, search: '', locks: new Set(), searchScope: null, searchFocus: null, _layout: null, _rendered: [], _matches: [], _matchIdx: -1 };
 }
 function newBlankTab() {
   const t = newTabObj(null);
@@ -206,36 +258,103 @@ async function openFolderDialog() {
   if (p) loadIntoTarget(p);
 }
 
-function refreshActive() {
+async function refreshActive(automatic = false) {
   const tab = activeTab();
-  if (tab?.path && !tab.loading && !panning && !nodeGesture && !operation && !renameDialog.open) return loadTab(tab);
+  if (!tab?.path || tab.loading || panning || nodeGesture || operation || renameDialog.open) return;
+  const ok = await loadTab(tab);
+  if (!automatic && activeTab() === tab) {
+    if (ok) Notices.action('refreshed');
+    else if (tab.error && !tab.limitHit) Notices.action('refreshFailed', { error: tab.error }, 'error');
+  }
+  return ok;
+}
+
+// Rebuild paths once in the renderer. Each IPC round trip also lets the UI
+// process input, animations and tab cancellation during very large scans.
+async function readTreePages(root, cancelled) {
+  const token = root?.pageToken;
+  if (!token) return;
+  delete root.pageToken;
+  const directories = [root], separator = windowsPaths ? '\\' : '/';
+  for (;;) {
+    const stop = !!cancelled?.();
+    const page = await window.api.scanPage(token, stop);
+    if (stop) return;
+    if (!page) throw new Error('EIO');
+    for (const [index, entries] of JSON.parse(page.json)) {
+      const parent = directories[index];
+      const prefix = parent.path.endsWith(separator) ? parent.path : parent.path + separator;
+      for (const entry of entries) {
+        entry.path = prefix + entry.name;
+        // Normalize during the 4K page turns so the first search won't lowercase a million names at once.
+        entry._lowerName = entry.name.toLowerCase();
+        if (entry.isDir) { entry.children = []; directories.push(entry); }
+        parent.children.push(entry);
+      }
+    }
+    if (page.done) return;
+  }
+}
+
+async function transferItem(request) {
+  const tabId = operation.tabId;
+  const owner = tabs.find(t => t.id === tabId);
+  const result = await window.api.transfer({ ...request, tabId });
+  if (result.path && !['undo', 'redo'].includes(request.action)) {
+    if (result.skippedHistory) {
+      if (!result.sourceRetained) HistoryUI.leaveTree(request.sourceTabId, request.source);
+    } else if (owner && tabs.includes(owner)) {
+      HistoryUI.record(owner, result.history);
+      if (request.action === 'trash' && !result.history) HistoryUI.leaveTree(owner.id, request.source);
+      if (!result.history && !result.sourceRetained) Notices.action(request.action === 'trash' ? 'manualTrash' : 'historyUnavailable', {}, 'warning');
+    }
+  }
+  try { await readTreePages(result.view?.entry); }
+  catch { result.view = null; } // Already committed. Fall back to a fresh scan.
+  return result;
 }
 
 async function loadTab(tab, reveal = null) {
   const serial = tab.scanSerial = (tab.scanSerial || 0) + 1;
   const options = { showHidden, maxNodes: scanLimit, tabId: tab.id };
   if (!reveal && !tab.pathChanges && tab.root?.path === tab.path) options.knownSignature = tab.signature;
-  const initial = !tab.root, dirty = tab.dirty;
+  const initial = !tab.root, dirty = tab.dirty, retry = !!tab.limitHit;
   tab.loading = true;
   tab.dirty = false;
-  if (activeTab() === tab) { renderTabs(); if (initial) render(); else statText.textContent = tr('refreshing'); }
+  if (activeTab() === tab) { renderTabs(); if (initial || retry) render(); else statText.textContent = tr('refreshing'); }
   let res;
   try {
     res = await window.api.scan(tab.path, options);
-    if (initial && res.error === 'NOT_DIR' && res.parent && tab.scanSerial === serial) {
+    if (initial && res.error === 'NOT_DIR' && res.parent && tab.scanSerial === serial && tabs.includes(tab)) {
       tab.path = res.parent;
       res = await window.api.scan(tab.path, options);
     }
+    await readTreePages(res.root, () => tab.scanSerial !== serial || !tabs.includes(tab));
   } catch (err) { res = { error: err.message }; }
   if (serial !== tab.scanSerial || !tabs.includes(tab)) return false;
+  // An in-flight request may finish after the user has changed the limit.
+  if (options.maxNodes !== scanLimit && res.error === 'SCAN_LIMIT' && scanLimit > options.maxNodes) {
+    return loadTab(tab, reveal);
+  }
+  if ((res.error === 'SCAN_LIMIT' || res.stats?.nodes > scanLimit) && scanLimit < options.maxNodes) {
+    res = { error: 'SCAN_LIMIT', limit: scanLimit, minimum: res.minimum ?? res.stats.nodes };
+  }
   if (activeTab() === tab && options.showHidden !== showHidden) return loadTab(tab, reveal);
   tab.loading = false;
+  tab.limitHit = null;
   if (res.error) {
     if (dirty) forgetScannedTree(tab);
-    tab.error = res.error === 'SCAN_LIMIT' ? tr('scanLimitFallback', { limit: fmtInt(res.limit) }) :
-      res.error === 'ENOENT' ? tr('missing') : res.error;
+    if (res.error === 'SCAN_LIMIT') {
+      tab.limitHit = { limit: res.limit, minimum: res.minimum, hidden: options.showHidden };
+      tab.error = 'SCAN_LIMIT';
+      if (activeTab() === tab) { hideTooltip(); closeCtxMenu(); closeLayoutMenu(); exportMenu.hidden = true; stopCamera(tab); }
+    } else tab.error = res.error === 'ENOENT' ? tr('missing') : res.error;
     renderTabs();
-    if (activeTab() === tab) { updateScopeChip(tab); render(); statText.textContent = tr('refreshFailed', { error: tab.error }); }
+    if (activeTab() === tab) {
+      updateScopeChip(tab);
+      render();
+      if (!tab.limitHit) statText.textContent = tr('refreshFailed', { error: tab.error });
+    }
     return false;
   }
 
@@ -245,7 +364,7 @@ async function loadTab(tab, reveal = null) {
   tab.error = null;
   if (res.unchanged) {
     renderTabs();
-    if (activeTab() === tab) showStats(tab);
+    if (activeTab() === tab) { if (retry) render(); else showStats(tab); }
     return true;
   }
   const updatedPath = path => {
@@ -274,7 +393,7 @@ async function loadTab(tab, reveal = null) {
   tab.pathChanges = null;
   tab.locks.clear();
   tab.searchScope = tab.searchFocus = null;
-  if (activeTab() === tab) hideTooltip();
+  if (activeTab() === tab) { hideTooltip(); closeCtxMenu(); }
   if (nodeGesture?.tab === tab) nodeGesture.cancel();
   discardScene(tab);
   tab._layout = null;
@@ -296,6 +415,7 @@ async function loadTab(tab, reveal = null) {
     if (n.path === reveal) arrival = n;
     n.children?.forEach(c => restore(c, n));
   })(tab.root, null);
+  restorePathLocks(tab);
   if (arrival) {
     for (let p = arrival._parent; p; p = p._parent) p._open = true;
     if (operation?.arrivalPath === arrival.path && operation.tabId === tab.id) operation.arrival = arrival;
@@ -312,27 +432,26 @@ async function loadTab(tab, reveal = null) {
 function setAllOpen(n, open) { if (!n.isDir) return; n._open = open; if (n.children) n.children.forEach((c) => setAllOpen(c, open)); }
 function resetSubtreePosition(t, n) {
   if (!t || !t._layout) return;
-  const before = new Map();
-  for (const node of t._layout.nodes) before.set(node, [node._cx, node._cy, node._w]);
-  let changed = false;
+  if (operation) return;
+  const changes = [];
   (function walk(node) {
-    if (node._dx || node._dy) { node._dx = 0; node._dy = 0; changed = true; }
+    if (node._dx || node._dy) {
+      changes.push({ path: node.path, before: { _dx: node._dx || 0, _dy: node._dy || 0 }, after: { _dx: 0, _dy: 0 } });
+      node._dx = node._dy = 0;
+    }
     if (node.children) node.children.forEach(walk);
   })(n);
-  if (!changed) { statText.textContent = tr('standardLayout'); return; }
-  relayoutTab(t, false);
-  for (const node of t._layout.nodes) {
-    const old = before.get(node);
-    if (old) { node._cx = old[0]; node._cy = old[1]; node._w = old[2]; }
-  }
-  startLayoutTween(t);
-  statText.textContent = tr('resetPositionDone');
+  if (!changes.length) { Notices.action('standardLayout', {}, 'info'); return; }
+  HistoryUI.canvas(t, n, 'reset', changes);
+  render({ relayout: true, animate: true });
+  Notices.action('resetPositionDone');
 }
 
 let warmTab = null;
 let tabAdd = null;
 
 function renderTabs() {
+  HistoryUI.sync();
   if (!tabAdd) {
     tabAdd = document.createElement('button');
     tabAdd.className = 'tab-add';
@@ -340,8 +459,8 @@ function renderTabs() {
     tabAdd.addEventListener('click', newBlankTab);
     tabbar.append(tabAdd);
   }
-  tabAdd.title = tr('addTabTitle');
-  tabAdd.setAttribute('aria-label', tabAdd.title);
+  tabAdd.dataset.hintAction = 'newTab';
+  ControlHints.set(tabAdd, tr('addTabTitle'));
   for (const t of tabs) {
     if (!t.tabEl) {
       const el = document.createElement('div');
@@ -364,19 +483,21 @@ function renderTabs() {
     el.classList.toggle('active', selected);
     el.setAttribute('aria-selected', String(selected));
     el.tabIndex = selected ? 0 : -1;
-    el.title = t.path || tr('blankTabTitle');
+    ControlHints.set(el, t.path ? t.name : tr('blankTabTitle'), t.path || '');
     el.children[0].dataset.icon = t.error ? 'exclamation-circle' : t.path ? 'folder2' : 'files';
     const title = t.path ? t.name : tr('newTab');
     if (el.children[1].textContent !== title) el.children[1].textContent = title;
-    el.children[2].title = el.children[2].ariaLabel = tr('closeTabTitle');
+    const close = el.children[2];
+    close.dataset.hintAction = selected ? 'closeTab' : '';
+    ControlHints.set(close, tr('closeTabTitle'));
   }
 }
 
 function stopLayoutTween(tab) {
   if (!tab?._lraf) return false;
   cancelAnimationFrame(tab._lraf);
-  for (const n of tab._layout?.nodes || []) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
-  tab._lraf = null;
+  for (const n of tab._tweenNodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
+  tab._lraf = tab._tweenNodes = null;
   return true;
 }
 function discardScene(tab) {
@@ -413,6 +534,7 @@ function attachSurface(t) {
 
 function switchTab(id) {
   if (id === activeId) return;
+  layoutFade?.cancel();
   if (renameDialog.open && !operation) closeRename();
   const prev = activeTab();
   Branch.stop();
@@ -433,7 +555,7 @@ function switchTab(id) {
   }
   hideTooltip();
   closeCtxMenu(); closeLayoutMenu(); setHelp(false);
-  autoMenu.hidden = limitMenu.hidden = exportMenu.hidden = true;
+  exportMenu.hidden = true;
   panning = false;
   viewport.classList.remove('panning');
   if (panFrame) { cancelAnimationFrame(panFrame); panFrame = null; }
@@ -448,10 +570,14 @@ function switchTab(id) {
   updateScopeChip(t);
   render({ resume });
   if (t?.searchWaiting) { t.searchWaiting = false; applyQuery(t); }
-  if (t?.path && !t.loading && (!t.root || t.dirty || t.hiddenSetting !== showHidden)) loadTab(t);
+  // A blocked tab should not restart a large scan on every tab switch.
+  const blocked = t?.limitHit;
+  const needsScan = blocked ? scanLimit > blocked.limit || showHidden !== blocked.hidden : !t?.root || t.hiddenSetting !== showHidden;
+  if (t?.path && !t.loading && (t.dirty || needsScan)) loadTab(t);
 }
 function removeTab(t) {
-  if (t.loading) window.api.cancelScan(t.id);
+  HistoryUI.clearTab(t);
+  if (t.path) window.api.releaseTab(t.id);
   if (nodeGesture?.tab === t) nodeGesture.cancel();
   if (pendingMove?.tabId === t.id && !operation) finishMove();
   if (warmTab === t) warmTab = null;
@@ -513,36 +639,6 @@ function fullCardWidth(n) {
   const badge = (n.isDir && (n.fileCount || n.dirCount)) ? 36 : 0;
   return Math.ceil(34 + tw + badge + 26);   // 图标+间隙 + 文字 + 角标 + 内边距/手柄
 }
-// 碰撞避让（作用于目标坐标 _tx/_ty/_tw）：沿最小重叠轴把重叠卡片推进空隙（根固定）
-function relaxOverlap(nodes) {
-  const GAPX = 12, GAPY = 10, CELL = 220, ITER = nodes.length > 900 ? 6 : 28;
-  for (let it = 0; it < ITER; it++) {
-    const grid = new Map();
-    for (const n of nodes) {
-      const gx = Math.floor(n._tx / CELL), gy = Math.floor(n._ty / CELL);
-      const k = gx + ',' + gy; let arr = grid.get(k); if (!arr) grid.set(k, arr = []); arr.push(n);
-    }
-    let moved = false;
-    for (const a of nodes) {
-      const gx = Math.floor(a._tx / CELL), gy = Math.floor(a._ty / CELL);
-      for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) {
-        const arr = grid.get((gx + ix) + ',' + (gy + iy)); if (!arr) continue;
-        for (const b of arr) {
-          if (b._seq <= a._seq) continue;
-          const dx = b._tx - a._tx, dy = b._ty - a._ty;
-          const ox = (a._tw + b._tw) / 2 + GAPX - Math.abs(dx);
-          const oy = (NODE_H + GAPY) - Math.abs(dy);
-          if (ox > 0.2 && oy > 0.2) {
-            moved = true;
-            if (ox < oy) { const p = ox / 2 * (dx >= 0 ? 1 : -1); if (a._depth) a._tx -= p; if (b._depth) b._tx += p; }
-            else { const p = oy / 2 * (dy >= 0 ? 1 : -1); if (a._depth) a._ty -= p; if (b._depth) b._ty += p; }
-          }
-        }
-      }
-    }
-    if (!moved) break;
-  }
-}
 // 把单个被拖卡片解决到空隙（只移动它，其他不动）；写回 _dx/_dy 使其位置持久
 function resolveDragged(n, nodes) {
   const near = nodes.filter((b) => b !== n && Math.abs(b._tx - n._tx) < 700 + (n._tw + b._tw) / 2 && Math.abs(b._ty - n._ty) < 400);
@@ -558,61 +654,23 @@ function resolveDragged(n, nodes) {
   }
   n._dx = n._tx - n._bx; n._dy = n._ty - n._by;
 }
-// 计算目标布局：写入 _tx/_ty/_tw（目标），_bx/_by（未拖动的基准），叠加用户拖动 _dx/_dy
-function computeLayout(root, mode, searchOpen) {
-  const nodes = []; let leaf = 0, maxDepth = 0;
-  (function assign(n, depth, parent) {
-    n._depth = depth; n._parent = parent; n._tw = nodeWidth(n);
-    if (depth > maxDepth) maxDepth = depth;
-    n._seq = nodes.length; nodes.push(n);
-    const kids = (n.isDir && (n._open || searchOpen?.has(n)) && n.children?.length) ? n.children : null;
-    n._kids = kids || [];
-    if (!kids) { n._order = leaf++; }
-    else { for (const k of kids) assign(k, depth + 1, n); n._order = (kids[0]._order + kids[kids.length - 1]._order) / 2; }
-  })(root, 0, null);
-  const total = Math.max(1, leaf);
-
-  if (mode === 'h') {
-    const maxW = []; for (const n of nodes) maxW[n._depth] = Math.max(maxW[n._depth] || 0, n._tw);
-    const colX = [0]; for (let d = 1; d <= maxDepth; d++) colX[d] = colX[d - 1] + (maxW[d - 1] || 0) + HGAPX;
-    for (const n of nodes) { n._tx = colX[n._depth] + n._tw / 2; n._ty = n._order * VGAP; }
-  } else if (mode === 'v') {
-    let cur = 0;
-    (function place(n) {
-      if (!n._kids.length) { n._tx = cur + n._tw / 2; cur += n._tw + HGAPX; }
-      else { for (const k of n._kids) place(k); n._tx = (n._kids[0]._tx + n._kids[n._kids.length - 1]._tx) / 2; }
-      n._ty = n._depth * VLEVEL;
-    })(root);
-  } else { // radial
-    let ringStep = RING; const needR = (total * MIN_ARC) / (2 * Math.PI); ringStep = Math.max(RING, needR / Math.max(1, maxDepth));
-    for (const n of nodes) {
-      const ang = (n._order / total) * Math.PI * 2;
-      const j = Math.sin(n._order * 12.9898 + n._depth * 78.233) * 43758.5453; const fr = j - Math.floor(j);
-      const r = n._depth === 0 ? 0 : n._depth * ringStep * (0.8 + fr * 0.4);
-      n._tx = Math.cos(ang) * r; n._ty = Math.sin(ang) * r;
-    }
-    if (nodes.length <= 4000) relaxOverlap(nodes);
-  }
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-  for (const n of nodes) { minX = Math.min(minX, n._tx - n._tw / 2); maxX = Math.max(maxX, n._tx + n._tw / 2); minY = Math.min(minY, n._ty); maxY = Math.max(maxY, n._ty); }
-  const offX = PAD - minX, offY = PAD - minY + 30;
-  for (const n of nodes) { n._tx += offX; n._ty += offY; n._bx = n._tx; n._by = n._ty; if (n._dx) n._tx += n._dx; if (n._dy) n._ty += n._dy; }
-  const layout = { nodes, w: (maxX - minX) + PAD * 2, h: (maxY - minY) + 60 + PAD * 2 };
-  if (nodes.length > 4000) {
-    layout.viewAxis = layout.w > layout.h ? '_tx' : '_ty';
-    layout.viewPadding = layout.viewAxis === '_tx' ? nodes.reduce((w, n) => Math.max(w, n._tw / 2), 0) : NODE_H / 2;
-    layout.viewOrder = nodes.slice().sort((a, b) => a[layout.viewAxis] - b[layout.viewAxis]);
-  }
-  updateBounds(layout);
-  return layout;
-}
 function relayoutTab(t, animate, positions) {
-  t._layout = computeLayout(t.root, t.layout, t.searchState?.open);
-  const nodes = t._layout.nodes;
-  if (positions?.size && nodes.length <= 4000) {
+  if (nodeGesture?.tab === t) nodeGesture.cancel();
+  if (t._lraf) cancelAnimationFrame(t._lraf);
+  t._lraf = t._tweenNodes = null;
+  const plan = TreeLayout.prepare(t.root, t.searchState?.open);
+  const layout = t._layout = TreeLayout.project(plan, t.layout);
+  const nodes = layout.nodes;
+  if (layout.dense) {
+    t._prevNodes = null;
+    TreeLayout.resolve(layout, t.root);
+    return;
+  }
+  for (const n of nodes) TreeLayout.sync(layout, n);
+  if (positions?.size) {
     for (const n of nodes) [n._cx, n._cy, n._w] = positions.get(n.path) || [n._tx, n._ty, n._tw];
     startLayoutTween(t);
-  } else if (animate && !reducedMotion.matches && t._prevNodes && nodes.length <= 4000) {
+  } else if (animate && !reducedMotion.matches && t._prevNodes) {
     // A wide expansion can have thousands of children sharing the same origin.
     // Animate only arrivals that will still be visible in the buffered viewport.
     const rect = worldRect(t.transform);
@@ -628,27 +686,28 @@ function relayoutTab(t, animate, positions) {
     startLayoutTween(t);
   } else {
     for (const n of nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
-    if (t._lraf) { cancelAnimationFrame(t._lraf); t._lraf = null; }
   }
   t._prevNodes = new Set(nodes);
 }
 // 布局补间：显示坐标 _cx/_cy/_w 平滑逼近目标；每帧只更新已有元素的位置(不重建 DOM) + 刷新连线
 function startLayoutTween(t, moving = null) {
   const candidates = moving || t._layout.nodes;
+  if (t._lraf) cancelAnimationFrame(t._lraf);
+  t._lraf = t._tweenNodes = null;
   if (reducedMotion.matches || candidates.length > 4000) {
     for (const n of candidates) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; }
     render();
     return;
   }
-  if (t._lraf) cancelAnimationFrame(t._lraf);
   const layout = t._layout;
   const nodes = candidates.filter(n => n._cx !== n._tx || n._cy !== n._ty || n._w !== n._tw);
-  if (!nodes.length) { t._lraf = null; refreshEdges(t); return; }
+  if (!nodes.length) { refreshEdges(t); return; }
+  t._tweenNodes = nodes;
   for (const n of nodes) { n._sx = n._cx; n._sy = n._cy; n._sw = n._w; }
   const movingNodes = new Set(nodes);
   const t0 = performance.now(), D = 300, ease = (x) => 1 - Math.pow(1 - x, 3);
   const step = (now) => {
-    if (activeTab() !== t || t._layout !== layout) { t._lraf = null; return; }
+    if (activeTab() !== t || t._layout !== layout) { t._lraf = t._tweenNodes = null; return; }
     const k = ease(clamp((now - t0) / D, 0, 1));
     for (const n of nodes) { n._cx = n._sx + (n._tx - n._sx) * k; n._cy = n._sy + (n._ty - n._sy) * k; n._w = n._sw + (n._tw - n._sw) * k; }
     for (const n of nodes) {
@@ -658,14 +717,10 @@ function startLayoutTween(t, moving = null) {
     }
     refreshEdges(t, true, movingNodes);
     if (k < 1) t._lraf = requestAnimationFrame(step);
-    else { for (const n of nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; } t._lraf = null; renderScene(); }
+    else { for (const n of nodes) { n._cx = n._tx; n._cy = n._ty; n._w = n._tw; } t._lraf = t._tweenNodes = null; renderScene(); }
   };
   t._lraf = requestAnimationFrame(step);
 }
-// n 是否严格位于 anc 之下（anc 是 n 的祖先）
-function isUnder(n, anc) { let c = n._parent; while (c) { if (c === anc) return true; c = c._parent; } return false; }
-// n 是否在任一锁定节点的"血缘"内（祖先链 / 自身 / 后代）
-function inLineage(t, n) { for (const f of t.locks) { if (n === f || isUnder(n, f) || isUnder(f, n)) return true; } return false; }
 
 /* ===== 视口裁剪渲染 ===== */
 function worldRect(tr, marginPx) {
@@ -717,7 +772,7 @@ function finishMovingBranches(t) {
   refreshEdges(t);
 }
 function branchState(n) {
-  if (concealed(n)) return n.path === operation.source ? 'stump' : 'hidden';
+  if (concealed(n)) return operation.action !== 'restore' && n.path === operation.source ? 'stump' : 'hidden';
   if ((pendingMove?.cut && n.path === pendingMove.source) || n.path === operation?.cutPath) return 'cut';
 }
 function edgePath(p, c, t) { return Branch.edge(t, p, c, branchState(c)); }
@@ -731,12 +786,7 @@ function buildNodeEl(t, n, reuse, compact = t.builtScale < .15) {
   const opened = n._open || t.searchState?.open.has(n);
   if (n.isDir && n.children?.length && !opened) cls += ' collapsed';
   const searching = !!t.search;
-  const locksActive = t.locks && t.locks.size;
-  if (searching && n._isMatch) cls += ' match';
-  let dim = false;
-  if (searching && !n._isMatch) dim = true;
-  if (locksActive && !inLineage(t, n)) dim = true;   // 锁定时，不在血缘内的节点透明
-  if (dim) cls += ' dim';
+  if (searching) cls += n._isMatch ? ' match' : ' dim';
   if (n._parent && n.path === markedSource()) cls += ' move-source';
   if (concealed(n)) cls += ' branch-hidden';
   el.className = cls;
@@ -774,8 +824,8 @@ let nodeGesture = null;
 function trackNodeGesture(tab, move, finish) {
   nodeGesture?.cancel();
   stopCamera(tab);
-  const layout = tab._layout, interrupted = !!tab._lraf;
-  if (interrupted) { cancelAnimationFrame(tab._lraf); tab._lraf = null; }
+  const layout = tab._layout, interrupted = tab._tweenNodes;
+  if (interrupted) { cancelAnimationFrame(tab._lraf); tab._lraf = tab._tweenNodes = null; }
   let frame = null, latest = null;
   const flush = () => { frame = null; if (latest) move(latest); latest = null; };
   const onMove = e => { latest = e; if (!frame) frame = requestAnimationFrame(flush); };
@@ -787,7 +837,7 @@ function trackNodeGesture(tab, move, finish) {
     if (!cancelled) flush();
     nodeGesture = null;
     finish(cancelled, interrupted);
-    if (interrupted && activeTab() === tab && layout === tab._layout && !tab._lraf) startLayoutTween(tab);
+    if (interrupted && activeTab() === tab && layout === tab._layout && !tab._lraf) startLayoutTween(tab, interrupted);
   };
   const up = event => { latest = event; end(false); };
   const cancel = () => end(true);
@@ -800,7 +850,7 @@ function trackNodeGesture(tab, move, finish) {
 function bindResize(t, el, n) {
   const grip = el.querySelector('.grip'); if (!grip) return;
   grip.addEventListener('mousedown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || operation) return;
     e.stopPropagation(); e.preventDefault();
     const startX = e.clientX, startW = n._w, oldW = n._userW, scale = t.transform.scale;
     let moved = false;
@@ -818,76 +868,76 @@ function bindResize(t, el, n) {
       if (!moved) return;
       if (cancelled) { n._userW = oldW; n._w = startW; el.style.width = startW + 'px'; }
       finishMovingBranches(t);
-      if (!cancelled) render({ relayout: true, animate: true });   // 拖动结束：邻居平滑让位
+      if (!cancelled) {
+        if (n._userW !== oldW) HistoryUI.canvas(t, n, 'width', [{ path: n.path, before: { _userW: oldW }, after: { _userW: n._userW } }]);
+        render({ relayout: true, animate: true });
+      }
     };
     trackNodeGesture(t, onMove, onUp);
   });
   // 双击手柄：弹性拉到能看全文件名的适配宽度（再双击则恢复默认）
   grip.addEventListener('dblclick', (e) => {
     e.stopPropagation();
-    const full = clamp(fullCardWidth(n), CARD_DEFAULT, 2000);
+    if (operation) return;
+    const oldW = n._userW, full = clamp(fullCardWidth(n), CARD_DEFAULT, 2000);
     n._userW = (n._userW && Math.abs(n._userW - full) < 2) ? null : full;
-    render({ relayout: true, animate: true });   // 宽度弹性过渡
+    HistoryUI.canvas(t, n, 'width', [{ path: n.path, before: { _userW: oldW }, after: { _userW: n._userW } }]);
+    render({ relayout: true, animate: true });
   });
 }
 function visibleCards(t, rect) {
-  const layout = t._layout, order = layout.viewOrder;
-  const nodes = order || layout.nodes;
-  let begin = 0, end = nodes.length;
-  if (order) {
-    const axis = layout.viewAxis, horizontal = axis === '_tx';
-    const low = (horizontal ? rect.l : rect.t) - layout.viewPadding;
-    const high = (horizontal ? rect.r : rect.b) + layout.viewPadding;
-    begin = lowerBound(order, axis, low);
-    end = lowerBound(order, axis, high, true);
-  }
+  const layout = t._layout;
   const visible = [];
-  for (let i = begin; i < end; i++) {
-    const n = nodes[i];
-    if (n._cx + n._w / 2 >= rect.l && n._cx - n._w / 2 <= rect.r &&
-        n._cy + NODE_H / 2 >= rect.t && n._cy - NODE_H / 2 <= rect.b) visible.push(n);
+  const b = layout.bounds;
+  const overview = (layout.dense || (!t._lraf && layout.nodes.length > LOD_CAP)) && !t.search && !t.searchState?.term && !t.searchFocus && !t.locks.size && !operation && !pendingMove &&
+    rect.l <= b.left && rect.r >= b.left + b.width && rect.t <= b.top && rect.b >= b.top + b.height;
+  if (overview && layout.overview?.scale === t.transform.scale) {
+    t.sampled = layout.overview.sampled;
+    return layout.overview.cards;
+  }
+  if (!layout.dense) {
+    for (const n of layout.nodes) {
+      if (n._cx + n._w / 2 >= rect.l && n._cx - n._w / 2 <= rect.r &&
+          n._cy + NODE_H / 2 >= rect.t && n._cy - NODE_H / 2 <= rect.b) visible.push(n);
+    }
+  } else {
+    // Stop collecting individual cards once the result needs level-of-detail sampling.
+    const limit = t.transform.scale < DOT_SCALE ? 200 : LOD_CAP;
+    TreeLayout.visitRect(layout, rect, n => visible.push(n) <= limit);
   }
   t.sampled = false;
   const scale = t.transform.scale, dense = scale < DOT_SCALE && visible.length > 200;
   if (!dense && visible.length <= LOD_CAP) return visible;
 
   const chosen = [], groups = [[], [], []], cells = dense ? new Map() : null;
-  // At overview zoom many cards project onto the same few pixels. Retain one
-  // representative per screen cell, plus every focused, locked or moving item.
-  const step = 7 / scale;
-  // Include partially visible cards up to the maximum custom width.
-  const columns = Math.ceil((rect.r - rect.l + 2000) / step) + 2;
-  const cell = n => Math.floor(n._cy / step) * columns + Math.floor(n._cx / step);
-  for (const n of visible) {
-    if (!n._parent || n === t.searchFocus || t.locks.has(n) || n.path === pendingMove?.source ||
-        n.path === operation?.arrivalPath || n.path === operation?.source || n.path === operation?.parent) {
+  const step = 7 / scale, columns = Math.ceil((rect.r - rect.l + 2000) / step) + 2;
+  const focus = t.searchFocus, locks = t.locks;
+  let count = 0;
+  function sample(n, x, y, index) {
+    count++;
+    const key = cells && Math.floor(y / step) * columns + Math.floor(x / step);
+    if (overview ? index === 0 : !n._parent || n === focus || (locks.size && locks.has(n)) ||
+        (pendingMove && n.path === pendingMove.source) || (operation &&
+        (n.path === operation.arrivalPath || n.path === operation.source || n.path === operation.parent))) {
       chosen.push(n);
-      if (cells) cells.set(cell(n), null);
-      continue;
+      if (cells) cells.set(key, null);
+      return;
     }
-    const rank = n._isMatch ? 0 : n.isDir ? 1 : 2;
-    if (!cells) { groups[rank].push(n); continue; }
-    const key = cell(n), prior = cells.get(key);
+    const rank = overview ? layout.plan.ranks[index] : n._isMatch ? 0 : n.isDir ? 1 : 2;
+    if (!cells) { groups[rank].push(n); return; }
+    const prior = cells.get(key);
     if (prior === undefined || (prior && rank < prior.rank)) cells.set(key, { rank, node: n });
   }
+  if (layout.dense) TreeLayout.visitRect(layout, rect, sample);
+  else for (const n of visible) sample(n, n._cx, n._cy, n._seq);
   if (cells) for (const item of cells.values()) if (item) groups[item.rank].push(item.node);
   for (const group of groups) {
-    const count = Math.min(group.length, Math.max(0, LOD_CAP - chosen.length));
-    for (let i = 0; i < count; i++) chosen.push(group[Math.floor(i * group.length / count)]);
+    const take = Math.min(group.length, Math.max(0, LOD_CAP - chosen.length));
+    for (let i = 0; i < take; i++) chosen.push(group[Math.floor(i * group.length / take)]);
   }
-  t.sampled = chosen.length !== visible.length;
+  t.sampled = chosen.length !== count;
+  if (overview) layout.overview = { scale, cards: chosen, sampled: t.sampled };
   return chosen;
-}
-
-function lowerBound(nodes, axis, value, inclusive = false) {
-  let low = 0, high = nodes.length;
-  while (low < high) {
-    const mid = (low + high) >>> 1;
-    const coordinate = nodes[mid][axis];
-    if (coordinate < value || (inclusive && coordinate === value)) low = mid + 1;
-    else high = mid;
-  }
-  return low;
 }
 
 // Rasterize the visible area and a small pan margin. The bitmap stays near the
@@ -903,7 +953,9 @@ function sizeSurface(t, rect) {
   edgesSvg.setAttribute('viewBox', [0, 0, rect.r - rect.l, rect.b - rect.t].join(' '));
   nodesLayer.style.setProperty('--card-scale', scale);
   t.dotSize = Math.max(24, 3.5 / scale);
-  nodesLayer.style.setProperty('--dot-size', t.dotSize + 'px');
+  // Tiny overviews draw dots at screen size. Scaling a huge rounded rectangle
+  // down to a few pixels can otherwise allocate a full-size mask for every dot.
+  nodesLayer.style.setProperty('--dot-size', (scale < .15 ? t.dotSize * scale : t.dotSize) + 'px');
   nodesLayer.classList.toggle('tiny', scale < .15);
   edgesSvg.classList.toggle('tiny', scale < .15);
   return true;
@@ -917,12 +969,18 @@ function positionCard(t, n, el) {
   el.style.top = ((n._cy - rect.t) * t.builtScale) + 'px';
 }
 
-function renderScene() {
+function renderScene(reposition = false) {
   const t = activeTab();
   if (!t?._layout || !t.transform) return;
   const rect = worldRect(t.transform);
   const shifted = sizeSurface(t, rect);
   const vis = visibleCards(t, rect);
+  if (t._layout.dense) {
+    for (const n of vis) {
+      TreeLayout.resolve(t._layout, n);
+      TreeLayout.resolve(t._layout, n._parent);
+    }
+  }
   const keep = new Set(vis);
   if (t.hoverNode && !keep.has(t.hoverNode)) t.hoverNode = null;
   for (const n of t._rendered) {
@@ -939,7 +997,10 @@ function renderScene() {
       fragment.append(n._el);
     } else if (n._el._revision !== t.paintRevision || (!n._el._markup && t.builtScale >= .15)) {
       buildNodeEl(t, n, n._el);
-    } else if (shifted) positionCard(t, n, n._el);
+    } else if (shifted || reposition) {
+      positionCard(t, n, n._el);
+      if (reposition && n._el._markup) n._el.style.width = n._w + 'px';
+    }
   }
   if (fragment.childNodes.length) nodesLayer.append(fragment);
   t._rendered = vis;
@@ -973,16 +1034,40 @@ function showEmpty(title) {
   emptyEl.querySelector('.empty-title').textContent = title;
   searchCount.textContent = '';
 }
+function showLimit(t) {
+  const hit = t?.limitHit, panel = $('limitPanel');
+  panel.hidden = !hit || t.loading;
+  if (panel.hidden) return;
+  const maxed = hit.minimum > MAX_SCAN_LIMIT || hit.limit >= MAX_SCAN_LIMIT;
+  const name = basename(t.path);
+  $('scanFolder').textContent = name;
+  $('scanFolder').title = t.path;
+  $('scanExplanation').textContent = tr('scanExplanation', { limit: fmtInt(hit.limit) });
+  $('scanAdvice').textContent = tr(maxed ? 'scanMax' : 'scanAdvice', { max: fmtInt(MAX_SCAN_LIMIT) });
+  $('adjustLimit').hidden = maxed;
+  $('pickSmaller').classList.toggle('primary', maxed);
+  statText.textContent = tr('scanStopped') + ' · ' + fmtInt(hit.limit);
+}
 function render(opts = {}) {
   const t = activeTab();
   const location = $('locationButton');
   location.hidden = !t?.path;
   if (t?.path && $('locationPath').textContent !== t.path) $('locationPath').textContent = t.path;
-  if (t?.path) location.title = tr('copyFolderPath') + ' · ' + t.path;
-  for (const id of ['btnExpand', 'btnCollapse', 'btnFit', 'btnExport']) $(id).disabled = !t?.root;
+  if (t?.path) ControlHints.set(location, tr('copyFolderPath'), t.path);
+  showLimit(t);
+  // Keep the previous scene and locks for a retry, without exposing stale cards.
+  canvas.hidden = !!t?.limitHit;
+  layoutCurrent.disabled = !!t?.limitHit;
+  for (const id of ['btnExpand', 'btnCollapse', 'btnFit', 'btnExport', 'zoomIn', 'zoomOut']) $(id).disabled = !t?.root || !!t.limitHit;
   $('btnRefresh').disabled = !t?.path;
-  searchInput.disabled = !t?.root;
-  loadingEl.hidden = !t?.loading || !!t.root;
+  searchInput.disabled = !t?.root || !!t.limitHit;
+  loadingEl.hidden = !t?.loading || (!!t.root && !t.limitHit);
+  if (t?.limitHit) {
+    emptyEl.hidden = zoomCtl.hidden = hintBar.hidden = true;
+    searchCount.textContent = '';
+    if (t.loading) statText.textContent = tr('scanning');
+    return;
+  }
   if (t?.loading && !t.root) { showEmpty(''); emptyEl.hidden = true; statText.textContent = tr('scanning'); return; }
   if (!t) { showEmpty(tr('emptyTitle')); statText.textContent = tr('ready'); return; }
   if (!t.root) { showEmpty(t.error ? tr('emptyCannotRead', { error: t.error }) : tr('emptyTitle')); statText.textContent = t.error ? tr('cannotRead', { error: t.error }) : tr('ready'); return; }
@@ -1008,7 +1093,8 @@ function render(opts = {}) {
     renderScene();
   }
   if (!t.search && t.searchReturn) {
-    t.target = t.searchReturn;
+    t.target = t.fitOnSearchExit ? computeFit(t._layout) : t.searchReturn;
+    t.fitOnSearchExit = false;
     t.searchReturn = null;
     startLoop();
   }
@@ -1021,12 +1107,12 @@ function showStats(t) {
 }
 
 /* ===== 节点交互 ===== */
-const PREVIEW_DELAY = 1500;
+const PREVIEW_DELAY = 1200;
 let hoverTimer = null;
 function bindNode(t, el, n) {
   // 拖动卡片改位置：其他卡片不动；落点若重叠，被拖卡自动滑入最近空隙
   el.addEventListener('mousedown', (e) => {
-    if (e.button !== 0 || e.target.classList.contains('grip')) return;
+    if (e.button !== 0 || operation || e.target.classList.contains('grip')) return;
     e.stopPropagation();
     const startX = e.clientX, startY = e.clientY, scale = t.transform.scale;
     const baseCx = n._cx, baseCy = n._cy;
@@ -1052,15 +1138,19 @@ function bindNode(t, el, n) {
         return;
       }
       finishMovingBranches(t);
-      const layout = t._layout, order = layout.viewOrder, axis = layout.viewAxis;
-      if (order) order.splice(order.indexOf(n), 1);
-      n._tx = nx; n._ty = ny;
-      const padding = axis === '_tx' ? layout.viewPadding + n._tw / 2 + 700 : 400;
-      const near = order ? order.slice(lowerBound(order, axis, n[axis] - padding), lowerBound(order, axis, n[axis] + padding, true)) : layout.nodes;
-      resolveDragged(n, near);
-      if (order) order.splice(lowerBound(order, axis, n[axis]), 0, n);
-      updateBounds(layout);
-      startLayoutTween(t, interrupted ? null : [n]);
+      const layout = t._layout, before = { _dx: n._dx || 0, _dy: n._dy || 0 };
+      TreeLayout.reposition(layout, n, () => {
+        n._tx = nx; n._ty = ny;
+        const reach = 700 + n._tw / 2, near = [];
+        TreeLayout.visitRect(layout, { l: nx - reach, r: nx + reach, t: ny - 400, b: ny + 400 }, other => {
+          if (other === n) return;
+          TreeLayout.resolve(layout, other);
+          near.push(other);
+        });
+        resolveDragged(n, near);
+      });
+      if (before._dx !== n._dx || before._dy !== n._dy) HistoryUI.canvas(t, n, 'position', [{ path: n.path, before, after: { _dx: n._dx, _dy: n._dy } }]);
+      startLayoutTween(t, interrupted && !interrupted.includes(n) ? [...interrupted, n] : interrupted || [n]);
     };
     trackNodeGesture(t, onMove, onUp);
   });
@@ -1076,6 +1166,7 @@ function bindNode(t, el, n) {
   el.addEventListener('mouseenter', () => {
     if (panning || nodeGesture || !ctxMenu.hidden || renameDialog.open) return;
     queueHighlight(t, n);
+    if (!Preferences.hoverEnabled()) return;
     if (el === previewAnchor && !previewCard.hidden) { keepPreview(); return; }
     clearTimeout(hoverTimer);
     hoverTimer = setTimeout(() => showTooltip(t, n, el), PREVIEW_DELAY);
@@ -1086,63 +1177,124 @@ function bindNode(t, el, n) {
 async function openInSystem(path) {
   try {
     const error = await window.api.open(path);
-    if (error) statText.textContent = tr('cannotRead', { error });
-  } catch (err) { statText.textContent = tr('cannotRead', { error: err.message }); }
+    if (error) Notices.action('cannotRead', { error }, 'error');
+  } catch (err) { Notices.action('cannotRead', { error: err.message }, 'error'); }
+}
+async function copyText(text, key) {
+  try {
+    await window.api.copy(text);
+    Notices.action(key);
+  } catch { Notices.action('copyFailed', {}, 'error'); }
+}
+
+// A folder restored from Trash has new node objects, including any locked
+// descendants. Reconnect them by path after either a patch or a full rescan.
+function restorePathLocks(t) {
+  const branch = t.pendingBranch;
+  if (!branch) return;
+  t.pendingBranch = null;
+  if (branch.cards.size) {
+    const root = findTreeNode(t.root, branch.root);
+    if (root) (function apply(n) {
+      const state = branch.cards.get(n.path);
+      if (state) Object.assign(n, state);
+      n.children?.forEach(apply);
+    })(root);
+  }
+  for (const path of branch.paths) {
+    const n = findTreeNode(t.root, path);
+    if (!n) continue;
+    t.locks.add(n);
+    if (path === branch.scope) t.searchScope = n;
+  }
 }
 
 function toggleLock(t, n) {
-  if (t.locks.has(n)) { t.locks.delete(n); if (t.searchScope === n) t.searchScope = null; }
-  else { t.locks.add(n); t.searchScope = n; }
-  updateScopeChip(t);
-  render();
+  HistoryUI.selectPaths(t, n, t.locks.has(n) ? 'unlock' : 'lock');
 }
 
 /* ===== 右键菜单 ===== */
 const ctxMenu = $('ctxMenu');
-function closeCtxMenu() { ctxMenu.hidden = true; }
+function closeCtxMenu() {
+  if (ctxMenu.hidden) return;
+  ctxMenu.hidden = true;
+  // Menu callbacks capture their tab and tree, including after the tab is closed.
+  ctxMenu.replaceChildren();
+}
 ctxMenu.addEventListener('keydown', e => {
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  const horizontal = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+  if (!horizontal && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
   e.preventDefault();
-  const items = [...ctxMenu.querySelectorAll('button:enabled')];
-  const i = items.indexOf(document.activeElement);
-  const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+  const row = ctxMenu.querySelector('.ctx-tools');
+  const items = [...ctxMenu.querySelectorAll(':scope > button:enabled')];
+  const tools = row ? [...row.querySelectorAll('button:enabled')] : [];
+  const focused = document.activeElement;
+  const index = tools.indexOf(focused);
+  if (horizontal) {
+    if (tools.length) tools[index < 0 ? 0 : (index + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length].focus();
+    return;
+  }
+  if (tools.length) items.unshift(tools[Math.max(index, 0)]);
+  const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 :
+    (items.indexOf(focused) + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
   items[next]?.focus();
 });
-function showMenu(titleHtml, items, x, y) {
+function menuButton(item) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.disabled = !!item.disabled;
+  button.className = 'ctx-item' + (item.danger ? ' ctx-danger' : '');
+  const icon = document.createElement('span');
+  icon.className = 'ci-ico';
+  icon.dataset.icon = item.ico;
+  icon.setAttribute('aria-hidden', 'true');
+  const label = document.createElement('span');
+  label.textContent = item.label;
+  button.append(icon, label);
+  if (item.hint) ControlHints.set(button, item.label, item.hint);
+  button.addEventListener('click', e => { e.stopPropagation(); closeCtxMenu(); item.fn(); });
+  return button;
+}
+function showMenu(title, items, x, y, tools = []) {
   hideTooltip();
-  ctxMenu.innerHTML = titleHtml ? `<div class="ctx-title">${titleHtml}</div>` : '';
-  for (const it of items) {
-    if (it.sep) { const s = document.createElement('div'); s.className = 'ctx-sep'; ctxMenu.appendChild(s); continue; }
-    const d = document.createElement('button'); d.type = 'button'; d.disabled = !!it.disabled; d.className = 'ctx-item' + (it.disabled ? ' disabled' : '');
-    if (it.danger) d.classList.add('ctx-danger');
-    d.innerHTML = `<span class="ci-ico" data-icon="${it.ico}" aria-hidden="true"></span><span>${it.label}</span>`;
-    if (it.hint) {
-      const hint = document.createElement('small');
-      hint.className = 'ci-hint';
-      hint.textContent = it.hint;
-      d.append(hint);
-    }
-    if (!it.disabled) d.addEventListener('click', (ev) => { ev.stopPropagation(); closeCtxMenu(); it.fn(); });
-    ctxMenu.appendChild(d);
+  closeLayoutMenu(); exportMenu.hidden = true;
+  ctxMenu.replaceChildren();
+  ctxMenu.classList.toggle('node-menu', tools.length > 0);
+  if (title) {
+    const heading = document.createElement('div');
+    heading.className = 'ctx-title';
+    heading.textContent = heading.title = title;
+    ctxMenu.append(heading);
+  }
+  if (tools.length) {
+    const row = document.createElement('div');
+    row.className = 'ctx-tools';
+    row.setAttribute('role', 'group');
+    row.append(...tools.map(menuButton));
+    ctxMenu.append(row);
+  }
+  for (const item of items) {
+    if (item.sep) {
+      const separator = document.createElement('div');
+      separator.className = 'ctx-sep';
+      ctxMenu.append(separator);
+    } else ctxMenu.append(menuButton(item));
   }
   ctxMenu.hidden = false;
-  const r = ctxMenu.getBoundingClientRect();
-  ctxMenu.style.left = clamp(x, 8, window.innerWidth - r.width - 8) + 'px';
-  ctxMenu.style.top = clamp(y, 8, window.innerHeight - r.height - 8) + 'px';
+  ctxMenu.scrollTop = 0;
+  // Read the menu's intrinsic size, unaffected by its entrance animation.
+  ctxMenu.style.left = '0px';
+  const width = ctxMenu.offsetWidth, height = ctxMenu.offsetHeight;
+  ctxMenu.style.left = clamp(x, 8, window.innerWidth - width - 8) + 'px';
+  ctxMenu.style.top = clamp(y, 8, window.innerHeight - height - 8) + 'px';
   ctxMenu.querySelector('button:enabled')?.focus({ preventScroll: true });
 }
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-let pendingMove = null, operation = null, noticeTimer = null;
-const transferStatus = $('transferStatus');
-const cancelButton = $('cancelMove');
 
-function updateTransferText(key, vars = {}, temporary = false) {
-  clearTimeout(noticeTimer);
-  transferStatus.textContent = key ? tr(key, vars) : '';
-  transferStatus.hidden = !key;
-  cancelButton.hidden = !pendingMove || !!operation;
-  if (temporary) noticeTimer = setTimeout(() => updateTransferText(null), 6800);
-}
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const reducedMotion = {
+  get matches() { return systemMotion.matches || document.body.classList.contains('reduce-motion'); },
+};
+let pendingMove = null, operation = null;
 function markedSource() {
   return operation?.action === 'repair' ? null : pendingMove?.source;
 }
@@ -1174,13 +1326,18 @@ function syncBranchState(t = activeTab(), changed = true) {
     if (t.hadHighlight) drawHighlight(t);
   }
 }
-function finishMove() {
+function finishMove(key = 'moveCancelled', detail) {
   pendingMove = operation = null;
+  HistoryUI.sync();
+  $('btnHidden').disabled = false;
   Branch.stop();
   syncBranchState();
-  updateTransferText(null);
+  const kind = key === 'transferFailed' ? 'error' : key === 'retained' ? 'warning' : key === 'moveCancelled' ? 'info' : 'success';
+  Notices.transfer(key, detail, kind);
 }
 function frameBranch(t, n) {
+  TreeLayout.resolve(t._layout, n);
+  TreeLayout.resolve(t._layout, n._parent);
   const f = Branch.frame(t, n), points = [f.curve[0], f.curve[3], f.center];
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
   if (points.every(([x, y]) => x >= 46 && x <= vw - 46 && y >= 40 && y <= vh - 40)) return;
@@ -1199,14 +1356,17 @@ function sourceInView(t, source, open = false) {
     n = n.children?.find(child => insidePath(child.path, source));
   }
   if (expanded) render({ relayout: true });
-  return n?._parent && t._layout?.nodes.includes(n) ? n : null;
+  TreeLayout.resolve(t._layout, n);
+  TreeLayout.resolve(t._layout, n?._parent);
+  return n?._parent && t._layout?.nodes[n._seq] === n ? n : null;
 }
 async function clearMove() {
   if (!pendingMove || operation) return;
   const src = pendingMove;
   operation = { action: 'repair' };
+  HistoryUI.sync();
   syncBranchState();
-  updateTransferText(null);
+  Notices.transfer();
   let t = activeTab();
   if (!t?.root || !insidePath(t.path, src.source) || t.path === src.source) {
     const original = tabs.find(tab => tab.id === src.tabId);
@@ -1219,14 +1379,15 @@ async function clearMove() {
     await Branch.repair(t, n, () => { src.cut = false; syncBranchState(); });
   } finally { finishMove(); }
 }
-cancelButton.addEventListener('click', clearMove);
+$('cancelMove').addEventListener('click', clearMove);
 function pickMove(t, n) {
   if (!n._parent || pendingMove || operation) return;
   frameBranch(t, n);
   const src = pendingMove = { tabId: t.id, sourceRoot: t.path, source: n.path, name: n.name,
     parent: n._parent.path, origin: Branch.snapshot(t, n), treeSignature: n.treeSignature, items: (n.dirCount || 0) + (n.fileCount || 0), cut: false };
   syncBranchState();
-  updateTransferText('pickTarget', { name: n.name });
+  HistoryUI.sync();
+  Notices.transfer('pickTarget', { name: n.name }, 'choice');
   src.ready = Branch.cut(t, n, () => {
     if (pendingMove === src) { src.cut = true; syncBranchState(); }
   });
@@ -1249,12 +1410,17 @@ function invalidateTransfers(action, src, parent, result) {
     const moved = action === 'rename' || (action === 'move' && !result.sourceRetained);
     const underSource = insidePath(src.source, tab.path), hasSource = insidePath(tab.path, src.source);
     if (moved && (hasSource || underSource)) (tab.pathChanges ||= []).push([src.source, result.path]);
+    if ((moved || action === 'trash') && underSource) {
+      HistoryUI.clearTab(tab);
+      window.api.releaseTab(tab.id);
+    }
     if (moved && underSource) {
       tab.path = result.path + tab.path.slice(src.source.length);
       tab.name = basename(tab.path);
     }
     if (action === 'trash' && underSource) {
       forgetScannedTree(tab);
+      tab.limitHit = null;
       tab.error = tr('missing');
     }
     if (insidePath(tab.path, parent) || ((moved || action === 'trash') && (hasSource || underSource))) {
@@ -1287,7 +1453,7 @@ function adjustAncestors(parent, node, sign) {
 // concurrent scan, closed tab or changed limit takes the ordinary rescan path.
 function applyTransferView(t, selected, src, action, result) {
   let incoming = result.view?.entry;
-  const parent = action === 'move' ? selected : selected._parent;
+  const parent = action === 'move' || action === 'restore' ? selected : selected._parent;
   if (!result.view || !parent?.children || (action !== 'trash' && !incoming)) return false;
   const removes = action === 'rename' || action === 'trash' || (action === 'move' && !result.sourceRetained && insidePath(t.path, src.source));
   const old = removes ? findTreeNode(t.root, src.source) : null;
@@ -1307,6 +1473,8 @@ function applyTransferView(t, selected, src, action, result) {
       positions.set(path, [n._cx, n._cy, n._w]);
     }
   }
+  // In-flight exports walk this tree in slices. Reject a mix of old and new entries.
+  t.exportRevision = (t.exportRevision || 0) + 1;
   const locked = new Set(), scope = t.searchScope, focus = t.searchFocus;
   if (old) {
     if (!incoming?.reuse) {
@@ -1359,10 +1527,14 @@ function applyTransferView(t, selected, src, action, result) {
   Object.assign(t.stats, { dirCount: t.root.dirCount, fileCount: t.root.fileCount, size: t.root.size, nodes: t.root.dirCount + t.root.fileCount });
   t.dirty = false;
   t.pathChanges = t.signature = t.searchState = null;
+  restorePathLocks(t);
   updateScopeChip(t);
   render({ relayout: true, positions });
+  TreeLayout.resolve(t._layout, incoming);
   if (incoming && action !== 'rename') frameBranch(t, incoming);
   if (incoming && action === 'rename' && (!t.search || incoming._isMatch)) {
+    if (!reducedMotion.matches) incoming._el?.querySelector('.glabel')?.animate(
+      [{ opacity: .35, translate: '0 3px' }, { opacity: 1, translate: '0 0' }], { duration: 220, easing: 'ease-out' });
     const view = worldRect(t.transform, 0);
     if (incoming._tx < view.l || incoming._tx > view.r || incoming._ty < view.t || incoming._ty > view.b) flyTo(incoming);
   }
@@ -1375,14 +1547,15 @@ async function runTransfer(t, n, action) {
   const src = move ? pendingMove : { sourceRoot: t.path, source: n.path, name: n.name };
   const parent = move ? n.path : n._parent.path;
   const op = operation = { action, tabId: t.id, source: src.source, parent };
+  HistoryUI.sync();
   const growth = {}, flight = {};
   const previousRoot = t.root, serial = t.scanSerial, limit = scanLimit, hidden = showHidden;
   const clean = !t.dirty && !t.loading && !t.pathChanges;
   let carryTimer;
   let ready = Promise.resolve(), origin;
-  let notice, detail;
+  let notice = null, detail;
   try {
-    updateTransferText(trash ? 'trashing' : move ? 'moving' : 'copying', { name: src.name });
+    Notices.transfer(trash ? 'trashing' : move ? 'moving' : 'copying', { name: src.name }, 'progress');
     if (move) {
       const old = sourceInView(t, src.source);
       origin = old ? Branch.snapshot(t, old) : src.origin;
@@ -1397,11 +1570,11 @@ async function runTransfer(t, n, action) {
       frameBranch(t, n);
       if (trash) {
         origin = Branch.snapshot(t, n);
-        ready = Branch.cut(t, n, () => { op.cutPath = n.path; syncBranchState(); });
+        ready = Branch.cutForTrash(t, n, () => { op.cutPath = n.path; syncBranchState(); });
       } else Branch.sprout(t, n, growth);
     }
     const [result] = await Promise.all([
-      window.api.transfer({ action, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, lang: currentLang, view: { showHidden: hidden, maxNodes: limit, treeSignature: move && src.tabId === t.id ? src.treeSignature : undefined } }).catch(err => ({ error: err.message })),
+      transferItem({ action, sourceTabId: src.tabId, sourceRoot: src.sourceRoot, source: src.source, targetRoot: t.path, target: parent, view: { showHidden: hidden, maxNodes: limit, treeSignature: move && src.tabId === t.id ? src.treeSignature : undefined } }).catch(err => ({ error: err.message })),
       ready,
     ]);
     if (!result?.path) {
@@ -1447,8 +1620,7 @@ async function runTransfer(t, n, action) {
     detail = { name: basename(result.path), path: result.path };
   } finally {
     clearTimeout(carryTimer);
-    finishMove();
-    if (notice) updateTransferText(notice, detail, true);
+    finishMove(notice, detail);
   }
 }
 
@@ -1522,10 +1694,11 @@ $('renameForm').addEventListener('submit', async event => {
   if (!name.trim() || name === '.' || name === '..' || /[\\/]/.test(name)) { reportRenameError('invalidName'); return; }
   const source = node.path, parent = node._parent.path, root = tab.root, serial = tab.scanSerial;
   operation = { action: 'rename', tabId: tab.id, source, parent };
+  HistoryUI.sync();
   const form = event.currentTarget;
   for (const field of form.elements) field.disabled = true;
   try {
-    const result = await window.api.transfer({
+    const result = await transferItem({
       action: 'rename', sourceRoot: tab.path, source, name,
       view: { showHidden, maxNodes: scanLimit, treeSignature: node.treeSignature },
     }).catch(() => ({ error: 'EIO' }));
@@ -1543,46 +1716,55 @@ $('renameForm').addEventListener('submit', async event => {
       const active = activeTab();
       if (active?.dirty) await loadTab(active);
     }
-    if (activeTab() === tab) updateTransferText('renamed', { name }, true);
+    Notices.transfer('renamed', { name });
   } finally {
     operation = null;
+    HistoryUI.sync();
     for (const field of form.elements) field.disabled = false;
     if (renameDialog.open) renameInput.focus({ preventScroll: true });
   }
 });
 
 function openCtxMenu(t, n, x, y) {
+  if (t.hoverNode) queueHighlight(t, null);
   const locked = t.locks.has(n);
   const items = [];
   const unavailable = !n._parent || !!operation || !!pendingMove || !!n.error;
+  const tools = [];
   if (pendingMove && !operation) {
-    if (n.isDir) items.push({ ico: 'folder-symlink', label: tr('moveHere'), disabled: !canMoveTo(n), fn: () => runTransfer(t, n, 'move') });
-    items.push({ ico: 'x-lg', label: tr('cancelMove'), fn: clearMove }, { sep: true });
+    if (n.isDir) tools.push({ ico: 'folder-symlink', label: tr('moveHere'), disabled: !canMoveTo(n), fn: () => runTransfer(t, n, 'move') });
+    tools.push({ ico: 'x-lg', label: tr('cancelMove'), fn: clearMove });
+  } else if (n._parent) {
+    tools.push(
+      { ico: 'copy', label: tr('copyItem'), disabled: unavailable, fn: () => runTransfer(t, n, 'copy') },
+      { ico: 'arrows-move', label: tr('moveItem'), disabled: unavailable, fn: () => pickMove(t, n) },
+      { ico: 'trash', label: tr('trashItem'), hint: tr('trashHint'), danger: true, disabled: unavailable, fn: () => runTransfer(t, n, 'trash') },
+    );
   }
   items.push(
+    { ico: n.isDir ? 'folder2-open' : 'box-arrow-up-right', label: n.isDir ? tr('openFolderSystem') : tr('openSystem'), fn: () => openInSystem(n.path) },
     { ico: 'pencil', label: tr('renameItem'), disabled: unavailable || t.loading || t.dirty, fn: () => beginRename(t, n) },
-    { ico: 'copy', label: tr('duplicate'), hint: tr('copyHint'), disabled: unavailable, fn: () => runTransfer(t, n, 'copy') },
-    { ico: 'arrows-move', label: tr('moveItem'), disabled: unavailable, fn: () => pickMove(t, n) },
-    { ico: 'trash', label: tr('trashItem'), hint: tr('trashHint'), danger: true, disabled: unavailable, fn: () => runTransfer(t, n, 'trash') },
     { sep: true },
-    { ico: 'clipboard', label: tr('copyFullPath'), fn: () => window.api.copy(n.path) },
-    { ico: 'tag', label: tr('copyName'), fn: () => window.api.copy(n.name) },
+
+    { ico: 'clipboard', label: tr('copyFullPath'), fn: () => copyText(n.path, 'fullPathCopied') },
+    { ico: 'tag', label: tr('copyName'), fn: () => copyText(n.name, 'nameCopied') },
     { sep: true },
-    { ico: locked ? 'unlock' : 'lock', label: locked ? tr('unlockPath') : tr('lockPath'), fn: () => toggleLock(t, n) },
+    { ico: locked ? 'unlock' : 'lock', label: locked ? tr('unlockPath') : tr('lockPath'), disabled: !!operation, fn: () => toggleLock(t, n) },
   );
+  if (n.isDir || n._dx || n._dy) {
+    items.push({ ico: 'arrow-counterclockwise', label: tr('resetPosition'), disabled: !!operation, fn: () => resetSubtreePosition(t, n) });
+  }
   if (n.isDir) {
-    items.push({ ico: 'arrow-counterclockwise', label: tr('resetPosition'), fn: () => resetSubtreePosition(t, n) });
-    items.push({ ico: 'search', label: tr('searchUnderFolder'), fn: () => { t.locks.add(n); t.searchScope = n; updateScopeChip(t); searchInput.focus(); render(); } });
+    items.push({ ico: 'search', label: tr('searchUnderFolder'), disabled: !!operation, fn: () => HistoryUI.selectPaths(t, n, 'scope') });
   }
   items.push({ sep: true });
-  items.push({ ico: 'box-arrow-up-right', label: n.isDir ? tr('openFolderSystem') : tr('openSystem'), fn: () => openInSystem(n.path) });
-  items.push({ ico: 'folder2-open', label: tr('showInFolder'), fn: () => window.api.showInFolder(n.path) });
+  items.push({ ico: 'folder-symlink', label: tr('showInFolder'), fn: () => window.api.showInFolder(n.path) });
   if (n.isDir && n.children && n.children.length) {
     items.push({ sep: true });
     items.push({ ico: 'arrows-expand', label: tr('expandChildren'), fn: () => { setAllOpen(n, true); render({ relayout: true, animate: true }); } });
     items.push({ ico: 'arrows-collapse', label: tr('collapseChildren'), fn: () => { setAllOpen(n, false); n._open = true; render({ relayout: true, animate: true }); } });
   }
-  showMenu(escapeHtml(n.name), items, x, y);
+  showMenu(n.name, items, x, y, tools);
 }
 // 标签页右键菜单（浏览器式）
 function openTabMenu(tab, x, y) {
@@ -1594,12 +1776,12 @@ function openTabMenu(tab, x, y) {
     { ico: 'layout-sidebar', label: tr('closeRightTabs'), disabled: !hasRight, fn: () => closeRightTabs(tab.id) },
     { sep: true },
     { ico: 'plus', label: tr('newBlankTab'), fn: newBlankTab },
-    { ico: 'arrow-clockwise', label: tr('reload'), disabled: !tab.path, fn: () => { switchTab(tab.id); if (!tab.loading) loadTab(tab); } },
+    { ico: 'arrow-clockwise', label: tr('reload'), disabled: !tab.path, fn: () => { switchTab(tab.id); refreshActive(); } },
     { sep: true },
-    { ico: 'clipboard', label: tr('copyFolderPath'), disabled: !tab.path, fn: () => window.api.copy(tab.path) },
+    { ico: 'clipboard', label: tr('copyFolderPath'), disabled: !tab.path, fn: () => copyText(tab.path, 'pathCopied') },
     { ico: 'folder2-open', label: tr('showInFolder'), disabled: !tab.path, fn: () => window.api.showInFolder(tab.path) },
   ];
-  showMenu(escapeHtml(tab.name), items, x, y);
+  showMenu(tab.name, items, x, y);
 }
 function closeOtherTabs(id) {
   for (const t of [...tabs]) if (t.id !== id) removeTab(t);
@@ -1624,7 +1806,12 @@ function updateScopeChip(t) {
   }
 }
 
-// 高亮：祖先路径=荧光金，后代子文件夹=灰，其余透明；粒子只叠加在路径线上，减少重绘
+function hasAncestor(node, ancestors) {
+  for (let p = node._parent; p; p = p._parent) if (ancestors.has(p)) return true;
+  return false;
+}
+
+// Update cards and edges together, including when a lock changes without a new layout.
 function applyHighlight(t, hover = t.hoverNode) {
   t.paintedHover = hover;
   const g = t._highlight;
@@ -1634,14 +1821,17 @@ function applyHighlight(t, hover = t.hoverNode) {
   if (hover) focus.add(hover);
   if (!focus.size && !t.hadHighlight) return;
   t.hadHighlight = !!focus.size;
-  const path = new Set();
-  for (const f of focus) for (let n = f; n; n = n._parent) path.add(n);
+  // Only actual locks dim unrelated branches. Hover and search add temporary paths.
+  const lockedPath = new Set();
+  for (const f of t.locks) for (let n = f; n && !lockedPath.has(n); n = n._parent) lockedPath.add(n);
+  const path = new Set(lockedPath);
+  for (const f of [t.searchFocus, hover]) for (let n = f; n && !path.has(n); n = n._parent) path.add(n);
   const sub = new Set();
   for (const n of t._rendered) {
     const onPath = path.has(n);
-    if (!onPath && focus.size) {
-      for (let p = n._parent; p; p = p._parent) if (focus.has(p)) { sub.add(n); break; }
-    }
+    if (!onPath && focus.size && hasAncestor(n, focus)) sub.add(n);
+    const outsideLocks = t.locks.size > 0 && !lockedPath.has(n) && !hasAncestor(n, t.locks);
+    n._el.classList.toggle('dim', outsideLocks || (!!t.search && !n._isMatch));
     n._el.classList.toggle('path-hi', onPath);
     n._el.classList.toggle('sub-hi', sub.has(n));
   }
@@ -1697,21 +1887,12 @@ function computeFit(layout, vw = viewport.clientWidth, vh = viewport.clientHeigh
   const scale = Math.max(0.000001, Math.min((vw - 80) / width, (vh - 80) / height, 1));
   return { scale, tx: (vw - width * scale) / 2 - left * scale, ty: (vh - height * scale) / 2 - top * scale };
 }
-function updateBounds(layout) {
-  let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
-  for (const n of layout.nodes) {
-    left = Math.min(left, n._tx - n._tw / 2); right = Math.max(right, n._tx + n._tw / 2);
-    top = Math.min(top, n._ty); bottom = Math.max(bottom, n._ty);
-  }
-  layout.bounds = { left: left - PAD, top: top - 30 - PAD, width: right - left + PAD * 2, height: bottom - top + 60 + PAD * 2 };
-}
-// 初始视图：小树整体可见；大树用可读比例锚定到根节点，保证一上来就看得到文件夹名
 function computeInitialView(t) {
   const fit = computeFit(t._layout);
   if (fit.scale >= 0.85) return fit;
   const s = 0.85, root = t.root, vw = viewport.clientWidth, vh = viewport.clientHeight;
   let ax, ay;
-  if (t.layout === 'v') { ax = vw / 2; ay = vh * 0.2; }
+  if (t.layout === 'v') { ax = vw / 2; ay = vh * 0.8; }
   else if (t.layout === 'radial') { ax = vw / 2; ay = vh / 2; }
   else { ax = vw * 0.16; ay = vh / 2; }
   return { scale: s, tx: ax - root._cx * s, ty: ay - root._cy * s };
@@ -1743,7 +1924,7 @@ function stopCamera(t) {
 }
 function startLoop() { if (!rafId) { canvas.classList.add('in-flight'); lastTick = 0; rafId = requestAnimationFrame(tick); } }
 function zoomBy(cx, cy, factor) {
-  const t = activeTab(); if (!t || !t.transform) return;
+  const t = activeTab(); if (!t?.transform || !t._layout || t.limitHit) return;
   const base = t.target || t.transform;
   const ns = clamp(base.scale * factor, Math.min(0.05, computeFit(t._layout).scale), 4);
   const wx = (cx - base.tx) / base.scale, wy = (cy - base.ty) / base.scale;
@@ -1756,6 +1937,7 @@ function flyTo(n) {
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
   const base = t.target || t.transform;
   const ts = clamp(Math.max(base.scale, 1), 0.05, 1.8);
+  TreeLayout.resolve(t._layout, n);
   const cx = n._tx != null ? n._tx : n._cx, cy = n._ty != null ? n._ty : n._cy;  // 用目标坐标，避免动画中途定位偏
   t.target = { scale: ts, tx: vw / 2 - cx * ts, ty: vh / 2 - cy * ts };
   startLoop();
@@ -1769,7 +1951,7 @@ function focusSearchMatch(t, n) {
 
 /* 滚轮缩放（平滑） */
 viewport.addEventListener('wheel', e => {
-  if (!e.deltaY || nodeGesture) return;
+  if (!e.deltaY || nodeGesture || activeTab()?.limitHit) return;
   e.preventDefault();
   if (panning) finishPan();
   hideTooltip();
@@ -1783,7 +1965,7 @@ viewport.addEventListener('wheel', e => {
 let panning = false, panStart = null, panFrame = null;
 viewport.addEventListener('mousedown', (e) => {
   closeCtxMenu();
-  if (e.button !== 0 || e.target.closest('button,.zoom-ctl,.canvas-help')) return; const t = activeTab(); if (!t || !t.transform) return;
+  if (activeTab()?.limitHit || e.button !== 0 || e.target.closest('button,.zoom-ctl,.canvas-help')) return; const t = activeTab(); if (!t || !t.transform) return;
   stopCamera(t);
   panning = true; viewport.classList.add('panning');
   panStart = { x: e.clientX, y: e.clientY, tx: t.transform.tx, ty: t.transform.ty }; hideTooltip();
@@ -1806,25 +1988,30 @@ window.addEventListener('mouseup', finishPan);
 window.addEventListener('blur', finishPan);
 
 /* ===== 导出 ===== */
+let exportSerial = 0;
 async function doExport(fmt) {
   const t = activeTab();
   const formats = { txt: 'Text', md: 'Markdown', html: 'HTML', json: 'JSON', copy: 'Text' };
-  if (!t?.root || !Object.hasOwn(formats, fmt)) return;
+  if (!t?.root || t.limitHit || !Object.hasOwn(formats, fmt)) return;
   const root = t.root, lang = currentLang;
   const suffix = fmt === 'txt' || fmt === 'html' ? tr('treeSuffix') : '';
-  const show = (key, values) => { if (activeTab() === t) statText.textContent = tr(key, values); };
+  const id = ++exportSerial, revision = t.exportRevision;
+  const valid = () => id === exportSerial && t.root === root && t.exportRevision === revision && tabs.includes(t);
+  const show = (...args) => { if (id === exportSerial) Notices.export(...args); };
+  show(fmt === 'copy' ? 'copyingTree' : 'exporting', { name: root.name }, 'progress');
   try {
-    const content = await formatTree(root, fmt);
+    const content = await formatTree(root, fmt, valid);
+    if (content === null || !valid()) { show('exportCancelled', {}, 'info'); return; }
     if (fmt === 'copy') { await window.api.copy(content); show('copiedTree'); return; }
     const res = await window.api.save({ content, defaultName: (root.name || 'folder') + suffix + '.' + fmt,
       filters: [{ name: formats[fmt], extensions: [fmt] }], lang });
-    if (res.error) show('transferFailed', { reason: res.error });
-    else if (!res.canceled) show('exported', { path: res.path });
-  } catch (err) { show('transferFailed', { reason: err.message }); }
+    if (res.error) show('exportFailed', { reason: res.error }, 'error');
+    else if (res.canceled || !res.path) show('exportCancelled', {}, 'info');
+    else show('exported', { path: res.path });
+  } catch (err) {
+    show(fmt === 'copy' ? 'copyFailed' : 'exportFailed', { reason: err.message }, 'error');
+  }
 }
-
-/* ===== 主题 ===== */
-function applyTheme(theme) { document.body.classList.toggle('light', theme === 'light'); $('btnTheme').dataset.icon = theme === 'light' ? 'moon-stars' : 'sun'; try { localStorage.setItem('ft-theme', theme); } catch (_) {} }
 
 /* ===== 自定义布局下拉 ===== */
 const layoutCurrent = $('layoutCurrent');
@@ -1843,6 +2030,7 @@ function syncLayoutPicker(value) {
   layoutIco.dataset.icon = meta.ico;
   layoutCurrent.dataset.value = value;
   layoutText.textContent = tr(meta.key);
+  ControlHints.set(layoutCurrent, tr('switchLayout'), tr(meta.key));
   layoutOptions.forEach((it) => {
     const active = it.dataset.value === value;
     it.classList.toggle('active', active);
@@ -1855,28 +2043,65 @@ function setHelp(open) {
   $('helpPanel').hidden = !open;
   $('helpButton').setAttribute('aria-expanded', String(open));
 }
+// Changing the projection preserves node identities, expansion, locks and markup.
+// Express the old screen points in the new camera before the first tween frame.
+let layoutFade = null;
+function switchProjection(t) {
+  nodeGesture?.cancel();
+  stopCamera(t);
+  hideTooltip();
+  layoutFade?.cancel();
+  if (t._layout.dense) stopLayoutTween(t);
+  else if (t._lraf) {
+    // Continue from the current frame when the next choice arrives mid-flight.
+    cancelAnimationFrame(t._lraf);
+    t._lraf = t._tweenNodes = null;
+  }
+  const from = t.transform;
+  const layout = t._layout = TreeLayout.project(t._layout.plan, t.layout);
+  const fit = t.transform = computeFit(layout);
+  if (t.searchReturn) t.fitOnSearchExit = true;
+  const tween = !reducedMotion.matches && layout.nodes.length <= 120 && !t.sampled &&
+    t._rendered.length === layout.nodes.length && from.scale / fit.scale < 4;
+  if (!layout.dense) {
+    for (const n of layout.nodes) {
+      TreeLayout.sync(layout, n);
+      n._cx = tween ? (from.tx + n._cx * from.scale - fit.tx) / fit.scale : n._tx;
+      n._cy = tween ? (from.ty + n._cy * from.scale - fit.ty) / fit.scale : n._ty;
+      n._w = n._tw;
+    }
+  }
+  renderScene(true);
+  if (tween) startLayoutTween(t);
+  else if (!reducedMotion.matches) {
+    // Animate just the composite surface for overviews, never thousands of paths.
+    layoutFade = canvas.animate({ opacity: [.32, 1] }, { duration: 185, easing: 'ease-out' });
+  }
+}
 function setLayoutValue(value) {
   if (!layoutMeta[value]) return;
   layoutSel.value = value; syncLayoutPicker(value); closeLayoutMenu();
   const t = activeTab();
-  if (t && t.layout !== value) { t.layout = value; render({ fit: true, relayout: true, animate: true }); }
+  if (!t || t.layout === value) return;
+  t.layout = value;
+  if (t._layout && t.transform && !t.limitHit) switchProjection(t);
+  else render({ fit: true, relayout: true });
 }
 
 /* ===== 事件 ===== */
-$('btnOpen').addEventListener('click', openFolderDialog);
+$('adjustLimit').addEventListener('click', () => Preferences.open('limit'));
+$('pickSmaller').addEventListener('click', openFolderDialog);
 $('btnOpenBig').addEventListener('click', openFolderDialog);
-$('locationButton').addEventListener('click', async () => {
-  const t = activeTab(); if (!t?.path) return;
-  await window.api.copy(t.path);
-  if (activeTab() === t) statText.textContent = tr('pathCopied');
+$('locationButton').addEventListener('click', () => {
+  const t = activeTab();
+  if (t?.path) copyText(t.path, 'pathCopied');
 });
 $('helpButton').addEventListener('click', () => setHelp($('helpPanel').hidden));
 document.addEventListener('pointerdown', e => { if (!$('helpPanel').hidden && !e.target.closest('.canvas-help')) setHelp(false); });
-if (window.api.platform === 'darwin') document.querySelectorAll('[data-shortcut]').forEach(el => { el.textContent = '⌘ ' + el.dataset.shortcut; });
 $('btnExpand').addEventListener('click', () => { const t = activeTab(); if (t && t.root) { setAllOpen(t.root, true); render({ relayout: true, animate: true }); } });
 $('btnCollapse').addEventListener('click', () => { const t = activeTab(); if (t && t.root) { setAllOpen(t.root, false); t.root._open = true; render({ relayout: true, animate: true }); } });
 $('btnFit').addEventListener('click', animateFit);
-layoutCurrent.addEventListener('click', (e) => { e.stopPropagation(); autoMenu.hidden = limitMenu.hidden = exportMenu.hidden = true; if (layoutMenu.hidden) openLayoutMenu(); else closeLayoutMenu(); });
+layoutCurrent.addEventListener('click', (e) => { e.stopPropagation(); exportMenu.hidden = true; if (layoutMenu.hidden) openLayoutMenu(); else closeLayoutMenu(); });
 layoutMenu.addEventListener('click', (e) => { const it = e.target.closest('.layout-option'); if (it) setLayoutValue(it.dataset.value); });
 layoutCurrent.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); layoutCurrent.click(); }
@@ -1891,80 +2116,64 @@ layoutMenu.addEventListener('keydown', e => {
   if (next !== undefined) { e.preventDefault(); layoutOptions[next].focus(); }
 });
 layoutPicker.addEventListener('focusout', e => { if (!layoutPicker.contains(e.relatedTarget)) closeLayoutMenu(); });
-// 刷新：左键立即刷新，右键自动刷新菜单
+// The timer refreshes only the currently visible tab.
 let autoRefreshMs = 0, autoRefreshTimer = null;
-const autoMenu = $('autoMenu');
 function setAutoRefresh(ms) {
-  autoRefreshMs = ms;
-  if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
-  if (ms > 0) autoRefreshTimer = setInterval(() => { const t = activeTab(); if (t && t.path && t.root) refreshActive(); }, ms);
-  try { localStorage.setItem('ft-auto', String(ms)); } catch (_) {}
-  $('btnRefresh').classList.toggle('toggled', ms > 0);
-  autoMenu.querySelectorAll('.auto-item').forEach((it) => it.classList.toggle('active', Number(it.dataset.ms) === ms));
+  const picker = $('refreshSetting');
+  autoRefreshMs = [...picker.options].some(it => Number(it.value) === ms) ? ms : 0;
+  picker.value = String(autoRefreshMs);
+  clearInterval(autoRefreshTimer);
+  if (autoRefreshMs) autoRefreshTimer = setInterval(() => {
+    if (activeTab()?.root && !activeTab().limitHit && !$('settingsDialog').open) refreshActive(true);
+  }, autoRefreshMs);
+  try { localStorage.setItem('ft-auto', String(autoRefreshMs)); } catch {}
+  $('btnRefresh').classList.toggle('toggled', !!autoRefreshMs);
 }
-$('btnRefresh').addEventListener('click', (e) => { e.stopPropagation(); refreshActive(); });
-$('btnRefresh').addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); exportMenu.hidden = true; limitMenu.hidden = true; closeLayoutMenu(); autoMenu.hidden = !autoMenu.hidden; });
-autoMenu.addEventListener('click', (e) => { const it = e.target.closest('.auto-item'); if (it) { setAutoRefresh(Number(it.dataset.ms)); autoMenu.hidden = true; } });
-(function initAuto() { let ms = 0; try { ms = Number(localStorage.getItem('ft-auto')) || 0; } catch (_) {} setAutoRefresh(ms); })();
-(function initScanLimit() { let raw = DEFAULT_SCAN_LIMIT; try { raw = localStorage.getItem('ft-scan-limit') || DEFAULT_SCAN_LIMIT; } catch (_) {} setScanLimit(normalizeScanLimit(raw) || DEFAULT_SCAN_LIMIT, false, false); })();
+$('btnRefresh').addEventListener('click', () => refreshActive());
+$('btnRefresh').addEventListener('contextmenu', e => {
+  e.preventDefault();
+  Preferences.open('files');
+  $('refreshSetting').focus();
+});
 $('zoomReset').addEventListener('click', animateFit);
 $('zoomIn').addEventListener('click', () => zoomBy(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.25));
 $('zoomOut').addEventListener('click', () => zoomBy(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.25));
 layoutSel.addEventListener('change', () => setLayoutValue(layoutSel.value));
-$('btnHidden').addEventListener('click', () => { showHidden = !showHidden; $('btnHidden').classList.toggle('toggled', showHidden); $('btnHidden').dataset.icon = showHidden ? 'eye' : 'eye-slash'; $('btnHidden').setAttribute('aria-pressed', String(showHidden)); statText.textContent = tr(showHidden ? 'hiddenOn' : 'hiddenOff'); const t = activeTab(); if (t && t.path) loadTab(t); });
-$('btnTheme').addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light'));
-$('btnLang').addEventListener('click', () => setLang(currentLang === 'en' ? 'zh' : 'en'));
-
 // 窗口控制
 $('winMin').addEventListener('click', () => window.api.win.minimize());
 $('winMax').addEventListener('click', () => window.api.win.maxtoggle());
+window.api.win.onCanRestore(canRestore => {
+  const button = $('winMax');
+  $('maximizeIcon').toggleAttribute('hidden', canRestore);
+  $('restoreIcon').toggleAttribute('hidden', !canRestore);
+  button.dataset.i18nTitle = canRestore ? 'restoreWindow' : 'maximize';
+  ControlHints.set(button, tr(button.dataset.i18nTitle));
+});
 $('winClose').addEventListener('click', () => window.api.win.close());
 
 const exportMenu = $('exportMenu');
-const limitMenu = $('limitMenu');
-$('btnExport').addEventListener('click', (e) => { e.stopPropagation(); autoMenu.hidden = true; limitMenu.hidden = true; closeLayoutMenu(); exportMenu.hidden = !exportMenu.hidden; });
-exportMenu.addEventListener('click', (e) => { const it = e.target.closest('.menu-item'); if (it) { doExport(it.dataset.fmt); exportMenu.hidden = true; } });
-$('btnLimit').addEventListener('click', (e) => { e.stopPropagation(); exportMenu.hidden = true; autoMenu.hidden = true; closeLayoutMenu(); limitMenu.hidden = !limitMenu.hidden; });
-function applyCustomScanLimit() {
-  const input = $('limitInput');
-  const next = normalizeScanLimit(input ? input.value : '');
-  if (!next) { window.alert(tr('invalidLimit')); if (input) input.focus(); return; }
-  if (next > HIGH_SCAN_LIMIT && !confirmHighScanLimit(next)) { if (input) input.focus(); return; }
-  setScanLimit(next);
-  $('limitCustom').hidden = true;
-  limitMenu.hidden = true;
-}
-limitMenu.addEventListener('click', (e) => {
-  const customBox = e.target.closest('#limitCustom');
-  if (customBox) { e.stopPropagation(); return; }
-  const it = e.target.closest('.limit-item'); if (!it) return;
-  e.stopPropagation();
-  if (it.dataset.limit === 'custom') {
-    const box = $('limitCustom'), input = $('limitInput');
-    box.hidden = !box.hidden;
-    if (!box.hidden && input) { input.value = String(scanLimit); setTimeout(() => { input.focus(); input.select(); }, 0); }
-    return;
-  }
-  const next = normalizeScanLimit(it.dataset.limit);
-  if (!next) { window.alert(tr('invalidLimit')); limitMenu.hidden = true; return; }
-  if (next > HIGH_SCAN_LIMIT && !confirmHighScanLimit(next)) { limitMenu.hidden = true; return; }
-  setScanLimit(next);
-  $('limitCustom').hidden = true;
-  limitMenu.hidden = true;
+$('btnExport').addEventListener('click', e => {
+  e.stopPropagation(); closeLayoutMenu(); closeCtxMenu(); exportMenu.hidden = !exportMenu.hidden;
 });
-$('limitApply').addEventListener('click', (e) => { e.stopPropagation(); applyCustomScanLimit(); });
-$('limitInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyCustomScanLimit(); } });
-document.addEventListener('click', () => { exportMenu.hidden = true; autoMenu.hidden = true; limitMenu.hidden = true; $('limitCustom').hidden = true; closeLayoutMenu(); closeCtxMenu(); });
+exportMenu.addEventListener('click', e => {
+  const item = e.target.closest('.menu-item');
+  if (item) { doExport(item.dataset.fmt); exportMenu.hidden = true; }
+});
+document.addEventListener('click', () => { exportMenu.hidden = true; closeLayoutMenu(); closeCtxMenu(); });
 viewport.addEventListener('wheel', closeCtxMenu, { passive: true });
 
 // 范围搜索标签 ×：取消范围 → 恢复全文搜索（保留高亮锁定）
-$('scopeX').addEventListener('click', (e) => { e.stopPropagation(); const t = activeTab(); if (t) { t.searchScope = null; updateScopeChip(t); if (t.search) render(); } });
+$('scopeX').addEventListener('click', e => {
+  e.stopPropagation();
+  const t = activeTab();
+  if (t?.searchScope) HistoryUI.selectPaths(t, t.searchScope, 'unscope');
+});
 
 let searchTimer = null;
 function applyQuery(t, direction = 1, next = false) {
   clearTimeout(searchTimer);
   searchTimer = null;
-  if (!t?.root || t !== activeTab()) return;
+  if (!t?.root || t.limitHit || t !== activeTab()) return;
   if (t.searchState?.term !== t.search || t.searchState?.scope !== (t.searchScope || t.root)) render();
   if (!t.search || !t._matches.length) return;
   const count = t._matches.length;
@@ -1993,53 +2202,55 @@ $('searchClear').addEventListener('click', () => {
   const t = activeTab();
   if (t) { t.query = t.search = ''; t.searchFocus = null; render(); }
 });
-searchInput.addEventListener('keydown', e => {
-  if (e.isComposing || e.keyCode === 229) return;
-  if (e.key === 'Enter') { e.preventDefault(); applyQuery(activeTab(), e.shiftKey ? -1 : 1, true); }
-  else if (e.key === 'Escape') searchInput.blur();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (renameDialog.open) return;
-  if (e.isComposing || e.keyCode === 229) return;
-  if ((e.ctrlKey || e.metaKey) && e.key === 'o') { e.preventDefault(); openFolderDialog(); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 't') { e.preventDefault(); newBlankTab(); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'f') { e.preventDefault(); searchInput.focus(); searchInput.select(); }
-  if ((e.ctrlKey || e.metaKey) && e.key === 'w') { e.preventDefault(); if (activeId) closeTab(activeId); }
-  if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key === 'r')) { e.preventDefault(); refreshActive(); }
+function clearWorkspace() {
+  clearTimeout(searchTimer); searchTimer = null;
+  hideTooltip();
+  if (pendingMove && !operation) clearMove();
+  exportMenu.hidden = true;
+  closeCtxMenu(); closeLayoutMenu();
+  const t = activeTab(); if (!t) return;
+  if (t.locks.size || t.searchScope) {
+    HistoryUI.selectPaths(t, t.searchScope || t.root, 'clearLocks');
+    return;
+  }
+  const had = t.search || t.searchFocus;
+  searchInput.value = ''; $('searchClear').hidden = true;
+  t.query = t.search = ''; t.searchFocus = null;
+  if (had) render();
+}
+document.addEventListener('keydown', e => {
+  if (renameDialog.open || $('settingsDialog').open || e.isComposing || e.keyCode === 229 || e.defaultPrevented) return;
   if (e.key === 'Escape') {
     if (!$('helpPanel').hidden) { setHelp(false); $('helpButton').focus(); return; }
-    clearTimeout(searchTimer);
-    hideTooltip();
-    if (pendingMove && !operation) clearMove();
-    exportMenu.hidden = autoMenu.hidden = limitMenu.hidden = true;
-    closeCtxMenu(); closeLayoutMenu();
-    const t = activeTab(); if (!t) return;
-    const had = (t.locks && t.locks.size) || t.searchScope || t.search || t.searchFocus;
-    searchInput.value = ''; $('searchClear').hidden = true; t.query = t.search = ''; t.searchFocus = null;   // ESC 同时清除搜索
-    if (t.locks) t.locks.clear(); t.searchScope = null; updateScopeChip(t);
-    if (had) render();
+    if (!ctxMenu.hidden || !layoutMenu.hidden || !exportMenu.hidden) {
+      closeCtxMenu(); closeLayoutMenu(); exportMenu.hidden = true; return;
+    }
+    searchInput.blur();
+    if (pendingMove && !operation) { clearMove(); return; }
   }
+  Preferences.dispatch(e);
 });
 
 /* 拖放 —— 空白标签则填入，否则新开标签 */
 let dragDepth = 0;
 function hasDroppedFiles(e) { return e.dataTransfer?.types.includes('Files'); }
-window.addEventListener('dragenter', (e) => { if (!hasDroppedFiles(e)) return; e.preventDefault(); dragDepth++; dropOverlay.hidden = false; });
+window.addEventListener('dragenter', (e) => { if (document.querySelector('dialog[open]') || !hasDroppedFiles(e)) return; e.preventDefault(); dragDepth++; dropOverlay.hidden = false; });
 window.addEventListener('dragover', (e) => { e.preventDefault(); });
 window.addEventListener('dragleave', (e) => { if (!dragDepth) return; e.preventDefault(); if (--dragDepth <= 0) { dragDepth = 0; dropOverlay.hidden = true; } });
 window.addEventListener('drop', (e) => {
   e.preventDefault(); dragDepth = 0; dropOverlay.hidden = true;
+  if (document.querySelector('dialog[open]')) return;
   const files = e.dataTransfer.files; if (!files || !files.length) return;
   for (const f of files) { let p = null; try { p = window.api.pathForFile(f); } catch (_) {} if (!p && f.path) p = f.path; if (p) loadIntoTarget(p); }
 });
 
-let resizeFrame = null, lastWidth = viewport.clientWidth, lastHeight = viewport.clientHeight;
+let resizeFrame = null, lastWidth, lastHeight;
 window.addEventListener('resize', () => {
   if (resizeFrame) return;
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = null;
     const w = viewport.clientWidth, h = viewport.clientHeight;
+    closeCtxMenu();
     const dx = (w - lastWidth) / 2, dy = (h - lastHeight) / 2;
     for (const tab of tabs) {
       if (!tab.transform) continue;
@@ -2060,4 +2271,16 @@ window.addEventListener('resize', () => {
   });
 });
 
-(function init() { let theme = 'light', lang = 'en'; try { theme = localStorage.getItem('ft-theme') || 'light'; lang = localStorage.getItem('ft-lang') || 'en'; } catch (_) {} applyTheme(theme); setLang(lang, false); })();
+(function init() {
+  let ms = 0, limit = DEFAULT_SCAN_LIMIT;
+  try {
+    ms = Number(localStorage.getItem('ft-auto')) || 0;
+    limit = normalizeScanLimit(localStorage.getItem('ft-scan-limit')) || DEFAULT_SCAN_LIMIT;
+  } catch {}
+  setAutoRefresh(ms);
+  setScanLimit(limit, false);
+  Preferences.init();
+  // The first tab bar is mounted during initialization and changes the viewport height.
+  lastWidth = viewport.clientWidth;
+  lastHeight = viewport.clientHeight;
+})();

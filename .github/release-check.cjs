@@ -60,8 +60,10 @@ async function verify() {
     const agent = await until("document.readyState==='complete' && window.api?.platform==='win32' && !!document.querySelector('.tab-add') && navigator.userAgent");
     assert.equal(agent.match(/\bfoldertree\/([^\s]+)/i)?.[1], process.env.RELEASE_VERSION);
     console.log(agent);
+    await until("document.getElementById('brandStage')?.hidden !== false");
     await evaluate('loadIntoTarget(' + JSON.stringify(tree) + '); true');
     await until("activeTab()?.root?.name==='Sample' && !!document.querySelector('#nodes .gnode.file')");
+    const tabId = await evaluate('activeTab().id');
     const changed = await evaluate("(()=>{const old=document.body.classList.contains('light'); document.getElementById('btnTheme').click(); return old!==document.body.classList.contains('light');})()");
     assert.equal(changed, true);
     // Exercise the packaged rename editor, including Windows-only names and case changes.
@@ -81,12 +83,12 @@ async function verify() {
       await submit('DRAFT.txt');
       await until("!operation && !renameDialog.open && !!activeTab().root.children.find(n=>n.name==='DRAFT.txt')");
       assert.ok(fs.readdirSync(tree).includes('DRAFT.txt'));
-      const restored = await evaluate('window.api.transfer(' + JSON.stringify({ action:'rename', sourceRoot:tree, source:path.join(tree,'DRAFT.txt'), name:'draft.txt' }) + ')');
+      const restored = await evaluate('window.api.transfer(' + JSON.stringify({ action:'rename', tabId, sourceRoot:tree, source:path.join(tree,'DRAFT.txt'), name:'draft.txt' }) + ')');
       assert.equal(restored.path, source);
       console.log('Rename validation and case-only rename passed.');
     }
     for (const action of ['copy','move']) {
-      const payload = { action, sourceRoot: tree, source, targetRoot: tree, target: destination, lang: 'en' };
+      const payload = { action, tabId, sourceTabId: tabId, sourceRoot: tree, source, targetRoot: tree, target: destination, lang: 'en' };
       const r = await evaluate('window.api.transfer(' + JSON.stringify(payload) + ')');
       assert.ok(r?.path && !r.error, JSON.stringify(r));
       assert.equal(fs.readFileSync(r.path, 'utf8'), 'Windows release smoke test');

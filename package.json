@@ -1,10 +1,11 @@
 {
   "name": "foldertree",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "文件夹树查看器 — 把文件夹路径放进去，自动生成漂亮清晰的目录树",
   "main": "main.js",
   "author": "林宇锋 (lyfnb6666)",
   "license": "Apache-2.0",
+  "homepage": "https://github.com/yufenglin64/foldertree",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
@@ -17,8 +18,13 @@
   "build": {
     "appId": "com.linyufeng.foldertree",
     "productName": "FolderTree",
-    "files": ["main.js", "preload.js", "lib/**/*", "renderer/**/*", "package.json",
-      { "from": "node_modules/pdfjs-dist", "to": "node_modules/pdfjs-dist", "filter": ["build/pdf.mjs", "build/pdf.worker.mjs", "standard_fonts/**/*", "cmaps/**/*", "LICENSE"] }
+    "electronLanguages": ["en-US", "en-GB", "zh-CN", "zh-TW", "en", "en_GB", "zh_CN", "zh_TW", "zh-Hans", "zh-Hant"],
+    "files": [
+      "main.js", "preload.js", "lib/**/*", "renderer/**/*", "package.json", "LICENSE",
+      "!node_modules/xlsx/{bin,types,dist/xlsx*,dist/shim*,dist/cpexcel.full.mjs,xlsx.mjs,xlsxworker.js,bower.json}",
+      "!node_modules/markdown-it/{bin,lib,index.mjs,dist/markdown-it*}",
+      "!node_modules/**/*.map",
+      { "from": "node_modules/pdfjs-dist", "to": "node_modules/pdfjs-dist", "filter": ["build/pdf.min.mjs", "build/pdf.worker.min.mjs", "standard_fonts/**/*", "cmaps/**/*", "LICENSE"] }
     ],
     "directories": {
       "output": "dist"

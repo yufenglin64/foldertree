@@ -80,23 +80,49 @@ test('concurrent duplicates keep the source, existing copy, file extension and b
   const { root, run, work } = await fixture(t);
   const src = path.join(root, '报表 #%.xlsx'), bytes = Buffer.from([1, 0, 3, 25, 255]);
   await fs.writeFile(src, bytes);
-  await fs.writeFile(path.join(root, '报表 #% (副本).xlsx'), 'existing');
-  const copies = await Promise.all([run('copy', src), run('copy', src)]);
+  await fs.writeFile(path.join(root, '报表 #% (1).xlsx'), 'existing');
+  const copies = await Promise.all([run('copy', src), run('copy', src, root, { lang: 'en' })]);
   assert.equal(new Set(copies.map(c => c.path)).size, 2);
-  for (const c of copies) { assert.match(c.path, /\(副本 [23]\)\.xlsx$/); assert.deepEqual(await fs.readFile(c.path), bytes); }
-  assert.equal(await fs.readFile(path.join(root, '报表 #% (副本).xlsx'), 'utf8'), 'existing');
+  for (const c of copies) { assert.match(c.path, /\([23]\)\.xlsx$/); assert.deepEqual(await fs.readFile(c.path), bytes); }
+  assert.equal(await fs.readFile(path.join(root, '报表 #% (1).xlsx'), 'utf8'), 'existing');
   assert.deepEqual(await fs.readFile(src), bytes);
   assert.equal(work.size, 0);
 });
 
+test('copying a numbered file advances the counter and skips occupied names', async t => {
+  const { root, run } = await fixture(t);
+  const source = path.join(root, 'archive.tar (9).gz'), existing = path.join(root, 'archive.tar (10).gz');
+  await fs.writeFile(source, 'original');
+  await fs.writeFile(existing, 'keep');
+  const copy = await run('copy', source);
+  assert.equal(path.basename(copy.path), 'archive.tar (11).gz');
+  assert.equal(await fs.readFile(copy.path, 'utf8'), 'original');
+  assert.equal(await fs.readFile(existing, 'utf8'), 'keep');
+});
+
+test('dotfiles, extensionless names and large counters keep one numeric suffix', async t => {
+  const { root, run } = await fixture(t);
+  for (const [from, to] of [
+    ['.env', '.env (1)'],
+    ['.env (1)', '.env (2)'],
+    ['.settings.json', '.settings (1).json'],
+    ['LICENSE', 'LICENSE (1)'],
+    ['image (9007199254740992).png', 'image (9007199254740993).png'],
+  ]) {
+    const source = path.join(root, from);
+    await fs.writeFile(source, 'file');
+    assert.equal(path.basename((await run('copy', source)).path), to);
+  }
+});
+
 test('numbered copies of near-limit Unicode names keep intact characters and the extension', async t => {
   const { root, run } = await fixture(t);
-  const source = path.join(root, '春'.repeat(82) + '.xlsx');
+  const source = path.join(root, '春'.repeat(83) + '.xlsx');
   await fs.writeFile(source, 'inventory');
-  for (const suffix of [' (副本).xlsx', ' (副本 2).xlsx']) {
+  for (const suffix of [' (1).xlsx', ' (2).xlsx']) {
     const copy = await run('copy', source);
     const name = path.basename(copy.path);
-    assert.ok(name === '春'.repeat(82) + suffix || Buffer.byteLength(name) <= 255);
+    assert.ok(name === '春'.repeat(83) + suffix || Buffer.byteLength(name) <= 255);
     assert.ok(name.endsWith(suffix));
     assert.match(name.slice(0, -suffix.length), /^春+$/u);
     assert.equal(await fs.readFile(copy.path, 'utf8'), 'inventory');
@@ -110,7 +136,10 @@ test('duplicate and move nested folders including hidden files and empty subfold
   await fs.writeFile(path.join(src, '.notes'), 'hidden');
   await fs.mkdir(dest);
   const copy = await run('copy', src);
-  assert.equal(path.basename(copy.path), 'Reports.2026 (副本)');
+  assert.equal(path.basename(copy.path), 'Reports.2026 (1)');
+  const next = await run('copy', copy.path);
+  assert.equal(path.basename(next.path), 'Reports.2026 (2)');
+  assert.equal(await fs.readFile(path.join(next.path, '.notes'), 'utf8'), 'hidden');
   assert.deepEqual((await fs.readdir(copy.path)).sort(), ['.notes','empty']);
   const moved = await run('move', src, dest);
   assert.equal(await fs.readFile(path.join(moved.path, '.notes'), 'utf8'), 'hidden');
@@ -319,4 +348,87 @@ test('preview media permits ranges, sends no-store and revokes every URL on dism
   assert.equal(await (await serve(next.url)).text(), '0123456789');
   media.clear(42);
   assert.equal((await serve(next.url)).status, 410);
+});
+
+test('failed rename leaves a destination that another program filled after reservation', async t => {
+  const { root, run } = await fixture(t);
+  const file = path.join(root, 'original'), occupant = path.join(root, 'new');
+  await fs.writeFile(file, 'keep original');
+  t.mock.method(fs, 'rename', async (_from, dest) => {
+    await fs.writeFile(dest, 'keep occupant');
+    throw Object.assign(new Error('busy'), { code: 'EPERM' });
+  });
+  await assert.rejects(run('rename', file, root, { name: 'new' }), { code: 'EPERM' });
+  assert.equal(await fs.readFile(occupant, 'utf8'), 'keep occupant');
+  assert.equal(await fs.readFile(file, 'utf8'), 'keep original');
+});
+
+test('staging failures leave no partial copy and never retire the source', async t => {
+  const { root, run, work } = await fixture(t);
+  const file = path.join(root, 'source');
+  await fs.writeFile(file, 'never delete');
+  for (const code of ['ENOSPC', 'EIO', 'EACCES']) {
+    const copy = t.mock.method(fs, 'cp', async (_from, staged) => {
+      await fs.writeFile(staged, 'incomplete');
+      throw Object.assign(new Error(code), { code });
+    });
+    await assert.rejects(run('copy', file), { code });
+    copy.mock.restore();
+    assert.equal(await fs.readFile(file, 'utf8'), 'never delete');
+    assert.deepEqual(await fs.readdir(root), ['source']);
+    assert.equal(work.size, 0);
+  }
+});
+
+test('cross-volume move keeps the source if the destination vanishes after publication', async t => {
+  const { root, roots, work } = await fixture(t);
+  const source = path.join(root, 'keep'), target = path.join(root, 'destination');
+  await fs.mkdir(target);
+  await fs.writeFile(source, 'original');
+  const rename = fs.rename;
+  t.mock.method(fs, 'rename', async (from, to) => {
+    if (from === source) throw Object.assign(new Error(), { code: 'EXDEV' });
+    await rename(from, to);
+    await fs.unlink(to);
+  });
+  let retired = false;
+  await assert.rejects(transfer(roots, { action: 'move', sourceRoot: root, source, targetRoot: root, target },
+    work, () => { retired = true; }), { code: 'ENOENT' });
+  assert.equal(retired, false);
+  assert.equal(await fs.readFile(source, 'utf8'), 'original');
+  assert.deepEqual(await fs.readdir(target), []);
+  assert.equal(work.size, 0);
+});
+
+test('cross-volume moves recheck hidden descendants in both trees before retiring the source', async t => {
+  const { root, roots, work } = await fixture(t);
+  const target = path.join(root, 'target');
+  await fs.mkdir(target);
+  const rename = fs.rename;
+  const scenarios = ['success', 'source changed', 'destination changed'];
+  for (const scenario of scenarios) {
+    const source = path.join(root, scenario), dest = path.join(target, scenario);
+    const hidden = path.join('nested', '.hidden');
+    await fs.mkdir(path.join(source, 'nested'), { recursive: true });
+    await fs.writeFile(path.join(source, hidden), 'before');
+    const publish = t.mock.method(fs, 'rename', async (from, to) => {
+      if (from === source) throw Object.assign(new Error(), { code: 'EXDEV' });
+      await rename(from, to);
+      if (scenario !== 'success') {
+        const changed = scenario === 'source changed' ? source : dest;
+        await fs.writeFile(path.join(changed, hidden), 'changed');
+      }
+    });
+    let retired = false;
+    const move = transfer(roots, { action: 'move', sourceRoot: root, source, targetRoot: root, target },
+      work, () => { retired = true; });
+    if (scenario === 'destination changed') await assert.rejects(move, { code: 'EEXIST' });
+    else if (scenario === 'source changed') assert.equal((await move).sourceRetained, true);
+    else assert.equal((await move).path, dest);
+    publish.mock.restore();
+    assert.equal(retired, scenario === 'success');
+    assert.equal(await fs.readFile(path.join(source, hidden), 'utf8'), scenario === 'source changed' ? 'changed' : 'before');
+    assert.equal(await fs.readFile(path.join(dest, hidden), 'utf8'), scenario === 'destination changed' ? 'changed' : 'before');
+    assert.equal(work.size, 0);
+  }
 });

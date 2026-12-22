@@ -1,6 +1,6 @@
 'use strict';
 
-// Traverse the scan snapshot without following its live UI references or building a second tree.
+// Traverse the live tree without following UI references or building a second tree.
 function* exportEntries(root) {
   const stack = [{ node: root, index: -1, depth: 0, prefix: '', last: true }];
   while (stack.length) {
@@ -21,9 +21,10 @@ function* exportEntries(root) {
 
 function jsonEntry(frame, opening) {
   const { node, depth, last } = frame;
-  const pad = '    '.repeat(depth);
   const kids = !!node.children?.length;
-  if (!opening) return (kids ? '\n' + pad + '  ]\n' + pad + '}' : '') + (last ? '' : ',\n');
+  if (!opening && !kids) return last ? '' : ',\n';
+  const pad = '    '.repeat(depth);
+  if (!opening) return '\n' + pad + '  ]\n' + pad + '}' + (last ? '' : ',\n');
   const fields = { name: node.name, type: node.isDir ? 'dir' : 'file' };
   if (node.isDir) Object.assign(fields, { fileCount: node.fileCount, dirCount: node.dirCount, size: node.size });
   else Object.assign(fields, { size: node.size, mtime: node.mtime });
@@ -52,9 +53,11 @@ function markdownName(name) {
   return name.replace(/[\\`*_\[\]<>~&|]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
 }
 
-async function formatTree(root, format) {
+async function formatTree(root, format, valid = () => true) {
+  if (!valid()) return null;
   const html = format === 'html' ? htmlWriter(root) : null;
   const parts = [];
+  let output = '';
   let steps = 0, sliceStart = performance.now();
   for (const { frame, opening } of exportEntries(root)) {
     const { node, depth, prefix, last } = frame;
@@ -64,12 +67,18 @@ async function formatTree(root, format) {
       if (depth === 0) parts.push('# ' + markdownName(node.name) + '\n\n');
       else parts.push('  '.repeat(depth - 1) + '- ' + (node.isDir ? '📁 ' : '📄 ') + markdownName(node.name) + (node.isDir ? '/' : ' ' + '`' + fmtSize(node.size || 0) + '`') + '\n');
     } else if (opening) {
-      parts.push(depth === 0 ? '📁 ' + node.name + '\n' : prefix + (last ? '└── ' : '├── ') + node.name + (node.isDir ? '/' : '') + '\n');
+      const name = node.name.replace(/\r/g, '\\r').replace(/\n/g, '\\n');
+      parts.push(depth === 0 ? '📁 ' + name + '\n' : prefix + (last ? '└── ' : '├── ') + name + (node.isDir ? '/' : '') + '\n');
     }
+    // Flatten short batches while yielding, instead of retaining a string per node
+    // until one large, synchronous join at the end.
+    if (parts.length >= 1024) { output += parts.join(''); parts.length = 0; }
     if (++steps % 256 === 0 && performance.now() - sliceStart >= 6) {
       await new Promise(resolve => setTimeout(resolve, 0));
+      // A newer request or an in-place edit can invalidate the traversal while yielding.
+      if (!valid()) return null;
       sliceStart = performance.now();
     }
   }
-  return parts.join('');
+  return output + parts.join('');
 }

@@ -12,6 +12,7 @@ function hideTooltip() {
 }
 function dismissPreview() {
   clearTimeout(leaveTimer);
+  if (previewCard.contains(document.activeElement)) ControlHints.hide();
   if (!previewAnchor && previewCard.hidden) return;
   if (previewAnchor) window.api.cancelPreview(previewId);
   previewId++;
@@ -52,7 +53,8 @@ function positionTooltip() {
   const bounds = viewport.getBoundingClientRect(), top = bounds.top + 6, bottom = bounds.bottom - 6;
   if (previewCard.classList.contains('document-preview')) {
     const side = Math.max(r.left - 16, innerWidth - r.right - 16);
-    const width = side >= 480 ? Math.min(660, side) : Math.min(660, innerWidth - 24);
+    const preferred = clamp(innerWidth * .39, 660, 920);
+    const width = side >= 480 ? Math.min(preferred, side) : Math.min(preferred, innerWidth - 24);
     previewCard.style.width = Math.floor(width) + 'px';
     previewCard.style.maxHeight = (bottom - top) + 'px';
   }
@@ -75,17 +77,17 @@ function previewElement(tag, className, value) {
 function previewButton(label, text, action) {
   const btn = previewElement('button', 'preview-button', text);
   btn.type = 'button';
-  btn.title = btn.ariaLabel = tr(label);
+  ControlHints.set(btn, tr(label));
   btn.addEventListener('click', action);
   return btn;
 }
 
 async function pdfPreview(url, box, bar, id) {
   const assets = new URL('../node_modules/pdfjs-dist/', document.baseURI);
-  pdfModule ||= import(new URL('build/pdf.mjs', assets).href);
+  pdfModule ||= import(new URL('build/pdf.min.mjs', assets).href);
   const pdfjs = await pdfModule;
   if (id !== previewId) return;
-  const port = new Worker(new URL('build/pdf.worker.mjs', assets), { type: 'module' });
+  const port = new Worker(new URL('build/pdf.worker.min.mjs', assets), { type: 'module' });
   const worker = new pdfjs.PDFWorker({ port });
   const task = pdfjs.getDocument({ url, worker, isEvalSupported: false, canvasMaxAreaInBytes: 32 * 1024 * 1024,
     cMapUrl: new URL('cmaps/', assets).href, cMapPacked: true, standardFontDataUrl: new URL('standard_fonts/', assets).href });
